@@ -133,11 +133,13 @@ function charBlock(e, heading) {
     : `<span lang="zh-CN">${esc(e.py)}</span>`;
   const fan = v.tilde ? [e.simp, ...v.fan.filter(f => f !== e.simp)] : v.fan;
   const jpField = v.jp.length > 1
-    ? `<select class="jp-pick" data-key="${esc(e.key)}" aria-label="日本の字｜日本字形">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}）</option>`).join('')}</select>`
+    ? `<select class="jp-pick" data-key="${esc(e.key)}" aria-label="日本の字｜日本字形">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}${j.m ? '・別の字' : ''}）</option>`).join('')}</select>`
     : (v.jp[0] ? `<span>${esc(v.jp[0].c)}</span>` : '');
   const rdField = e.rds.length > 1
     ? `<select class="rd-pick" data-key="${esc(e.key)}" aria-label="日本の読み｜日语读音">${e.rds.map((r, i) => `<option value="${i}"${r === e.rd ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`
     : `<span>${esc(e.rd)}</span>`;
+  const mergedMark = e.jp && e.jp.m
+    ? `<li class="info">${bi('簡体字では同じ字になる別の字', '简化后合并为同一个字的另一个字')}</li>` : '';
   const jpMark = !e.jp
     ? `<li class="no">${bi('日本の常用漢字・人名用漢字にない字', '不在日本常用汉字、人名用汉字中')}</li>`
     : e.jp.k ? `<li class="ok">${bi(`戸籍に使える（${e.jp.k === '常用' ? '常用漢字' : '人名用漢字'}）`, `可用于户籍（${e.jp.k === '常用' ? '常用汉字' : '人名用汉字'}）`)}</li>`
@@ -161,7 +163,7 @@ function charBlock(e, heading) {
       <h3>${bi('② 日本の漢字で', '改用日本汉字')}</h3>
       ${e.jp ? `<div class="field"><label>${bi('日本の字', '日本字形')}</label>${jpField}</div>
       <div class="field"><label>${bi('日本の読み（音・訓）', '日语读音（音读・训读）')}</label>${rdField || '—'}</div>` : ''}
-      <ul class="marks">${jpMark}</ul>
+      <ul class="marks">${jpMark}${mergedMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
     </div>
     ${v.notes.length ? `<ul class="notes" style="grid-column:1/-1">${v.notes.map(n => `<li>${esc(n.ja)}${n.zh ? `<span class="zh" lang="zh-CN">${esc(n.zh)}</span>` : ''}</li>`).join('')}</ul>` : ''}

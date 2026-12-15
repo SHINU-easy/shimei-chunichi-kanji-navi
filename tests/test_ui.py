@@ -156,3 +156,18 @@ def test_radical_input(page, base_url):
     open_app(page, base_url)
     fill(page, "⾦", "")
     assert "Jīn" in page.inner_text("#result")
+
+
+def test_merged_jp_marked(page, base_url):
+    # 合流した日本の字（面→麺など）は注記を付ける（2026-12-15 上野先生「推奨どおり」）
+    open_app(page, base_url)
+    fill(page, "", "面")
+    page.select_option("select.jp-pick", "1")
+    t = page.inner_text("#chars")
+    assert "簡体字では同じ字になる別の字" in t and "简化后合并为同一个字的另一个字" in t
+
+
+def test_bing_has_japanese(page, base_url):
+    open_app(page, base_url)
+    fill(page, "范", "冰冰")
+    assert "氷氷" in page.inner_text("#lane-jp")
