@@ -118,3 +118,8 @@ test('日本の読みのローマ字（旅券のヘボン式）', () => {
     'ケイ': 'KEI', 'ヨーコ': 'YOKO', 'ツ': 'TSU', 'ティ': 'TI', '？': '？' };
   for (const [k, v] of Object.entries(t)) assert.equal(kanaToRomaji(k), v, k); });
 test('段干は Duàngān（《现代汉语词典》、上野先生確認 2026-12-16）', () => assert.deepEqual(compoundSurname(['段', '干'], data), ['duàn', 'gān']));
+test('姓の読み（ほか）：牟は Móu、Mù の家もある（现汉、2026-12-16）', () => {
+  const v = charView('牟', data, 'surname');
+  assert.equal(v.readings[0], 'móu');
+  assert.ok(v.notes.some(n => n.ja.includes('Mù と読む家もあります') && n.zh.includes('Mù')));
+  assert.equal(charView('钭', data, 'surname').readings[0], 'tǒu'); });

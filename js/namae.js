@@ -112,6 +112,13 @@ export function charView(simp, data, role) {
     notes.push({ ja: `${SURNAME_READING_NOTE.ja}（姓では ${sp.join('・')} のどれもある）`,
                  zh: `${SURNAME_READING_NOTE.zh}（作姓时 ${sp.join('、')} 都有）` });
   } else if (role === 'surname' && r.py.length > 1) notes.push(SURNAME_READING_NOTE);
+  const alt = role === 'surname' ? (r.sur_alt || []) : [];
+  if (alt.length) {
+    // 姓ではほかの読みの家もある（《现代汉语词典》、2026-12-16 採用）：読みの候補にも入れる
+    readings = [...readings, ...alt.filter(p => !readings.includes(p))];
+    const A = alt.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('・');
+    notes.push({ ja: `姓では ${A} と読む家もあります（《现代汉语词典》）`, zh: `作姓时也有读 ${A} 的（《现代汉语词典》）` });
+  }
   const tw = role === 'surname' ? (r.sur_tw || []) : [];
   if (tw.length) {
     // 台湾の辞書（國語辭典）の姓の読み（2026-12-16 採用）：読みの候補にも入れる
