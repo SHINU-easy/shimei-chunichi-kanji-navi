@@ -301,3 +301,12 @@ def test_japanese_romaji(page, base_url):
     page.fill("#kana-jp", "チョウ　タマコ")
     page.dispatch_event("#kana-jp", "input")
     assert "CHO TAMAKO" in page.inner_text("#romaji-jp")
+
+
+def test_zukan_link(page, base_url):
+    # 字ごとに「漢字の日中ちがい図鑑」へリンク（1字だけ渡す。2026-12-16）
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    hrefs = page.eval_on_selector_all("#chars a", "as => as.map(a => decodeURIComponent(a.href))")
+    assert "https://shinu-easy.github.io/nicchu-kanji-zukan/?k=张" in hrefs
+    assert "https://shinu-easy.github.io/nicchu-kanji-zukan/?k=莲" in hrefs

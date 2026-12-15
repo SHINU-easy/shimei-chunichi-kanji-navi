@@ -4,7 +4,7 @@ import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInpu
          splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText } from './namae.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
-const ZUKAN_URL = null; // 漢字の日中ちがい図鑑を公開したら 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k=' にする
+const ZUKAN_URL = 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k='; // 漢字の日中ちがい図鑑（2026-12-16 公開）
 const HAN = /\p{Script=Han}/u;
 
 let data, kana;
@@ -226,7 +226,7 @@ function charBlock(e, heading) {
              : `<li class="no">${bi('戸籍に使えない字', '不可用于户籍')}</li>`;
   const links = [];
   if (e.jp && e.jp.k === '常用') links.push(`<a href="${DRILL_URL}${encodeURIComponent(e.jp.c)}" target="_blank" rel="noopener">${bi(`「${esc(e.jp.c)}」の筆順を見る`, '看笔顺')}</a>`);
-  if (ZUKAN_URL) links.push(`<a href="${ZUKAN_URL}${encodeURIComponent(e.simp)}" target="_blank" rel="noopener">${bi('日本と中国の字のちがい', '中日字形异同')}</a>`);
+  if (ZUKAN_URL && e.simp) links.push(`<a href="${ZUKAN_URL}${encodeURIComponent(e.simp)}" target="_blank" rel="noopener">${bi('日本と中国の字のちがい（漢字の日中ちがい図鑑）', '中日字形异同（中日汉字异同图鉴）')}</a>`);
   return `<article class="char">
     <div><div class="big" lang="zh-CN">${esc(e.simp)}</div><span class="role">${heading || roleLabel}</span>
       ${e.from ? `<span class="from">${bi(`入力：${esc(e.from)}`, `输入：${esc(e.from)}`)}</span>` : ''}</div>
