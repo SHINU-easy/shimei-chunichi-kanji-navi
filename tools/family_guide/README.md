@@ -8,5 +8,8 @@
 3. PDF を作る：`pip install opencc-python-reimplemented beautifulsoup4 playwright` のあと `python3 build.py && python3 print_pdf.py family_sc family_tc`
 4. `out/family_sc.pdf`・`out/family_tc.pdf` を `docs/` の2つの PDF と差し替える。
 
-繁体字版は OpenCC（s2twp）で中国語の部分だけを変換し、例の名前（张玉莲など）、簡体字の例（“张”“刘”“丽”）、アプリのボタン名（“打印姓名卡”）、簡体字の論文名はそのまま残します。変換のあと「應用→應用程式」「二維碼→QR碼」「繼承語→傳承語」「專案→項目」「檔案→文件」に直します（`build.py` の `KEEP`・`AFTER`）。\
-繁体字版用 OpenCC（s2twp）只转换中文部分；示例名字、简体字的例子、应用的按钮名称和简体字的论文题目保持原样。
+繁体字版の画面の見本とアプリの QR コードは `media_tw/`（アプリを `?zh=tw` で開いて撮ったもの）を使い、アプリへのリンクに `?zh=tw` を付けます。\
+繁体字版用 `media_tw/` 中繁体显示的截图和带 `?zh=tw` 的二维码。
+
+繁体字版は OpenCC（s2twp）で中国語の部分だけを変換し、例の名前（张玉莲など）、簡体字の例（“张”“刘”“丽”）、簡体字の論文名はそのまま残します。変換のあと「應用→應用程式」「二維碼→QR碼」「繼承語→傳承語」「專案→項目」「檔案→文件」に直します（`build.py` の `KEEP`・`AFTER`）。\
+繁体字版用 OpenCC（s2twp）只转换中文部分；示例名字、简体字的例子、简体字的论文题目保持原样。

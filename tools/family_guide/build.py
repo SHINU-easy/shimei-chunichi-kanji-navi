@@ -13,7 +13,7 @@ WIDGETS = {'image1.png': 'w1.svg', 'image7.png': 'w2.svg', 'image8.png': 'w3.svg
 
 # --- traditional conversion -------------------------------------------------
 cc = OpenCC('s2twp')
-KEEP = ['“打印姓名卡”', '张玉莲', '刘晓燕', '“张”', '“刘”', '“丽”', '窗口',
+KEEP = ['张玉莲', '刘晓燕', '“张”', '“刘”', '“丽”', '窗口',
         '高晓芬（2025）「家庭语言政策之情感定位与社会投资研究——以五组欧洲汉语继承语学习者家庭为例」']
 AFTER = [('應用程式程式', '應用程式'), ('專案', '項目'), ('檔案', '文件'), ('二維碼', 'QR碼'), ('繼承語', '傳承語')]
 
@@ -115,6 +115,7 @@ li { margin-bottom: 5pt; }
 li > p { margin: 0; }
 img { max-width: 100%%; height: auto; display: block; margin: 4pt auto; border: 1px solid #e3e6ea; }
 img.qr { width: 30mm; border: none; margin: 2pt 0 8pt; }
+img.card { width: 62%%; margin-left: 0; }
 figure.widget { margin: 6pt 0 10pt; break-inside: avoid; }
 figure.widget svg { width: 100%%; height: auto; display: block; }
 p.caption, figure figcaption { font-size: 9pt; color: #59606a; text-align: center; margin-top: 2pt; }
@@ -164,9 +165,9 @@ def build(tc):
 
     if tc:
         note = soup.new_tag('p', attrs={'class': 'note'})
-        note.append('本繁體字版由簡體字版轉換而成。應用程式的畫面與畫面示例為簡體字。')
+        note.append('本繁體字版由簡體字版轉換而成。應用程式的畫面按「繁體」或在網址後加上 ?zh=tw，就會以繁體字顯示（本指南的QR碼和連結已加上）。')
         note.append(soup.new_tag('br'))
-        note.append('この繁体字版は、簡体字版から変換したものです。アプリの画面と「画面の見本」は簡体字です。')
+        note.append('この繁体字版は、簡体字版から変換したものです。アプリの画面は「繁體」を押すか、アドレスに ?zh=tw を付けると繁体字になります（この手引きのQRコードとリンクは付けてあります）。')
         p.insert_after(note)
 
     # images: widgets -> inline SVG, captions, QR codes
@@ -183,11 +184,24 @@ def build(tc):
                 fc = soup.new_tag('figcaption'); fc.string = cap.get_text().strip(); fig.append(fc); cap.decompose()
             holder.replace_with(fig)
         else:
-            img['src'] = str((HERE / img['src']).resolve())
+            src = HERE / img['src']
+            if tc and (HERE / 'media_tw' / name).exists():   # 繁體字版は、繁體で表示した画面の見本とQRコード
+                src = HERE / 'media_tw' / name
+            img['src'] = str(src.resolve())
             if name in ('image10.png', 'image11.png'):
                 img['class'] = 'qr'
+            elif name == 'image6.png':   # 名前カードは実物に近い大きさで
+                img['class'] = 'card'
+                holder['class'] = 'shot'
             else:
                 holder['class'] = 'shot'
+
+    if tc:   # 繁體字版のアプリへのリンクは ?zh=tw 付き
+        app = 'https://shinu-easy.github.io/shimei-chunichi-kanji-navi/'
+        for a in soup.find_all('a', href=app):
+            a['href'] = app + '?zh=tw'
+            if a.string == app:
+                a.string = app + '?zh=tw'
 
     # fill-in table (the one with an empty second column)
     for t in soup.find_all('table'):
