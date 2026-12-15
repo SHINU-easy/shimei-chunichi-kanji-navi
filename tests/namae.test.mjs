@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { stripTone, toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView } from '../js/namae.js';
+
+const data = JSON.parse(readFileSync(new URL('../data/chars.json', import.meta.url), 'utf8'));
+const kana = JSON.parse(readFileSync(new URL('../data/kana.json', import.meta.url), 'utf8'));
+
+test('stripTone', () => { assert.equal(stripTone('lǚ'), 'lü'); assert.equal(stripTone('Zhāng'), 'zhang'); assert.equal(stripTone('lv3'), 'lü'); });
+test('张玉莲', () => { const s=['zhāng'], g=['yù','lián'];
+  assert.equal(pinyinStandard(s,g,{double:false}), 'Zhāng Yùlián');
+  assert.equal(pinyinPassport(s,g,{double:false}), 'ZHANG YULIAN');
+  assert.equal(nameKatakana(s,g,kana), 'ジャン　ユーリエン'); });
+test('复姓 欧阳文', () => assert.equal(pinyinStandard(['ōu','yáng'],['wén'],{double:false}), 'Ōuyáng Wén'));
+test('隔音 赵平安', () => { assert.equal(pinyinStandard(['zhào'],['píng','ān'],{double:false}), "Zhào Píng'ān");
+  assert.equal(pinyinPassport(['zhào'],['píng','ān'],{double:false}), 'ZHAO PINGAN'); });
+test('ü→YU 吕和平', () => assert.equal(pinyinPassport(['lǚ'],['hé','píng'],{double:false}), 'LYU HEPING'));
+test('ü→YU は l・n だけ（ju・xu はそのまま）', () => assert.equal(pinyinPassport(['xú'],['jū'],{double:false}), 'XU JU'));
+test('双姓 刘杨帆', () => { assert.equal(pinyinStandard(['liú','yáng'],['fān'],{double:true}), 'Liú-Yáng Fān');
+  assert.equal(pinyinPassport(['liú','yáng'],['fān'],{double:true}), 'LIUYANG FAN'); });
+test('表にない音節', () => assert.deepEqual(toKatakana('ng', kana), {kana:'ng', ok:false}));
+test('表にある音節', () => assert.deepEqual(toKatakana('lǘ', kana), {kana:'リュー', ok:true}));
+test('繁体字の入力', () => assert.deepEqual(normalizeInput('張', data), {simp:'张', from:'張'}));
+test('日本の字の入力', () => assert.deepEqual(normalizeInput('竜', data), {simp:'龙', from:'竜'}));
+test('簡体字の入力', () => assert.deepEqual(normalizeInput('张', data), {simp:'张', from:null}));
+test('全角空白・ローマ字', () => { assert.equal(normalizeInput('　', data).simp, null); assert.equal(normalizeInput('a', data).simp, null); });
+test('表にない字', () => assert.deepEqual(normalizeInput('𠀋', data), {simp:null, from:'𠀋'}));
+test('姓の多音字', () => assert.ok(charView('单', data, 'surname').notes.some(n => n.includes('姓の読みは本人に確かめる'))));
+test('名の多音字には姓の注意を出さない', () => assert.ok(!charView('单', data, 'given').notes.some(n => n.includes('姓の読み'))));
+test('姓の范は範にしない', () => { const v = charView('范', data, 'surname');
+  assert.deepEqual(v.jp.map(j => j.c), ['范']); assert.equal(v.koseki, false); assert.ok(v.notes.some(n => n.includes('帰化'))); });
+test('名の范は範も候補', () => assert.deepEqual(charView('范', data, 'given').jp.map(j => j.c), ['範']));
+test('姓の万は万と萬', () => assert.deepEqual(charView('万', data, 'surname').jp.map(j => [j.c, j.k]), [['万','常用'],['萬','人名用']]));
+test('附件1の注（姓名に使える）', () => assert.ok(charView('巨', data, 'given').notes.some(n => n.includes('可用于姓氏人名'))));
