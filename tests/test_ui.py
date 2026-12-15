@@ -275,6 +275,7 @@ def test_identity_and_motivation(page, base_url):
     assert "アイデンティティ" in t and "身份认同" in t and "第8条" in t and "6-3" in t
     r = page.inner_text("#riyuu")
     assert "危機感" in r and "上野振宇" in r and "开发本应用的原因" in r
+    assert "中国残留婦人" in r and "SHINU" in r and "最もよい選び方" in r and "作者的话" in r
     assert page.locator("a[href='#riyuu']").count() == 1
 
 
@@ -500,3 +501,14 @@ def test_romaji_n_note(page, base_url):
     assert "SHINU" in t and "区切り" in t and "隔音" in t
     page.fill("#kana-jp", "チョウ　ギョクレン")
     assert page.inner_text("#romaji-note").strip() == ""
+
+
+def test_eikyo_author_and_compare(page, base_url):
+    # 2026-12-16：作者の考え（②を条件付きで勧める）と3つの書き方の比較表、ローマ字の「ん」
+    open_app(page, base_url)
+    t = page.inner_text("#eikyo")
+    assert "7-1" in t and "最もよいと考えます" in t and "作者认为" in t and "2-5" in t and "SHINU" in t
+    assert page.locator("#eikyo li.own").count() == 5
+    assert page.locator("#eikyo table.cmp tbody tr").count() == 6
+    assert "混ぜた読み" in page.inner_text("#eikyo table.cmp thead") and "混合读法" in page.inner_text("#eikyo table.cmp thead")
+    assert "分かったうえで決める" in t

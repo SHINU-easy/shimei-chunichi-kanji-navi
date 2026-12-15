@@ -2,11 +2,27 @@
 使い方：python3 tools/build_eikyo.py <説明のMarkdown>
   Markdown は上野先生の Obsidian「02_Projects/氏名の中日漢字ナビ/名前の書き方と日本の生活_説明_案_*.md」。
   「## 番号. 日本語｜中文」の見出しと「| 番号 | 日本語 | 中文 |」の表、「## 出典」の「- 名前 URL」を読む。
-  【助言】【建议】は「助言｜建议」、【予想】【预计】は「予想｜预计」の印にする。"""
+  【助言】【建议】は「助言｜建议」、【予想】【预计】は「予想｜预计」、【作者】は「作者の考え｜作者的看法」の印にする。
+  「| 観点 | … |」の表（各欄は「日本語 // 中文」）は比較の表にする（2026-12-16）。"""
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLS = {'0': '', '1': '', '2': 'jp', '3': 'mix', '4': 'mix', '5': 'id', '6': ''}
+CLS = {'0': '', '1': '', '2': 'jp', '3': 'mix', '4': 'mix', '5': 'id', '6': '', '7': 'own', '8': ''}
+
+
+def cell(c, tag='td'):
+    ja, _, zh = c.partition(' // ')
+    z = f'<span class="zh" lang="zh-CN">{html.escape(zh.strip())}</span>' if zh.strip() else ''
+    return f'<{tag}>{html.escape(ja.strip())}{z}</{tag}>'
+
+
+def cmp_table(body):
+    rows = [[c.strip() for c in r.strip().strip('|').split(' | ')] for r in body.splitlines() if r.startswith('| ') and not r.startswith('|---')]
+    head, rest = rows[0], rows[1:]
+    zh_head = {'観点': '方面', '① 中国語のまま': '① 保留中文写法', '② 日本の漢字と日本語の読み': '② 改用日本汉字和日语读音', '混ぜた読み': '混合读法'}
+    th = ''.join(cell(f'{h} // {zh_head.get(h, "")}', 'th') for h in head)
+    trs = ''.join('<tr>' + cell(r[0], 'th') + ''.join(cell(c) for c in r[1:]) + '</tr>' for r in rest)
+    return f'<div class="cmp-wrap"><table class="cmp"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
 
 
 def build(md):
@@ -22,11 +38,15 @@ def build(md):
         if not m:
             continue
         n, ja_h, zh_h = m.groups()
-        out.append(f'<h3 class="{CLS.get(n, "")}">{html.escape(ja_h)}｜<span lang="zh-CN">{html.escape(zh_h)}</span></h3><ul>')
+        out.append(f'<h3 class="{CLS.get(n, "")}">{html.escape(ja_h)}｜<span lang="zh-CN">{html.escape(zh_h)}</span></h3>')
+        if re.search(r'^\| 観点 \|', body, flags=re.M):
+            out.append(cmp_table(body))
+            continue
+        out.append('<ul>')
         for no, ja, zh in re.findall(r'^\| (\d-\d) \| (.+?) \| (.+?) \|', body, flags=re.M):
-            kind = 'adv' if '【助言】' in ja else ('pred' if '【予想】' in ja else '')
-            ja = ja.replace('【助言】', '').replace('【予想】', '')
-            zh = zh.replace('【建议】', '').replace('【预计】', '')
+            kind = 'adv' if '【助言】' in ja else ('pred' if '【予想】' in ja else ('own' if '【作者】' in ja else ''))
+            ja = ja.replace('【助言】', '').replace('【予想】', '').replace('【作者】', '')
+            zh = zh.replace('【建议】', '').replace('【预计】', '').replace('【作者】', '')
             out.append(f'<li{f" class={chr(34)}{kind}{chr(34)}" if kind else ""}><b class="no">{no}</b>{html.escape(ja)}'
                        f'<span class="zh" lang="zh-CN">{html.escape(zh)}</span></li>')
             n_items += 1
