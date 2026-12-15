@@ -112,6 +112,14 @@ export function charView(simp, data, role) {
     notes.push({ ja: `${SURNAME_READING_NOTE.ja}（姓では ${sp.join('・')} のどれもある）`,
                  zh: `${SURNAME_READING_NOTE.zh}（作姓时 ${sp.join('、')} 都有）` });
   } else if (role === 'surname' && r.py.length > 1) notes.push(SURNAME_READING_NOTE);
+  const tw = role === 'surname' ? (r.sur_tw || []) : [];
+  if (tw.length) {
+    // 台湾の辞書（國語辭典）の姓の読み（2026-12-16 採用）：読みの候補にも入れる
+    readings = [...readings, ...tw.filter(p => !readings.includes(p))];
+    const T = tw.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('・');
+    notes.push({ ja: `台湾の辞書（教育部《重編國語辭典修訂本》）では ${T} と読みます`,
+                 zh: `台湾的辞典（教育部《重编国语辞典修订本》）读 ${T}` });
+  }
   if (r.name_ok) notes.push({ ja: '《通用规范汉字表》附件1の注（姓名に使える字）', zh: r.name_ok });
   return { simp, readings, surFixed: role === 'surname' && sp.length === 1, jp, koseki, zairyu: r.zairyu, zairyuWhy: r.zairyu_why,
            fan: r.fan, tilde: r.tilde, yi: r.yi, notes };
@@ -131,6 +139,12 @@ export function splitChars(str) {
 /** 音訓を片仮名に（訓のひらがなを片仮名にし、送り仮名の区切り「-」を外す） */
 export function readingToKatakana(r) {
   return String(r).replace(/[-（）()]/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+}
+
+/** 複姓の台湾の辞書の読み（2026-12-16 採用、data.fx_tw）。なければ null */
+export function compoundTaiwan(surChars, data) {
+  if (!data.fx_tw || surChars.length !== 2) return null;
+  return data.fx_tw[surChars.join('')] || null;
 }
 
 /** 複姓（2026-12-16 案、data.fx）：姓が2字で表にあれば、その読み（音節の配列）。なければ null */

@@ -275,3 +275,12 @@ def test_identity_and_motivation(page, base_url):
     r = page.inner_text("#riyuu")
     assert "危機感" in r and "上野振宇" in r and "开发本应用的原因" in r
     assert page.locator("a[href='#riyuu']").count() == 1
+
+
+def test_compound_taiwan(page, base_url):
+    open_app(page, base_url)
+    fill(page, "诸葛", "亮")
+    t = page.inner_text("#lane-cn")
+    assert "Zhūgě" in t and "台湾の辞書では" in t and "台湾的辞典读 Zhūgé" in t
+    fill(page, "夏侯", "惇")
+    assert "Xiàhóu" in page.inner_text("#lane-cn")

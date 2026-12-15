@@ -1,7 +1,7 @@
 // 名前の漢字ナビ｜姓名汉字导航 — 画面（入力した名前はどこにも保存・送信しない）
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
-         splitChars, readingToKatakana, compoundSurname, fanOptions, pickVoice, ttsChineseText } from './namae.js';
+         splitChars, readingToKatakana, compoundSurname, compoundTaiwan, fanOptions, pickVoice, ttsChineseText } from './namae.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const ZUKAN_URL = null; // 漢字の日中ちがい図鑑を公開したら 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k=' にする
@@ -23,6 +23,8 @@ async function load() {
   // @fetch-end
 }
 
+const capSyl = p => p.charAt(0).toUpperCase() + p.slice(1);
+
 function readEntries(role, text) {
   const all = splitChars(text);
   const chars = all.filter(c => HAN.test(c));
@@ -30,13 +32,15 @@ function readEntries(role, text) {
   const norm = chars.map(raw => normalizeInput(raw, data));
   // 複姓（2026-12-16 案）：姓が表の複姓なら、その読みを初めの読みにし、1字ずつの姓の注意は使わない
   const cpd = role === 'surname' ? compoundSurname(norm.map(n => n.simp || ''), data) : null;
+  const cpdTw = cpd ? compoundTaiwan(norm.map(n => n.simp || ''), data) : null;
   return {
-    dropped, compound: cpd,
+    dropped, compound: cpd, compoundTw: cpdTw,
     list: chars.map((raw, i) => {
       const key = `${role}:${i}:${raw}`;
       const n = norm[i];
       const view = n.simp ? charView(n.simp, data, cpd ? 'given' : role) : null;
       if (view && cpd && !view.readings.includes(cpd[i])) view.readings = [cpd[i], ...view.readings];
+      if (view && cpdTw && !view.readings.includes(cpdTw[i])) view.readings = [...view.readings, cpdTw[i]];
       const s = sel.get(key) || {};
       const first = view ? (cpd ? cpd[i] : view.readings[0]) : '';
       const py = view ? (s.py && view.readings.includes(s.py) ? s.py : first) : (s.manual || '');
@@ -62,7 +66,7 @@ function state() {
   $('hint').innerHTML = sur.dropped + giv.dropped
     ? bi('漢字で入れてください。漢字でない文字は使っていません。', '请输入汉字。非汉字的字符没有使用。') : '';
   if (sur.compound) dbl.checked = false;
-  return { sur: sur.list, giv: giv.list, double: dbl.checked, compound: sur.compound };
+  return { sur: sur.list, giv: giv.list, double: dbl.checked, compound: sur.compound, compoundTw: sur.compoundTw };
 }
 
 function plate(list, pick) {
@@ -147,7 +151,7 @@ function renderResult() {
   box.innerHTML = `
   <div class="lane" id="lane-cn" lang="zh-CN">
     <h2 lang="ja">① 中国語のまま<small lang="zh-CN">保留中文写法：简体字・繁体字＋片假名</small></h2>
-    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}</p>` : ''}
+    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（${bi('台湾の辞書では', '台湾的辞典读')} ${esc(capSyl(st.compoundTw.join('')))}）` : ''}</p>` : ''}
     <div class="plate">${cnPlate(st.sur)}${cnPlate(st.giv)}</div>
     <dl class="rows" lang="ja">
       <dt>繁体字では<span class="zh" lang="zh-CN">繁体字写法</span></dt><dd lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</dd>

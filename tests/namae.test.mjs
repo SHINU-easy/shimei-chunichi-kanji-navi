@@ -96,3 +96,17 @@ test('中国語の読み上げ用の文字：選んだ読みの音になる字�
   assert.notEqual(a, '单'); assert.deepEqual(data.chars[a].py, ['shàn']);
   assert.equal(b, '张');
   assert.equal(ttsChineseText([['𠀋', 'ding']], data), '𠀋'); });
+import { compoundTaiwan } from '../js/namae.js';
+test('姓の読みの見直し（2026-12-16）', () => {
+  assert.equal(charView('扁', data, 'surname').readings[0], 'biǎn');
+  assert.ok(charView('济', data, 'surname').notes.some(n => n.ja.includes('姓の読みは本人に確かめる')));
+  assert.ok(!charView('冠', data, 'surname').surFixed); });
+test('台湾の辞書の姓の読み', () => {
+  const v = charView('应', data, 'surname');
+  assert.ok(v.notes.some(n => n.ja.includes('台湾の辞書') && n.ja.includes('Yìng') && n.zh.includes('台湾')));
+  assert.ok(charView('番', data, 'surname').readings.includes('pó'));
+  assert.ok(!charView('应', data, 'given').notes.some(n => n.ja.includes('台湾'))); });
+test('複姓の台湾の読み', () => {
+  assert.deepEqual(compoundTaiwan(['诸', '葛'], data), ['zhū', 'gé']);
+  assert.equal(compoundTaiwan(['万', '俟'], data), null);
+  assert.deepEqual(compoundSurname(['夏', '侯'], data), ['xià', 'hóu']); });
