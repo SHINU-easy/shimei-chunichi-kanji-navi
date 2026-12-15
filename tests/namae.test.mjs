@@ -123,3 +123,30 @@ test('姓の読み（ほか）：牟は Móu、Mù の家もある（现汉、20
   assert.equal(v.readings[0], 'móu');
   assert.ok(v.notes.some(n => n.ja.includes('Mù と読む家もあります') && n.zh.includes('Mù')));
   assert.equal(charView('钭', data, 'surname').readings[0], 'tǒu'); });
+
+// IME（Microsoft IME）の登録用ファイル（2026-12-16）
+import { toImeYomi, imeRows, imeFileBytes } from '../js/namae.js';
+test('toImeYomi：片仮名→ひらがな、空白を除く、半角英数→全角', () => {
+  assert.deepEqual(toImeYomi('チョウ　ギョクレン'), { yomi: 'ちょうぎょくれん', ok: true });
+  assert.deepEqual(toImeYomi('ユーリエン'), { yomi: 'ゆーりえん', ok: true });
+  assert.deepEqual(toImeYomi('2401'), { yomi: '２４０１', ok: true });
+  assert.deepEqual(toImeYomi('ｼﾞｬﾝ'), { yomi: 'じゃん', ok: true });
+  assert.equal(toImeYomi('？').ok, false);
+  assert.equal(toImeYomi('').ok, false);
+  assert.equal(toImeYomi('张').ok, false); });
+test('imeRows：姓・名・フルネーム', () => {
+  assert.deepEqual(imeRows('张', '玉莲', 'チョウ　ギョクレン').rows,
+    [['ちょう', '张', '姓'], ['ぎょくれん', '玉莲', '名'], ['ちょうぎょくれん', '张玉莲', '人名']]); });
+test('imeRows：空白で分けられないときはフルネームだけ', () => {
+  assert.deepEqual(imeRows('张', '玉莲', 'チョウギョクレン').rows, [['ちょうぎょくれん', '张玉莲', '人名']]); });
+test('imeRows：学籍番号は全角にしてフルネームだけ', () => {
+  assert.deepEqual(imeRows('张', '玉莲', '2401', { id: true }).rows, [['２４０１', '张玉莲', '人名']]); });
+test('imeRows：使えない読みは bad に入れて行にしない', () => {
+  const r = imeRows('张', '玉莲', 'チョウ　？');
+  assert.deepEqual(r.rows, [['ちょう', '张', '姓']]);
+  assert.deepEqual(r.bad, ['？', 'ちょう？']); });
+test('imeFileBytes：UTF-16LE・BOM・タブ・CRLF', () => {
+  const b = imeFileBytes([['ちょう', '张', '姓']]);
+  assert.deepEqual([...b.slice(0, 2)], [0xFF, 0xFE]);
+  const text = new TextDecoder('utf-16le').decode(b.slice(2));
+  assert.equal(text, 'ちょう\t张\t姓\r\n'); });

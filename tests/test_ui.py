@@ -321,3 +321,57 @@ def test_guide_pdf_link(page, base_url):
     assert href == "https://shinu-easy.github.io/shimei-chunichi-kanji-navi/" + rel  # 1ファイル版からも開けるように
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assert os.path.getsize(os.path.join(root, rel)) > 100000
+
+
+def _read_download(dl):
+    with open(dl.path(), "rb") as f:
+        b = f.read()
+    assert b[:2] == b"\xff\xfe"
+    return b[2:].decode("utf-16-le")
+
+
+def test_ime_file_one(page, base_url):
+    # IME 登録用ファイル（2026-12-16 上野先生「1」）：1名分を端末に保存するだけ
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    assert "ちょう" in page.inner_text("#ime-preview")
+    with page.expect_download() as d:
+        page.click("#ime-save")
+    assert d.value.suggested_filename == "IME登録用.txt"
+    assert _read_download(d.value) == "ちょう\t张\t姓\r\nぎょくれん\t玉莲\t名\r\nちょうぎょくれん\t张玉莲\t人名\r\n"
+    assert page.evaluate("localStorage.length") == 0
+
+
+def test_ime_file_modes_and_batch(page, base_url):
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    page.check("#ime-mode-cn")
+    assert "じゃん" in page.inner_text("#ime-preview")
+    page.click("#ime-add")
+    fill(page, "刘", "晓燕")
+    page.check("#ime-mode-id")
+    page.fill("#ime-id", "2402")
+    page.dispatch_event("#ime-id", "input")
+    assert "２４０２" in page.inner_text("#ime-preview")
+    page.click("#ime-add")
+    assert "2" in page.inner_text("#ime-save-all")
+    with page.expect_download() as d:
+        page.click("#ime-save-all")
+    t = _read_download(d.value)
+    assert "じゃん\t张\t姓\r\n" in t and "じゃんゆーりえん\t张玉莲\t人名\r\n" in t
+    assert t.endswith("２４０２\t刘晓燕\t人名\r\n")
+    page.click("#ime-clear")
+    assert page.is_disabled("#ime-save-all")
+
+
+def test_ime_copy_word(browser, base_url):
+    # ①の字だけをコピーする（ふりがなのピンインが混ざらないように）
+    ctx = browser.new_context(viewport={"width": 1200, "height": 900})
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base_url.rstrip("/"))
+    page = ctx.new_page()
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    page.click("#ime-copy")
+    assert page.evaluate("navigator.clipboard.readText()") == "张玉莲"
+    assert "コピーしました" in page.inner_text("#ime-msg")
+    ctx.close()

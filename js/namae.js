@@ -244,3 +244,41 @@ export function kanaToRomaji(kana) {
   }
   return out.replace(/ +/g, ' ').trim();
 }
+
+// Windows の日本語入力（Microsoft IME）に名前を登録するファイル（2026-12-16）。
+// よみはひらがな・全角の英数字（半角は全角に直す）。ファイルは「よみ<Tab>単語<Tab>品詞」、UTF-16LE（BOM 付き）・CRLF。
+// 一括登録で読める文字コードは Shift-JIS か UTF-16LE で、簡体字は Shift-JIS で書けないため UTF-16LE にする。
+const IME_YOMI_OK = /^[ぁ-ゖゔー０-９Ａ-Ｚａ-ｚ]+$/u;
+export function toImeYomi(s) {
+  const t = String(s ?? '').normalize('NFKC').replace(/[\s　]+/g, '')
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/[!-~]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0));
+  return { yomi: t, ok: IME_YOMI_OK.test(t) };
+}
+
+export function imeRows(sur, giv, text, opt = {}) {
+  const rows = [], bad = [];
+  const add = (raw, word, pos) => {
+    if (!word) return;
+    const y = toImeYomi(raw);
+    if (y.ok) rows.push([y.yomi, word, pos]); else bad.push(y.yomi);
+  };
+  const parts = String(text ?? '').trim().split(/[\s　]+/).filter(Boolean);
+  if (!opt.id && parts.length === 2 && sur && giv) {
+    add(parts[0], sur, '姓');
+    add(parts[1], giv, '名');
+  }
+  add(parts.join(''), `${sur || ''}${giv || ''}`, '人名');
+  return { rows, bad };
+}
+
+export function imeFileBytes(rows) {
+  const text = rows.map(r => r.join('\t')).join('\r\n') + '\r\n';
+  const out = new Uint8Array(2 + text.length * 2);
+  out[0] = 0xFF; out[1] = 0xFE;
+  for (let i = 0; i < text.length; i++) {
+    const u = text.charCodeAt(i);
+    out[2 + i * 2] = u & 0xFF; out[3 + i * 2] = u >> 8;
+  }
+  return out;
+}

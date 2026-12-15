@@ -1,7 +1,8 @@
 // 氏名の中日漢字ナビ｜姓名中日汉字导航 — 画面（入力した名前はどこにも保存・送信しない）
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
-         splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText } from './namae.js';
+         splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText,
+         imeRows, imeFileBytes } from './namae.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const ZUKAN_URL = 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k='; // 漢字の日中ちがい図鑑（2026-12-16 公開）
@@ -129,6 +130,74 @@ function printCard(st, fanName, sS, gS) {
   window.print();
 }
 
+// IME の登録用ファイル（2026-12-16）：端末に保存するだけ。一覧はメモリの中だけで、閉じると消える
+const ime = { mode: 'jp', id: '', batch: [] };
+function imeCurrent(st) {
+  const word = l => l.map(e => e.simp || e.raw).join('');
+  const text = ime.mode === 'id' ? ime.id : ($(ime.mode === 'cn' ? 'kana-cn' : 'kana-jp') || {}).value;
+  return imeRows(word(st.sur), word(st.giv), text, { id: ime.mode === 'id' });
+}
+function imeSave(rows, name) {
+  const url = URL.createObjectURL(new Blob([imeFileBytes(rows)], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const POS = { '姓': ['姓', '姓'], '名': ['名', '名'], '人名': ['フルネーム', '全名'] };
+function imeRefresh(st) {
+  const cur = imeCurrent(st);
+  $('ime-preview').innerHTML = cur.rows.map(([y, w, p]) =>
+    `<li><span class="y">${esc(y)}</span> → <span lang="zh-CN">${esc(w)}</span>（${bi(...POS[p])}）</li>`).join('')
+    + (cur.bad.length ? `<li class="bad">${bi(`使えないよみ：${esc(cur.bad.join('、'))}（ひらがな・全角の英数字にしてください）`, `不能使用的读音：${esc(cur.bad.join('、'))}（请改为平假名或全角字母数字）`)}</li>` : '');
+  $('ime-save').disabled = $('ime-add').disabled = !cur.rows.length;
+  $('ime-save-all').disabled = $('ime-clear').disabled = !ime.batch.length;
+  $('ime-save-all').innerHTML = bi(`一覧を保存する（${ime.batch.length}名）`, `保存列表（${ime.batch.length}人）`);
+  $('ime-id').disabled = ime.mode !== 'id';
+}
+function imePanel() {
+  const r = (v, ja, cn) => `<label><input type="radio" name="ime-mode" id="ime-mode-${v}" value="${v}"${ime.mode === v ? ' checked' : ''}> ${bi(ja, cn)}</label>`;
+  return `<section class="ime" id="ime" lang="ja">
+    <h3>${bi('先生用：Windows の日本語入力（IME）に名前を登録するファイル', '教师用：在 Windows 日语输入法（IME）中登记姓名的文件')}</h3>
+    <p class="note">${bi('①の字を、決めた「よみ」で変換できるようにするファイルです。Microsoft IME のユーザー辞書ツールの「ツール」→「テキスト ファイルからの登録」で読み込みます。', '这是让①的汉字可以用设定的“读音”输入的文件。在 Microsoft IME 用户词典工具中选择“工具”→“从文本文件登记”导入。')}</p>
+    <div class="ime-modes">${r('jp', 'よみ：② 日本の読み', '读音：② 日语读音')}${r('cn', 'よみ：① 片仮名（中国語の音）', '读音：① 片假名（中文发音）')}${r('id', 'よみ：学籍番号など', '读音：学号等')}
+      <input id="ime-id" type="text" inputmode="numeric" autocomplete="off" aria-label="学籍番号など｜学号等" value="${esc(ime.id)}"></div>
+    <p class="card-row"><button type="button" id="ime-copy">${bi('①の字をコピーする', '复制①的汉字')}</button>
+      <span class="note" id="ime-msg" role="status"></span></p>
+    <ul id="ime-preview"></ul>
+    <p class="card-row"><button type="button" id="ime-save">${bi('この名前のファイルを保存する', '保存这个姓名的文件')}</button>
+      <button type="button" id="ime-add">${bi('一覧に足す', '加入列表')}</button>
+      <button type="button" id="ime-save-all"></button>
+      <button type="button" id="ime-clear">${bi('一覧を空にする', '清空列表')}</button></p>
+    <p class="note">${bi('ファイルはこの端末に保存されるだけで、どこにも送りません。一覧は画面を閉じると消えます。中身は生徒の名前なので、登録が終わったらファイルを消してください。手順は教員向けの手引きの付録にあります。', '文件只保存在本设备上，不会发送到任何地方。关闭页面后列表会消失。文件内容是学生的姓名，登记完成后请删除文件。操作步骤见教师指南的附录。')}</p>
+  </section>`;
+}
+function imeWire(st) {
+  document.querySelectorAll('input[name="ime-mode"]').forEach(x => x.addEventListener('change', () => { ime.mode = x.value; imeRefresh(st); }));
+  $('ime-id').addEventListener('input', () => { ime.id = $('ime-id').value; imeRefresh(st); });
+  $('ime-copy').addEventListener('click', async () => {
+    const w = l => l.map(e => e.simp || e.raw).join('');
+    const text = w(st.sur) + w(st.giv);
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {
+      const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove();
+    }
+    $('ime-msg').innerHTML = ok ? bi(`コピーしました：${esc(text)}`, `已复制：${esc(text)}`) : bi('コピーできませんでした。下の字を選んでコピーしてください。', '无法复制。请选中下面的字复制。');
+  });
+  $('ime-save').addEventListener('click', () => imeSave(imeCurrent(st).rows, 'IME登録用.txt'));
+  $('ime-add').addEventListener('click', () => {
+    const rows = imeCurrent(st).rows, key = JSON.stringify(rows);
+    if (rows.length && !ime.batch.some(b => JSON.stringify(b) === key)) ime.batch.push(rows);
+    imeRefresh(st);
+  });
+  $('ime-save-all').addEventListener('click', () => imeSave(ime.batch.flat(), 'IME登録用_一覧.txt'));
+  $('ime-clear').addEventListener('click', () => { ime.batch = []; imeRefresh(st); });
+  $('kana-cn').addEventListener('input', () => imeRefresh(st));
+  $('kana-jp').addEventListener('input', () => imeRefresh(st));
+  imeRefresh(st);
+}
+
 function renderResult() {
   const st = state();
   const box = $('result');
@@ -181,7 +250,8 @@ function renderResult() {
     <p class="say-msg" role="status"></p>
   </div>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
-    <span class="hint" style="color:var(--sub)">${bi('今の書き方を、窓口や銀行で見せるカードにします（保存はしません）。', '把当前的写法做成可在窗口、银行出示的卡片（不保存）。')}</span></p>`;
+    <span class="hint" style="color:var(--sub)">${bi('今の書き方を、窓口や銀行で見せるカードにします（保存はしません）。', '把当前的写法做成可在窗口、银行出示的卡片（不保存）。')}</span></p>
+  ${imePanel()}`;
   $('print-card').addEventListener('click', () => printCard(st, fanName, sS, gS));
   $('say-zh').addEventListener('click', () => say('zh-CN', ttsChineseText([...st.sur, ...st.giv].map(e => [e.simp || e.raw, e.py]), data), 'lane-cn'));
   $('say-kana-cn').addEventListener('click', () => say('ja-JP', $('kana-cn').value, 'lane-cn'));
@@ -193,6 +263,7 @@ function renderResult() {
   const rj = () => { $('romaji-jp').textContent = kanaToRomaji(kj.value); };
   kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); });
   rj();
+  imeWire(st);
   return st;
 }
 
