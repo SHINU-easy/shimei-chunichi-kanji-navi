@@ -9,6 +9,13 @@ from opencc import OpenCC
 
 HERE = pathlib.Path(__file__).parent
 HIRA = re.compile(r'[ぁ-ゟ]')
+QUOTE = re.compile('“[^”]*”')
+
+
+def has_ja(t):
+    """ひらがながあれば日本語。中国語の文の中で“しんう”のように引いた日本語は数えない（2026-12-16）"""
+    return bool(HIRA.search(QUOTE.sub('', t)))
+
 WIDGETS = {'image1.png': 'w1.svg', 'image7.png': 'w2.svg', 'image8.png': 'w3.svg', 'image9.png': 'w4.svg'}
 
 # --- traditional conversion -------------------------------------------------
@@ -36,9 +43,9 @@ def to_tc(s):
 def segments(text, line_ja):
     """Split one text node into (lang, text) pieces. 'ja' or 'zh'."""
     if '｜' not in text:
-        return [('ja' if (HIRA.search(text) or line_ja) else 'zh', text)]
+        return [('ja' if (has_ja(text) or line_ja) else 'zh', text)]
     parts = text.split('｜')
-    out = [('ja' if HIRA.search(parts[0]) else 'zh', parts[0])]
+    out = [('ja' if has_ja(parts[0]) else 'zh', parts[0])]
     for p in parts[1:]:
         out.append(('ja', '｜' + p))
     return out
@@ -58,7 +65,7 @@ def tag_block(soup, block, tc):
     for line in lines_of(block):
         full = ''.join(str(n) for n in line)
         # a line is Japanese when it has hiragana outside of a "zh｜ja" pair
-        line_ja = bool(HIRA.search(re.sub(r'｜[^）)]*', '', full)))
+        line_ja = has_ja(re.sub(r'｜[^）)]*', '', full))
         for node in line:
             text = str(node)
             if not text.strip():
@@ -80,7 +87,7 @@ def tag_svg(svg_text, tc):
     for t in s.find_all('text'):
         text = t.get_text()
         t.clear()
-        line_ja = bool(HIRA.search(text)) and '｜' not in text
+        line_ja = has_ja(text) and '｜' not in text
         for lang, piece in segments(text, line_ja):
             ts = s.new_tag('tspan')
             if lang == 'ja':
