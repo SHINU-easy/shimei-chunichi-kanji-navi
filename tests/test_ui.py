@@ -460,3 +460,14 @@ def test_zh_tw_no_storage(page, base_url):
     assert page.evaluate("document.cookie") == ""
     assert "张" not in page.evaluate("decodeURIComponent(location.href)")
     assert "張" not in page.evaluate("decodeURIComponent(location.href)")
+
+
+def test_kana_hint_voicing_and_mixing(page, base_url):
+    # 片仮名の清音・濁音と、①②を混ぜた読みの注意（2026-12-16）
+    open_app(page, base_url)
+    fill(page, "阳", "岱钢")
+    t = page.inner_text("#lane-cn")
+    assert "ガン／カン" in t and "不送气音" in t
+    assert "混ぜて" in t and "混合" in t
+    page.click("#zh-tw")
+    assert "不送氣音" in page.inner_text("#lane-cn")

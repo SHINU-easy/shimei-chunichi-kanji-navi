@@ -300,6 +300,8 @@ function renderResult() {
     </dl>
     ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
+    <p class="hint kana-note" lang="ja" style="color:var(--sub)">${bi('片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。また、①と②を1字ずつ混ぜて読む人もいます（例：姓は日本の読み、名は中国語の音）。決めた読みは、どこでも同じ片仮名にそろえましょう。',
+      '片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。也有人把①和②一个字一个字地混合使用（例：姓用日语读音，名字用中文发音）。决定以后，在所有场合都使用同一种片假名。')}</p>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
   <div class="lane" id="lane-jp" lang="ja">
