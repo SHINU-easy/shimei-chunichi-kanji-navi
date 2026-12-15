@@ -375,3 +375,15 @@ def test_ime_copy_word(browser, base_url):
     assert page.evaluate("navigator.clipboard.readText()") == "张玉莲"
     assert "コピーしました" in page.inner_text("#ime-msg")
     ctx.close()
+
+
+def test_family_guide_pdf_link(page, base_url):
+    # 児童・生徒と保護者向けの手引き（PDF、2026-12-16）
+    import os
+    open_app(page, base_url)
+    href = page.get_attribute("a#guide-pdf-family", "href")
+    rel = "docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf"
+    assert href == "https://shinu-easy.github.io/shimei-chunichi-kanji-navi/" + rel
+    assert "学生和家长用指南" in page.inner_text("a#guide-pdf-family")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assert os.path.getsize(os.path.join(root, rel)) > 100000
