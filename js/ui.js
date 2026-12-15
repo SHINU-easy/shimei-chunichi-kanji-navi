@@ -36,6 +36,7 @@ function twLongest(t) {
 const twRun = r => ZH_TW[r] ?? r.replace(/(“[^”]{1,2}”)|[^“”]+/g, (m, q) => q || (ZH_TW[m] ?? twLongest(m)));
 const twDone = [];                 // [文字のノード, もとの文] 簡体に戻すため
 function twApply(root) {
+  for (let i = twDone.length - 1; i >= 0; i--) if (!twDone[i][0].isConnected) twDone.splice(i, 1); // 消えた文は忘れる
   const els = [...(root.matches && root.matches('[lang="zh-CN"]') ? [root] : []), ...root.querySelectorAll('[lang="zh-CN"]')];
   for (const el of els) {
     if (el.closest(TW_SKIP)) continue;
