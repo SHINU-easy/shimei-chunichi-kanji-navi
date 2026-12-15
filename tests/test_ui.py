@@ -284,3 +284,9 @@ def test_compound_taiwan(page, base_url):
     assert "Zhūgě" in t and "台湾の辞書では" in t and "台湾的辞典读 Zhūgé" in t
     fill(page, "夏侯", "惇")
     assert "Xiàhóu" in page.inner_text("#lane-cn")
+
+
+def test_app_name(page, base_url):
+    open_app(page, base_url)
+    assert page.title() == "氏名の中日漢字ナビ｜姓名中日汉字导航"
+    assert "氏名の中日漢字ナビ" in page.inner_text("h1") and "姓名中日汉字导航" in page.inner_text("h1")

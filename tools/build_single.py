@@ -1,4 +1,4 @@
-"""1ファイル版（dist/namae-kanji-navi_1ファイル版.html）を作る。JS と JSON を埋め込み、file:// でも動く。
+"""1ファイル版（dist/shimei-chunichi-kanji-navi_1ファイル版.html）を作る。JS と JSON を埋め込み、file:// でも動く。
 使い方：python3 tools/build_single.py
 """
 import os, re, sys
@@ -36,5 +36,5 @@ def build_single(src_dir: str, out_path: str) -> int:
 
 
 if __name__ == "__main__":
-    out = os.path.join(ROOT, "dist", "namae-kanji-navi_1ファイル版.html")
+    out = os.path.join(ROOT, "dist", "shimei-chunichi-kanji-navi_1ファイル版.html")
     print(out, build_single(ROOT, out), "bytes")

@@ -1,5 +1,5 @@
 {
-  "name": "namae-kanji-navi",
+  "name": "shimei-chunichi-kanji-navi",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test" }

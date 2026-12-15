@@ -1,4 +1,4 @@
-// 名前の漢字ナビ｜姓名汉字导航 — 画面（入力した名前はどこにも保存・送信しない）
+// 氏名の中日漢字ナビ｜姓名中日汉字导航 — 画面（入力した名前はどこにも保存・送信しない）
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
          splitChars, readingToKatakana, compoundSurname, compoundTaiwan, fanOptions, pickVoice, ttsChineseText } from './namae.js';

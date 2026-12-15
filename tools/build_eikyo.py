@@ -1,6 +1,6 @@
 """「書き方の選び方で、日本の生活で何が変わるか」の説明（index.html の #eikyo）を、説明の案の Markdown から作り直す。
 使い方：python3 tools/build_eikyo.py <説明のMarkdown>
-  Markdown は上野先生の Obsidian「02_Projects/名前の漢字ナビ/名前の書き方と日本の生活_説明_案_*.md」。
+  Markdown は上野先生の Obsidian「02_Projects/氏名の中日漢字ナビ/名前の書き方と日本の生活_説明_案_*.md」。
   「## 番号. 日本語｜中文」の見出しと「| 番号 | 日本語 | 中文 |」の表、「## 出典」の「- 名前 URL」を読む。
   【助言】【建议】は「助言｜建议」、【予想】【预计】は「予想｜预计」の印にする。"""
 import html, os, re, sys
