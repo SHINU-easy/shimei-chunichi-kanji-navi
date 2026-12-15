@@ -400,3 +400,57 @@ def test_family_guide_pdf_link_traditional(page, base_url):
     assert page.get_attribute("a#guide-pdf-family-tw span", "lang") == "zh-TW"
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assert os.path.getsize(os.path.join(root, rel)) > 100000
+
+
+# 中国語の表示の切り替え（简体｜繁體、2026-12-16）
+def _zh_tw_table():
+    s = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "js", "zh_tw.js"), encoding="utf-8").read()
+    import json
+    return json.loads(s[s.index("{"):s.rindex("}") + 1])
+
+
+def test_zh_tw_toggle(page, base_url):
+    open_app(page, base_url)
+    page.click("#zh-tw")
+    assert "姓名中日漢字導航" in page.inner_text("h1") and "氏名の中日漢字ナビ" in page.inner_text("h1")
+    assert "zh=tw" in page.evaluate("location.search")
+    assert page.get_attribute("#zh-tw", "aria-pressed") == "true"
+    page.click("#zh-cn")
+    assert "姓名中日汉字导航" in page.inner_text("h1")
+    assert "zh=tw" not in page.evaluate("location.search")
+
+
+def test_zh_tw_param_name(page, base_url):
+    open_app(page, base_url, "?zh=tw")
+    fill(page, "张", "玉莲")
+    plate = page.inner_text("#lane-cn .plate")
+    assert "張" in plate and "蓮" in plate and "张" not in plate
+    lane = page.inner_text("#lane-cn")
+    assert "簡体字では" in lane and "张　玉莲" in lane
+    assert "保留中文寫法" in lane
+    assert "張玉蓮" in page.inner_text("#ime-preview")
+
+
+def test_zh_tw_no_simplified_left(page, base_url):
+    import re
+    table = _zh_tw_table()
+    open_app(page, base_url, "?zh=tw")
+    texts = []
+    for sur, giv in [("张", "玉莲"), ("余", "松"), ("欧阳", "晓"), ("万", "云")]:
+        fill(page, sur, giv)
+        page.wait_for_timeout(200)
+        texts += page.evaluate("""() => [...document.querySelectorAll('[lang="zh-CN"]')]
+          .filter(e => !e.closest('.plate, .c-name, .nm, input, select, option, textarea, .big'))
+          .map(e => e.textContent)""")
+    left = sorted({r for t in texts for r in re.findall(r"[　-〿㐀-鿿！-／：-＠［-｀｛-･“”‘’…—・]+", t) if r in table})
+    assert left == [], left[:10]
+
+
+def test_zh_tw_no_storage(page, base_url):
+    open_app(page, base_url)
+    page.click("#zh-tw")
+    fill(page, "张", "玉莲")
+    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+    assert page.evaluate("document.cookie") == ""
+    assert "张" not in page.evaluate("decodeURIComponent(location.href)")
+    assert "張" not in page.evaluate("decodeURIComponent(location.href)")

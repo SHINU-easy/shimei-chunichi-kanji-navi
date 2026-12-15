@@ -33,3 +33,18 @@ def test_dist_has_current_data():
     html = build()
     cur = open(os.path.join(ROOT, "data", "chars.json"), encoding="utf-8").read().strip().replace("</", "<\\/")
     assert cur in html
+
+
+def test_zh_tw_from_file(browser):
+    # 1ファイル版でも中国語を繁體にできる（2026-12-16）
+    build()
+    pg = browser.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.goto("file://" + OUT + "?zh=tw")
+    pg.wait_for_selector("body[data-ready='1']", timeout=15000)
+    assert "姓名中日漢字導航" in pg.inner_text("h1")
+    pg.click("#zh-cn")
+    assert "姓名中日汉字导航" in pg.inner_text("h1")
+    assert not errors, errors
+    pg.close()

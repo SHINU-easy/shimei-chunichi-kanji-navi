@@ -13,12 +13,18 @@
   --ja:"BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
   --zh:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
   --ja-serif:"BIZ UDPMincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --zh-tw:"Microsoft JhengHei UI","PingFang TC","Noto Sans TC","Source Han Sans TC",system-ui,sans-serif;
   --zh-serif:"SimSun","Songti SC","Noto Serif SC","Source Han Serif SC",serif;
 }
 *{box-sizing:border-box}
 html{background:var(--paper);color:var(--ink);font:16px/1.7 var(--ja)}
 body{margin:0}
 :lang(zh-CN){font-family:var(--zh)}
+:lang(zh-TW){font-family:var(--zh-tw)}
+.zhswitch{margin:.7em 0 0;display:flex;gap:.4em;align-items:center;font-size:.92rem}
+.zhswitch button{font:inherit;padding:.15em .8em;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
+.zhswitch button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.zhswitch button:focus-visible{outline:3px solid var(--take);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
 .zh{display:block;color:var(--sub);font-size:.88em;line-height:1.5}
 header h1{margin:0;font-size:1.55rem;line-height:1.35;font-weight:700;letter-spacing:.02em}
@@ -148,7 +154,8 @@ footer [lang=zh-CN]{display:block}
   <h1>氏名の中日漢字ナビ<span class="sep">｜</span><span lang="zh-CN">姓名中日汉字导航</span></h1>
   <p>日本で使う名前の書き方を、2つの道から考えます。中国語のまま書くか、日本の漢字に変えるか、本人が選べるように並べて見せます。
     <span class="zh" lang="zh-CN">从两种方式思考在日本使用的姓名写法：保留中文写法，或改用日本汉字。两种写法并排显示，由本人选择。</span></p>
-  <p class="whylink"><a href="#riyuu">このアプリを作った理由｜<span lang="zh-CN">开发本应用的原因</span></a>　<a href="#eikyo">書き方の選び方で何が変わるか｜<span lang="zh-CN">不同写法的影响</span></a>　<a id="guide-pdf" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download>教員向けの手引き（PDF）｜<span lang="zh-CN">教师指南（PDF）</span></a>　<a id="guide-pdf-family" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download><span lang="zh-CN">学生和家长用指南（PDF）</span>｜児童・生徒と保護者向けの手引き（PDF）</a>　<a id="guide-pdf-family-tw" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download><span lang="zh-TW">學生和家長用指南（繁體字）（PDF）</span>｜同・繁体字版（PDF）</a></p>
+  <p class="whylink"><a href="#riyuu">このアプリを作った理由｜<span lang="zh-CN">开发本应用的原因</span></a>　<a href="#eikyo">書き方の選び方で何が変わるか｜<span lang="zh-CN">不同写法的影响</span></a>　<a id="guide-pdf" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download>教員向けの手引き（PDF）｜<span lang="zh-CN">教师指南（PDF）</span></a>　<a id="guide-pdf-family" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download><span lang="zh-CN">学生和家长用指南（简体字）（PDF）</span>｜児童・生徒と保護者向けの手引き（PDF）</a>　<a id="guide-pdf-family-tw" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download><span lang="zh-TW">學生和家長用指南（繁體字）（PDF）</span>｜同・繁体字版（PDF）</a></p>
+  <p class="zhswitch" role="group" aria-label="中国語の字｜中文字体"><span>中国語の字｜<span lang="zh">中文</span>：</span><button type="button" id="zh-cn" lang="zh-Hans" aria-pressed="true">简体</button><button type="button" id="zh-tw" lang="zh-Hant" aria-pressed="false">繁體</button></p>
   <p class="privacy"><span>入力した名前は保存も送信もしません。<span class="zh" lang="zh-CN">输入的姓名不会被保存，也不会被发送。</span></span></p>
 </header>
 

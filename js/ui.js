@@ -3,6 +3,7 @@
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
          splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText,
          imeRows, imeFileBytes } from './namae.js';
+import { ZH_TW } from './zh_tw.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const ZUKAN_URL = 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k='; // 漢字の日中ちがい図鑑（2026-12-16 公開）
@@ -15,6 +16,51 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zh = s => `<span lang="zh-CN">${s}</span>`;
 const bi = (ja, cn) => ja === cn ? ja : `${ja}｜${zh(cn)}`;
+
+// 中国語の表示の切り替え（简体｜繁體、2026-12-16）。選んだ表示は保存しない（アドレスの ?zh=tw だけ）
+let tw = false;
+try { tw = new URLSearchParams(location.search).get('zh') === 'tw'; } catch { tw = false; }
+const RUN = /[\u3000-\u303f\u3400-\u9fff\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65“”‘’…—・]+/g; // tools/make_zh_tw.py と同じ
+const TW_SKIP = '.plate, .c-name, .nm, input, select, option, textarea, .big';
+const twDone = [];                 // [文字のノード, もとの文] 簡体に戻すため
+function twApply(root) {
+  const els = [...(root.matches && root.matches('[lang="zh-CN"]') ? [root] : []), ...root.querySelectorAll('[lang="zh-CN"]')];
+  for (const el of els) {
+    if (el.closest(TW_SKIP)) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const host = n.parentElement;
+      if (host.closest(TW_SKIP)) continue;
+      const near = host.closest('[lang]');
+      if (near !== el && near.lang !== 'zh-CN') continue;   // 日本語や名前の部分は変えない
+      const t = n.data.replace(RUN, r => ZH_TW[r] ?? r.replace(/(“[^”]{1,2}”)|[^“”]+/g, (m, q) => q || (ZH_TW[m] ?? m))); // “字”の例は変えない
+      if (t !== n.data) { twDone.push([n, n.data]); n.data = t; }
+    }
+    el.lang = 'zh-TW'; el.dataset.zhcn = '1';
+  }
+}
+function twRevert() {
+  for (const [n, t] of twDone) if (n.isConnected) n.data = t;
+  twDone.length = 0;
+  document.querySelectorAll('[data-zhcn]').forEach(el => { el.lang = 'zh-CN'; delete el.dataset.zhcn; });
+}
+function twButtons() {
+  $('zh-cn').setAttribute('aria-pressed', String(!tw));
+  $('zh-tw').setAttribute('aria-pressed', String(tw));
+}
+function setTw(on) {
+  if (on === tw) return;
+  tw = on;
+  try {
+    const u = new URL(location.href);
+    if (tw) u.searchParams.set('zh', 'tw'); else u.searchParams.delete('zh');
+    history.replaceState(null, '', u);
+  } catch { /* アドレスを変えられないときも表示は切り替える */ }
+  twButtons();
+  if (!tw) twRevert();
+  renderAll();
+  if (tw) twApply(document.body);
+}
 
 async function load() {
   if (window.__NAMAE_DATA__) return window.__NAMAE_DATA__;
@@ -119,8 +165,11 @@ function printCard(st, fanName, sS, gS) {
   const simp = l => l.map(e => e.simp || e.raw).join('');
   const jpOk = [...st.sur, ...st.giv].every(e => e.jp);
   const row = (ja, zh, v, cls = '') => `<div class="c-row ${cls}"><span class="c-k">${ja}<br><span lang="zh-CN">${zh}</span></span><span class="c-v">${v}</span></div>`;
-  card.innerHTML = `<div class="c-name" lang="zh-CN">${esc(simp(st.sur))}　${esc(simp(st.giv))}</div>
-    ${row('繁体字', '繁体字', `<span lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</span>`)}
+  card.innerHTML = (tw
+    ? `<div class="c-name" lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</div>
+    ${row('簡体字', '简体字', `<span lang="zh-CN" class="nm">${esc(simp(st.sur))}　${esc(simp(st.giv))}</span>`)}`
+    : `<div class="c-name" lang="zh-CN">${esc(simp(st.sur))}　${esc(simp(st.giv))}</div>
+    ${row('繁体字', '繁体字', `<span lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</span>`)}`) + `
     ${row('ピンイン', '拼音', esc(pinyinStandard(sS, gS, { double: st.double })), 'roman')}
     ${row('ローマ字（旅券）', '护照', esc(pinyinPassport(sS, gS, { double: st.double })), 'roman')}
     ${row('片仮名', '片假名', esc($('kana-cn').value), 'kana')}
@@ -133,7 +182,7 @@ function printCard(st, fanName, sS, gS) {
 // IME の登録用ファイル（2026-12-16）：端末に保存するだけ。一覧はメモリの中だけで、閉じると消える
 const ime = { mode: 'jp', id: '', batch: [] };
 function imeCurrent(st) {
-  const word = l => l.map(e => e.simp || e.raw).join('');
+  const word = l => l.map(e => (tw ? e.fan : e.simp) || e.raw).join(''); // ①の字（繁體のときは繁体字）
   const text = ime.mode === 'id' ? ime.id : ($(ime.mode === 'cn' ? 'kana-cn' : 'kana-jp') || {}).value;
   return imeRows(word(st.sur), word(st.giv), text, { id: ime.mode === 'id' });
 }
@@ -176,7 +225,7 @@ function imeWire(st) {
   document.querySelectorAll('input[name="ime-mode"]').forEach(x => x.addEventListener('change', () => { ime.mode = x.value; imeRefresh(st); }));
   $('ime-id').addEventListener('input', () => { ime.id = $('ime-id').value; imeRefresh(st); });
   $('ime-copy').addEventListener('click', async () => {
-    const w = l => l.map(e => e.simp || e.raw).join('');
+    const w = l => l.map(e => (tw ? e.fan : e.simp) || e.raw).join('');
     const text = w(st.sur) + w(st.giv);
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch {
@@ -212,10 +261,11 @@ function renderResult() {
   const jpPart = l => l.map(e => e.rd || '？').join('');
   const multi = st.sur.filter(e => e.view && e.view.readings.length > 1 && !e.view.surFixed && !e.compound); // 姓の読みが決まる字・複姓は除く
   const fanName = l => l.map(e => e.fan).join('');
+  const simpName = l => l.map(e => e.simp || e.raw).join('');
   const kanaJp = [jpPart(st.sur), jpPart(st.giv)].filter(Boolean).join('　');
   const zairyu = l => l.map(e => e.zr).join('');
   const allKoseki = [...st.sur, ...st.giv].every(e => e.jp && e.jp.k);
-  const cnPlate = l => plate(l, e => [e.simp || e.raw, e.py]);
+  const cnPlate = l => plate(l, e => [(tw ? e.fan : e.simp) || e.raw, e.py]);
   const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.zr, '', 'nojp']);
 
   box.innerHTML = `
@@ -224,7 +274,8 @@ function renderResult() {
     ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（${bi('台湾の辞書では', '台湾的辞典读')} ${esc(capSyl(st.compoundTw.join('')))}）` : ''}</p>` : ''}
     <div class="plate">${cnPlate(st.sur)}${cnPlate(st.giv)}</div>
     <dl class="rows" lang="ja">
-      <dt>繁体字では<span class="zh" lang="zh-CN">繁体字写法</span></dt><dd lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</dd>
+      ${tw ? `<dt>簡体字では<span class="zh" lang="zh-CN">简体字写法</span></dt><dd lang="zh-CN" class="nm">${esc(simpName(st.sur))}　${esc(simpName(st.giv))}</dd>`
+        : `<dt>繁体字では<span class="zh" lang="zh-CN">繁体字写法</span></dt><dd lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</dd>`}
       <dt>ピンイン<span class="zh" lang="zh-CN">汉语拼音</span></dt><dd class="roman">${esc(pinyinStandard(sS, gS, { double: st.double }))}
         <button type="button" class="say" id="say-zh">${bi('中国語で聞く', '听中文')}</button></dd>
       <dt>パスポート<span class="zh" lang="zh-CN">护照写法</span></dt><dd class="roman">${esc(pinyinPassport(sS, gS, { double: st.double }))}</dd>
@@ -304,7 +355,7 @@ function charBlock(e, heading) {
     <div class="col">
       <h3>${bi('① 中国語のまま', '保留中文')}</h3>
       <div class="field"><label>${bi('読み', '读音')}</label>${pyField}</div>
-      ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
+      ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f nm" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
       ${e.fans && e.fans.length > 1 ? `<div class="field"><label>${bi('繁体字で書くとき', '写成繁体字时')}</label><select class="fan-pick" data-key="${esc(e.key)}" lang="zh-TW" aria-label="繁体字｜繁体字">${e.fans.map((f, i) => `<option value="${i}"${f === e.fan ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></div>` : ''}
       ${v.yi.length ? `<p class="forms">${bi('異体字', '异体字')}：<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span></p>` : ''}
       <ul class="marks"><li class="est">${bi('在留カード（推定）', '在留卡（推测）')}：${esc(v.zairyu.join('、') || e.simp)}</li></ul>
@@ -380,6 +431,11 @@ function singleFromUrl() {
   $('double').addEventListener('change', renderAll);
   $('chars').addEventListener('change', onPick);
   $('chars').addEventListener('input', ev => { if (ev.target.classList.contains('py-manual')) onPick(ev); });
+  $('zh-cn').addEventListener('click', () => setTw(false));
+  $('zh-tw').addEventListener('click', () => setTw(true));
+  twButtons();
+  new MutationObserver(() => { if (tw) twApply(document.body); }).observe(document.body, { childList: true, subtree: true });
   renderAll();
+  if (tw) twApply(document.body);
   document.body.dataset.ready = '1';
 })();

@@ -31,4 +31,4 @@ def test_protected():
 
 def test_no_japanese():
     for k in table():
-        assert not re.search(r"[ぁ-ヿ]", k), k
+        assert not re.search(r"[\u3041-\u3096\u30a1-\u30fa\u30fc]", k), k
