@@ -468,6 +468,23 @@ def test_kana_hint_voicing_and_mixing(page, base_url):
     fill(page, "阳", "岱钢")
     t = page.inner_text("#lane-cn")
     assert "ガン／カン" in t and "不送气音" in t
-    assert "混ぜて" in t and "混合" in t
+    assert "仕組みを分かって" in t and "了解" in t and "本人が選べる呼び方の一つ" not in t
     page.click("#zh-tw")
     assert "不送氣音" in page.inner_text("#lane-cn")
+
+
+def test_mixed_reading_warning(page, base_url):
+    # ①と②が混ざった読み（例：毛泽东をマオ・タク・ドン）を知らせる（2026-12-16）
+    open_app(page, base_url)
+    fill(page, "毛", "泽东")
+    assert page.inner_text("#mix-cn").strip() == "" and page.inner_text("#mix-jp").strip() == ""
+    page.fill("#kana-cn", "マオ　タクドン")
+    t = page.inner_text("#mix-cn")
+    assert "混ざっています" in t and "沢＝タク（②日本の読み）" in t and "混合" in t
+    page.fill("#kana-cn", "マオ　ゾードン")
+    assert page.inner_text("#mix-cn").strip() == ""
+    page.fill("#kana-jp", "マオ　タクトウ")
+    assert "毛＝マオ（①中国語の音）" in page.inner_text("#mix-jp")
+    page.click("#zh-tw")
+    page.fill("#kana-jp", "マオ　タクトウ")
+    assert "澤＝タク" in page.inner_text("#mix-jp") and "混合了" in page.inner_text("#mix-jp")

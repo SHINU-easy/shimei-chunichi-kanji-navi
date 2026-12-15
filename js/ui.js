@@ -2,7 +2,7 @@
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
          splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText,
-         imeRows, imeFileBytes } from './namae.js';
+         imeRows, imeFileBytes, mixedReading } from './namae.js';
 import { ZH_TW } from './zh_tw.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
@@ -263,6 +263,15 @@ function imeWire(st) {
   imeRefresh(st);
 }
 
+// ①と②が字ごとに混ざった読みの知らせ（2026-12-16）。中国語にも日本語にもない読みになるので、本人が分かって選んだか確かめてもらう
+function mixNote(parts, items) {
+  if (!parts) return '';
+  const ja = parts.map(p => `${esc(p.c)}＝${esc(p.kana)}${p.src === 'cn' ? '（①中国語の音）' : '（②日本の読み）'}`).join('、');
+  const cn = parts.map((p, i) => `<span class="nm">${esc(items[i].zc)}</span>＝${esc(p.kana)}${p.src === 'cn' ? '<span>（①中文发音）</span>' : '<span>（②日语读音）</span>'}`).join('、');
+  return `<b>この読みは、①中国語の音と②日本の読みが混ざっています</b>：${ja}。中国語の話者にも日本語の話者にも、自然な読みになりません。どの字がどちらの読みかを本人に説明し、分かったうえでこの読みを選ぶのか、確かめてください。`
+    + `<span class="zh" lang="zh-CN"><b>这个读法混合了①中文发音和②日语读音</b>：${cn}。对说中文的人和说日语的人来说，都不是自然的读法。请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。</span>`;
+}
+
 function renderResult() {
   const st = state();
   const box = $('result');
@@ -300,8 +309,8 @@ function renderResult() {
     </dl>
     ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
-    <p class="hint kana-note" lang="ja" style="color:var(--sub)">${bi('片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。また、①と②を1字ずつ混ぜて読む人もいます（例：姓は日本の読み、名は中国語の音）。決めた読みは、どこでも同じ片仮名にそろえましょう。',
-      '片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。也有人把①和②一个字一个字地混合使用（例：姓用日语读音，名字用中文发音）。决定以后，在所有场合都使用同一种片假名。')}</p>
+    <p class="hint kana-note" lang="ja" style="color:var(--sub)">片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。ただし、①の中国語の音と②の日本の読みを字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。但是，如果把①的中文发音和②的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。</span></p>
+    <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
   <div class="lane" id="lane-jp" lang="ja">
@@ -316,6 +325,7 @@ function renderResult() {
         : `<li class="no">${bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
     </dl>
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
+    <p class="mix-note" id="mix-jp" role="status"></p>
     <p class="say-msg" role="status"></p>
   </div>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
@@ -328,10 +338,16 @@ function renderResult() {
   const kc = $('kana-cn'), kj = $('kana-jp');
   kc.value = edited.cn ? (renderResult.lastCn ?? kanaCn) : kanaCn;
   kj.value = edited.jp ? (renderResult.lastJp ?? kanaJp) : kanaJp;
-  kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; });
+  const mixItems = [...st.sur, ...st.giv].map(e => ({
+    c: (e.jp && e.jp.c) || e.simp || e.raw, zc: (tw ? e.fan : e.simp) || e.raw,
+    cn: e.py ? [toKatakana(e.py, kana).kana] : [],
+    jp: e.view ? e.view.jp.flatMap(j => [...j.on, ...j.kun, ...j.kun.map(k => k.split('-')[0])]).map(readingToKatakana) : [],
+  }));
+  const mix = (inp, out) => { $(out).innerHTML = mixNote(mixedReading(inp.value, mixItems), mixItems); };
+  kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); });
   const rj = () => { $('romaji-jp').textContent = kanaToRomaji(kj.value); };
-  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); });
-  rj();
+  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); });
+  rj(); mix(kc, 'mix-cn'); mix(kj, 'mix-jp');
   imeWire(st);
   return st;
 }

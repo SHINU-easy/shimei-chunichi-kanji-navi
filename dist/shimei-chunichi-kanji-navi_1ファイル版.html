@@ -21,6 +21,8 @@ html{background:var(--paper);color:var(--ink);font:16px/1.7 var(--ja)}
 body{margin:0}
 :lang(zh-CN){font-family:var(--zh)}
 :lang(zh-TW){font-family:var(--zh-tw)}
+.mix-note:empty{display:none}
+.mix-note{margin:.6em 0 0;padding:.5em .7em;border-left:3px solid var(--akane);background:var(--akane-soft);font-size:.92rem}
 .zhswitch{margin:.7em 0 0;display:flex;gap:.4em;align-items:center;font-size:.92rem}
 .zhswitch button{font:inherit;padding:.15em .8em;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
 .zhswitch button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -536,6 +538,32 @@ function imeFileBytes(rows) {
   return out;
 }
 
+/** ①中国語の音と②日本の読みが字ごとに混ざった読みか（2026-12-16）。
+ *  items：字ごとに { c, cn: [①の片仮名], jp: [②の読み（片仮名）] }。
+ *  ①だけ・②だけで読める、またはどちらでも分けられないときは null。混ざっているときは [{ c, kana, src: 'cn'|'jp' }] */
+function mixedReading(text, items) {
+  const norm = s => String(s ?? '').normalize('NFKC').replace(/[\s　・]/g, '')
+    .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const devoice = s => (s.normalize('NFD').charAt(1) === '゙' ? s.normalize('NFD').charAt(0) + s.normalize('NFD').slice(2) : s.normalize('NFD')).normalize('NFC');
+  const t = norm(text);
+  if (!t || !items.length) return null;
+  const opts = items.map(it => {
+    const cn = new Set(), jp = new Set();
+    for (const k of it.cn || []) { const n = norm(k); if (!n) continue; for (const v of [n, n.replace(/ー/g, '')]) { cn.add(v); cn.add(devoice(v)); } }
+    for (const k of it.jp || []) { const n = norm(k); if (n) jp.add(n); }
+    return [...[...cn].map(k => [k, 'cn']), ...[...jp].map(k => [k, 'jp'])];
+  });
+  const found = [];
+  (function walk(i, pos, path) {
+    if (found.length > 200) return;
+    if (i === items.length) { if (pos === t.length) found.push(path); return; }
+    for (const [k, src] of opts[i]) if (t.startsWith(k, pos)) walk(i + 1, pos + k.length, [...path, { c: items[i].c, kana: k, src }]);
+  })(0, 0, []);
+  if (!found.length) return null;
+  if (found.some(p => p.every(x => x.src === 'cn') || p.every(x => x.src === 'jp'))) return null;
+  return found[0];
+}
+
 // tools/make_zh_tw.py が作る（手で直さない）。簡体字の連なり → 繁體字（OpenCC s2twp ＋手引きと同じ直し）
 const ZH_TW = {
 "“从文本文件登记”导入。": "“從文字文件登記”匯入。",
@@ -543,7 +571,9 @@ const ZH_TW = {
 "”在繁体字中也是同一字形": "”在繁體字中也是同一字形",
 "”当作大写（": "”當作大寫（",
 "”等不同的片假名。看到汉字后按日语音读（“張”读": "”等不同的片假名。看到漢字後按日語音讀（“張”讀",
+"”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。": "”）。如果要混合，請確認本人是在瞭解其中道理之後作出的選擇。決定以後，在所有場合都使用同一種片假名。",
 "、中国": "、中國",
+"、中国語": "、中國語",
 "、出入国在留管理庁": "、出入國在留管理庁",
 "、名前（簡体字・日本": "、名前（簡體字・日本",
 "、外国人住民": "、外國人住民",
@@ -562,6 +592,7 @@ const ZH_TW = {
 "。办理归化（加入日本国籍）手续时，需要另选一个字（此字不在日本的常用汉字、人名用汉字中。归化用字的限制依据行政书士的解说，尚未核实一手资料）。": "。辦理歸化（加入日本國籍）手續時，需要另選一個字（此字不在日本的常用漢字、人名用漢字中。歸化用字的限制依據行政書士的解說，尚未核實一手資料）。",
 "。在日本两个字都可以使用，所以同时列出": "。在日本兩個字都可以使用，所以同時列出",
 "。复姓": "。複姓",
+"。对说中文的人和说日语的人来说，都不是自然的读法。请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。": "。對說中文的人和說日語的人來說，都不是自然的讀法。請向本人說明每個字用的是哪種讀音，確認本人在瞭解之後仍然選擇這個讀法。",
 "。已记载的注音要更改，原则上需要家庭法院的许可。": "。已記載的注音要更改，原則上需要家庭法院的許可。",
 "。役所・学校・会社・銀行": "。役所・學校・會社・銀行",
 "。日本字形有“曽”（常用汉字）和“曾”（人名用汉字）两种。": "。日本字形有“曽”（常用漢字）和“曾”（人名用漢字）兩種。",
@@ -579,7 +610,6 @@ const ZH_TW = {
 "「通称」": "「通稱」",
 "・全角": "・全形",
 "・双姓": "・雙姓",
-"一个字一个字地混合使用（例：姓用日语读音，名字用中文发音）。决定以后，在所有场合都使用同一种片假名。": "一個字一個字地混合使用（例：姓用日語讀音，名字用中文發音）。決定以後，在所有場合都使用同一種片假名。",
 "一级字": "一級字",
 "一行）。在留卡上加注的汉字是日本的": "一行）。在留卡上加註的漢字是日本的",
 "不可用于户籍": "不可用於戶籍",
@@ -594,6 +624,8 @@ const ZH_TW = {
 "中国": "中國",
 "中国常用的字（《通用规范汉字表》一级字": "中國常用的字（《通用規範漢字表》一級字",
 "中国語": "中國語",
+"中文发音和": "中文發音和",
+"中文发音）": "中文發音）",
 "中日字形异同（中日汉字异同图鉴）": "中日字形異同（中日漢字異同圖鑑）",
 "中的“繁体字写法”一行）。在留卡上加注的汉字是日本的“正字”（": "中的“繁體字寫法”一行）。在留卡上加註的漢字是日本的“正字”（",
 "予想｜预计": "予想｜預計",
@@ -751,6 +783,7 @@ const ZH_TW = {
 "日语读音（例：“張”读": "日語讀音（例：“張”讀",
 "日语读音（可修改）": "日語讀音（可修改）",
 "日语读音（音读・训读）": "日語讀音（音讀・訓讀）",
+"日语读音）": "日語讀音）",
 "日语输入法（": "日語輸入法（",
 "日起，户籍上开始记载姓名的假名注音。注音必须是": "日起，戶籍上開始記載姓名的假名注音。注音必須是",
 "日起，户籍上开始记载姓名的假名注音。注音必须是“作为姓名用字的读法而被普遍认可的读法”。已记载的注音要更改，原则上需要家庭法院的许可。": "日起，戶籍上開始記載姓名的假名注音。注音必須是“作為姓名用字的讀法而被普遍認可的讀法”。已記載的注音要更改，原則上需要家庭法院的許可。",
@@ -800,7 +833,10 @@ const ZH_TW = {
 "画面用": "畫面用",
 "画面（入力": "畫面（入力",
 "異体字": "異體字",
+"的中文发音和": "的中文發音和",
 "的家族。在留卡（正字检索）第一顺位为": "的家族。在留卡（正字檢索）第一順位為",
+"的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成": "的日語讀音一個字一個字地混合，就會變成既不是中文也不是日語的讀法（例：把毛澤東讀成",
+"的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“": "的日語讀音一個字一個字地混合，就會變成既不是中文也不是日語的讀法（例：把毛澤東讀成“",
 "的汉字": "的漢字",
 "的汉字可以用设定的": "的漢字可以用設定的",
 "的汉字可以用设定的“读音”输入的文件。在": "的漢字可以用設定的“读音”輸入的文件。在",
@@ -851,6 +887,7 @@ const ZH_TW = {
 "辞書": "辭書",
 "辞書（國語辭典）": "辭書（國語辭典）",
 "辞書（教育部《重編國語辭典修訂本》）": "辭書（教育部《重編國語辭典修訂本》）",
+"这个读法混合了": "這個讀法混合了",
 "这是让": "這是讓",
 "选择不同写法，对在日本的生活有什么影响": "選擇不同寫法，對在日本的生活有什麼影響",
 "逐字确认": "逐字確認",
@@ -867,6 +904,7 @@ const ZH_TW = {
 "（也可能与本人家里的读法不同）": "（也可能與本人家裡的讀法不同）",
 "（人名用汉字）两种。": "（人名用漢字）兩種。",
 "（作姓时": "（作姓時",
+"（例：毛泽东": "（例：毛澤東",
 "（保存": "（儲存",
 "（如：张、欧阳）": "（如：張、歐陽）",
 "（如：玉莲）": "（如：玉蓮）",
@@ -883,8 +921,10 @@ const ZH_TW = {
 "（閻）的俗字。正字检索第一顺位为": "（閻）的俗字。正字檢索第一順位為",
 "）　学校教育・自身": "）　學校教育・自身",
 "）、《通用规范汉字笔顺规范》": "）、《通用規範漢字筆順規範》",
+"）。中国語": "）。中國語",
 "）。之后的护照会用这个读音的黑本式罗马字（例：": "）。之後的護照會用這個讀音的黑本式羅馬字（例：",
 "）。办理归化（加入日本国籍）手续时，需要另选一个字（此字不在日本的常用汉字、人名用汉字中。归化用字的限制依据行政书士的解说，尚未核实一手资料）。归化时可以使用常用汉字": "）。辦理歸化（加入日本國籍）手續時，需要另選一個字（此字不在日本的常用漢字、人名用漢字中。歸化用字的限制依據行政書士的解說，尚未核實一手資料）。歸化時可以使用常用漢字",
+"）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。": "）。如果要混合，請確認本人是在瞭解其中道理之後作出的選擇。決定以後，在所有場合都使用同一種片假名。",
 "）不在日本多数计算机使用的字符范围（": "）不在日本多數計算機使用的字元範圍（",
 "）不要写成": "）不要寫成",
 "）不要写成“樸”。": "）不要寫成“樸”。",
@@ -1179,6 +1219,15 @@ function imeWire(st) {
   imeRefresh(st);
 }
 
+// ①と②が字ごとに混ざった読みの知らせ（2026-12-16）。中国語にも日本語にもない読みになるので、本人が分かって選んだか確かめてもらう
+function mixNote(parts, items) {
+  if (!parts) return '';
+  const ja = parts.map(p => `${esc(p.c)}＝${esc(p.kana)}${p.src === 'cn' ? '（①中国語の音）' : '（②日本の読み）'}`).join('、');
+  const cn = parts.map((p, i) => `<span class="nm">${esc(items[i].zc)}</span>＝${esc(p.kana)}${p.src === 'cn' ? '<span>（①中文发音）</span>' : '<span>（②日语读音）</span>'}`).join('、');
+  return `<b>この読みは、①中国語の音と②日本の読みが混ざっています</b>：${ja}。中国語の話者にも日本語の話者にも、自然な読みになりません。どの字がどちらの読みかを本人に説明し、分かったうえでこの読みを選ぶのか、確かめてください。`
+    + `<span class="zh" lang="zh-CN"><b>这个读法混合了①中文发音和②日语读音</b>：${cn}。对说中文的人和说日语的人来说，都不是自然的读法。请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。</span>`;
+}
+
 function renderResult() {
   const st = state();
   const box = $('result');
@@ -1216,8 +1265,8 @@ function renderResult() {
     </dl>
     ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
-    <p class="hint kana-note" lang="ja" style="color:var(--sub)">${bi('片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。また、①と②を1字ずつ混ぜて読む人もいます（例：姓は日本の読み、名は中国語の音）。決めた読みは、どこでも同じ片仮名にそろえましょう。',
-      '片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。也有人把①和②一个字一个字地混合使用（例：姓用日语读音，名字用中文发音）。决定以后，在所有场合都使用同一种片假名。')}</p>
+    <p class="hint kana-note" lang="ja" style="color:var(--sub)">片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。ただし、①の中国語の音と②の日本の読みを字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。但是，如果把①的中文发音和②的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。</span></p>
+    <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
   <div class="lane" id="lane-jp" lang="ja">
@@ -1232,6 +1281,7 @@ function renderResult() {
         : `<li class="no">${bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
     </dl>
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
+    <p class="mix-note" id="mix-jp" role="status"></p>
     <p class="say-msg" role="status"></p>
   </div>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
@@ -1244,10 +1294,16 @@ function renderResult() {
   const kc = $('kana-cn'), kj = $('kana-jp');
   kc.value = edited.cn ? (renderResult.lastCn ?? kanaCn) : kanaCn;
   kj.value = edited.jp ? (renderResult.lastJp ?? kanaJp) : kanaJp;
-  kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; });
+  const mixItems = [...st.sur, ...st.giv].map(e => ({
+    c: (e.jp && e.jp.c) || e.simp || e.raw, zc: (tw ? e.fan : e.simp) || e.raw,
+    cn: e.py ? [toKatakana(e.py, kana).kana] : [],
+    jp: e.view ? e.view.jp.flatMap(j => [...j.on, ...j.kun, ...j.kun.map(k => k.split('-')[0])]).map(readingToKatakana) : [],
+  }));
+  const mix = (inp, out) => { $(out).innerHTML = mixNote(mixedReading(inp.value, mixItems), mixItems); };
+  kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); });
   const rj = () => { $('romaji-jp').textContent = kanaToRomaji(kj.value); };
-  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); });
-  rj();
+  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); });
+  rj(); mix(kc, 'mix-cn'); mix(kj, 'mix-jp');
   imeWire(st);
   return st;
 }

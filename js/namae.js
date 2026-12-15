@@ -282,3 +282,29 @@ export function imeFileBytes(rows) {
   }
   return out;
 }
+
+/** ①中国語の音と②日本の読みが字ごとに混ざった読みか（2026-12-16）。
+ *  items：字ごとに { c, cn: [①の片仮名], jp: [②の読み（片仮名）] }。
+ *  ①だけ・②だけで読める、またはどちらでも分けられないときは null。混ざっているときは [{ c, kana, src: 'cn'|'jp' }] */
+export function mixedReading(text, items) {
+  const norm = s => String(s ?? '').normalize('NFKC').replace(/[\s　・]/g, '')
+    .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const devoice = s => (s.normalize('NFD').charAt(1) === '゙' ? s.normalize('NFD').charAt(0) + s.normalize('NFD').slice(2) : s.normalize('NFD')).normalize('NFC');
+  const t = norm(text);
+  if (!t || !items.length) return null;
+  const opts = items.map(it => {
+    const cn = new Set(), jp = new Set();
+    for (const k of it.cn || []) { const n = norm(k); if (!n) continue; for (const v of [n, n.replace(/ー/g, '')]) { cn.add(v); cn.add(devoice(v)); } }
+    for (const k of it.jp || []) { const n = norm(k); if (n) jp.add(n); }
+    return [...[...cn].map(k => [k, 'cn']), ...[...jp].map(k => [k, 'jp'])];
+  });
+  const found = [];
+  (function walk(i, pos, path) {
+    if (found.length > 200) return;
+    if (i === items.length) { if (pos === t.length) found.push(path); return; }
+    for (const [k, src] of opts[i]) if (t.startsWith(k, pos)) walk(i + 1, pos + k.length, [...path, { c: items[i].c, kana: k, src }]);
+  })(0, 0, []);
+  if (!found.length) return null;
+  if (found.some(p => p.every(x => x.src === 'cn') || p.every(x => x.src === 'jp'))) return null;
+  return found[0];
+}
