@@ -98,9 +98,22 @@ export function charView(simp, data, role) {
   // 姓の字形補正の説明は姓だけの注意なので、名のときは出さない
   if (r.note && !notes.some(n => n.ja === r.note) && !(role !== 'surname' && r.surname && r.note === r.surname.why))
     notes.push({ ja: r.note, zh: r.note_zh || '' });
-  if (role === 'surname' && r.py.length > 1) notes.push(SURNAME_READING_NOTE);
+  let readings = r.py;
+  const sp = r.sur_py || [];
+  if (role === 'surname' && sp.length === 1) {
+    // 姓の読みが1つに決まる字（2026-12-15 採用）：初めの読みにし、注意は弱めて残す
+    readings = [sp[0], ...r.py.filter(p => p !== sp[0])];
+    const P = sp[0].charAt(0).toUpperCase() + sp[0].slice(1);
+    notes.push({ ja: `姓では多くの場合 ${P} と読みます（本人の家の読みと違うこともあります）`,
+                 zh: `作姓时一般读 ${P}（也可能与本人家里的读法不同）` });
+  } else if (role === 'surname' && sp.length > 1) {
+    // 姓の読みが2つ以上の字：初めの読みは決めず、姓の読みも選べるようにして注意を出す
+    readings = [...r.py, ...sp.filter(p => !r.py.includes(p))];
+    notes.push({ ja: `${SURNAME_READING_NOTE.ja}（姓では ${sp.join('・')} のどれもある）`,
+                 zh: `${SURNAME_READING_NOTE.zh}（作姓时 ${sp.join('、')} 都有）` });
+  } else if (role === 'surname' && r.py.length > 1) notes.push(SURNAME_READING_NOTE);
   if (r.name_ok) notes.push({ ja: '《通用规范汉字表》附件1の注（姓名に使える字）', zh: r.name_ok });
-  return { simp, readings: r.py, jp, koseki, zairyu: r.zairyu, zairyuWhy: r.zairyu_why,
+  return { simp, readings, surFixed: role === 'surname' && sp.length === 1, jp, koseki, zairyu: r.zairyu, zairyuWhy: r.zairyu_why,
            fan: r.fan, tilde: r.tilde, yi: r.yi, notes };
 }
 

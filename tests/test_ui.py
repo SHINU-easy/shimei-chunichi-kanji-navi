@@ -75,9 +75,10 @@ def test_surname_fan(page, base_url):
 def test_shan_surname_note(page, base_url):
     open_app(page, base_url)
     fill(page, "单", "")
-    assert "姓の読みは本人に確かめる" in page.inner_text("#chars")
-    page.select_option("select.py-pick", "shàn")
     assert "Shàn" in page.inner_text("#result")
+    assert "多くの場合 Shàn" in page.inner_text("#chars")
+    page.select_option("select.py-pick", "dān")
+    assert "Dān" in page.inner_text("#result")
 
 
 def test_mobile_screenshot(browser, base_url):
@@ -130,7 +131,7 @@ def test_typed_form_kept_for_zairyu(page, base_url):
 
 def test_surname_reading_warning_in_lane(page, base_url):
     open_app(page, base_url)
-    fill(page, "单", "")
+    fill(page, "曾", "")
     assert "姓の読みを本人に確かめてください" in page.inner_text("#lane-cn")
 
 

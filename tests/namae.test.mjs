@@ -25,7 +25,7 @@ test('日本の字の入力', () => assert.deepEqual(normalizeInput('竜', data)
 test('簡体字の入力', () => assert.deepEqual(normalizeInput('张', data), {simp:'张', from:null}));
 test('全角空白・ローマ字', () => { assert.equal(normalizeInput('　', data).simp, null); assert.equal(normalizeInput('a', data).simp, null); });
 test('表にない字', () => assert.deepEqual(normalizeInput('𠀋', data), {simp:null, from:'𠀋'}));
-test('姓の多音字', () => assert.ok(charView('单', data, 'surname').notes.some(n => n.ja.includes('姓の読みは本人に確かめる'))));
+test('姓の多音字（姓の読みのデータがない字）', () => assert.ok(charView('曾', data, 'surname').notes.some(n => n.ja.includes('姓の読みは本人に確かめる'))));
 test('名の多音字には姓の注意を出さない', () => assert.ok(!charView('单', data, 'given').notes.some(n => n.ja.includes('姓の読み'))));
 test('姓の范は範にしない', () => { const v = charView('范', data, 'surname');
   assert.deepEqual(v.jp.map(j => j.c), ['范']); assert.equal(v.koseki, false); assert.ok(v.notes.some(n => n.ja.includes('帰化'))); });
@@ -56,5 +56,16 @@ test('部首の記号（康熙部首・CJK部首補助）を統合漢字に直�
 test('注意は日中の両方（2026-12-15 上野先生「採用」）', () => {
   const v = charView('范', data, 'surname');
   assert.ok(v.notes.some(n => n.ja.includes('帰化') && n.zh.includes('归化')));
-  assert.ok(charView('单', data, 'surname').notes.some(n => n.zh === '请向本人确认姓的读音'));
+  assert.ok(charView('曾', data, 'surname').notes.some(n => n.zh === '请向本人确认姓的读音'));
   assert.ok(charView('巨', data, 'given').notes.some(n => n.zh.includes('可用于姓氏人名'))); });
+
+test('姓の読み（2026-12-15 採用）：1つに決まる字は初めの読みにし、注意を弱める', () => {
+  const v = charView('单', data, 'surname');
+  assert.equal(v.readings[0], 'shàn');
+  assert.ok(v.notes.some(n => n.ja.includes('多くの場合 Shàn') && n.zh.includes('Shàn')));
+  assert.ok(!v.notes.some(n => n.ja === '姓の読みは本人に確かめる'));
+  assert.equal(charView('单', data, 'given').readings[0], 'dān'); });
+test('姓の読み：2つ以上の字は決めずに注意（読みの候補に姓の読みも入れる）', () => {
+  const v = charView('那', data, 'surname');
+  assert.equal(v.readings[0], 'nà'); assert.ok(v.readings.includes('nuó'));
+  assert.ok(v.notes.some(n => n.ja.startsWith('姓の読みは本人に確かめる') && n.ja.includes('nā・nuó'))); });

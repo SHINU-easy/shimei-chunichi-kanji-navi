@@ -76,7 +76,7 @@ function renderResult() {
   const kanaCn = nameKatakana(sS, gS, kana.map ? kana : { map: {} });
   const missing = [...sS, ...gS].filter(p => p !== '?' && !toKatakana(p, kana).ok);
   const jpPart = l => l.map(e => e.rd || '？').join('');
-  const multi = st.sur.filter(e => e.view && e.view.readings.length > 1);
+  const multi = st.sur.filter(e => e.view && e.view.readings.length > 1 && !e.view.surFixed); // 姓の読みが決まる字は除く
   const kanaJp = [jpPart(st.sur), jpPart(st.giv)].filter(Boolean).join('　');
   const zairyu = l => l.map(e => e.zr).join('');
   const allKoseki = [...st.sur, ...st.giv].every(e => e.jp && e.jp.k);
