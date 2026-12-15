@@ -117,3 +117,4 @@ test('日本の読みのローマ字（旅券のヘボン式）', () => {
     'ジュンイチ': 'JUNICHI', 'イイダ': 'IIDA', 'セイコ': 'SEIKO', 'さとう': 'SATO', 'チヅル': 'CHIZURU', 'フジ': 'FUJI',
     'ケイ': 'KEI', 'ヨーコ': 'YOKO', 'ツ': 'TSU', 'ティ': 'TI', '？': '？' };
   for (const [k, v] of Object.entries(t)) assert.equal(kanaToRomaji(k), v, k); });
+test('段干は Duàngān（《现代汉语词典》、上野先生確認 2026-12-16）', () => assert.deepEqual(compoundSurname(['段', '干'], data), ['duàn', 'gān']));
