@@ -387,3 +387,16 @@ def test_family_guide_pdf_link(page, base_url):
     assert "学生和家长用指南" in page.inner_text("a#guide-pdf-family")
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     assert os.path.getsize(os.path.join(root, rel)) > 100000
+
+
+def test_family_guide_pdf_link_traditional(page, base_url):
+    # 児童・生徒と保護者向けの手引き 繁体字版（PDF、2026-12-16）
+    import os
+    open_app(page, base_url)
+    href = page.get_attribute("a#guide-pdf-family-tw", "href")
+    rel = "docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf"
+    assert href == "https://shinu-easy.github.io/shimei-chunichi-kanji-navi/" + rel
+    assert "學生和家長用指南（繁體字）" in page.inner_text("a#guide-pdf-family-tw")
+    assert page.get_attribute("a#guide-pdf-family-tw span", "lang") == "zh-TW"
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assert os.path.getsize(os.path.join(root, rel)) > 100000
