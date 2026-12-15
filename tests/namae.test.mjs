@@ -161,3 +161,10 @@ test('①の清音・長音なしも①と見る', () => assert.equal(mixedReadi
 test('どちらでも分けられない読みは知らせない', () => assert.equal(mixedReading('ジョージ', mz), null));
 test('①と②で同じ音の字は、どちらにも数える', () =>
   assert.equal(mixedReading('アンタク', [{ c: '安', cn: ['アン'], jp: ['アン'] }, { c: '沢', cn: ['ゾー'], jp: ['タク'] }]), null));
+
+// ヘボン式で「ん」のあとに母音・ヤ行が続くと区切りがなく別の読みにもなる（2026-12-16）
+import { romajiNAmbiguous } from '../js/namae.js';
+test('ん＋母音・ヤ行', () => {
+  for (const k of ['シンウ', 'うえの　しんう', 'ケンイチ', 'シンヤ', 'ジュンオ']) assert.equal(romajiNAmbiguous(k), true, k);
+  for (const k of ['ホンダ', 'チョウ', 'ウエノ', 'カンノ', '']) assert.equal(romajiNAmbiguous(k), false, k);
+});

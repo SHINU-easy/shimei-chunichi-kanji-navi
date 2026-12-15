@@ -2,7 +2,7 @@
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
          splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText,
-         imeRows, imeFileBytes, mixedReading } from './namae.js';
+         imeRows, imeFileBytes, mixedReading, romajiNAmbiguous } from './namae.js';
 import { ZH_TW } from './zh_tw.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
@@ -325,6 +325,7 @@ function renderResult() {
         : `<li class="no">${bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
     </dl>
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
+    <p class="mix-note" id="romaji-note" role="status"></p>
     <p class="mix-note" id="mix-jp" role="status"></p>
     <p class="say-msg" role="status"></p>
   </div>
@@ -345,7 +346,14 @@ function renderResult() {
   }));
   const mix = (inp, out) => { $(out).innerHTML = mixNote(mixedReading(inp.value, mixItems), mixItems); };
   kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); });
-  const rj = () => { $('romaji-jp').textContent = kanaToRomaji(kj.value); };
+  const rj = () => {
+    const r = kanaToRomaji(kj.value);
+    $('romaji-jp').textContent = r;
+    $('romaji-note').innerHTML = romajiNAmbiguous(kj.value)
+      ? `<b>ローマ字の読まれ方に気をつけてください</b>：「ん」のあとに母音や「や・ゆ・よ」が続く読みは、パスポートのヘボン式では区切りなしで <span class="roman">${esc(r)}</span> と書くため、別の読み方もできてしまいます（例：シンウ→SHINU は「シヌ（死ぬ）」とも読める）。ローマ字にしたとき、どう読まれるかも確かめてください。`
+        + `<span class="zh" lang="zh-CN"><b>请注意罗马字的读法</b>：“ん”后面接元音或“や、ゆ、よ”时，日本护照的黑本式罗马字不加隔音符号，直接写成 <span class="roman">${esc(r)}</span>，可能被读成别的音（例：シンウ写作 SHINU，也可以读成“死ぬ”〔死〕）。请确认写成罗马字后会被怎样读。</span>`
+      : '';
+  };
   kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); });
   rj(); mix(kc, 'mix-cn'); mix(kj, 'mix-jp');
   imeWire(st);

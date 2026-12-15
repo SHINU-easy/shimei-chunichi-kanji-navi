@@ -488,3 +488,15 @@ def test_mixed_reading_warning(page, base_url):
     page.click("#zh-tw")
     page.fill("#kana-jp", "マオ　タクトウ")
     assert "澤＝タク" in page.inner_text("#mix-jp") and "混合了" in page.inner_text("#mix-jp")
+
+
+def test_romaji_n_note(page, base_url):
+    # ②のローマ字：「ん」のあとに母音・ヤ行が続くと区切りがなく別の読みにもなる（例：シンウ→SHINU、2026-12-16）
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    assert page.inner_text("#romaji-note").strip() == ""
+    page.fill("#kana-jp", "ウエノ　シンウ")
+    t = page.inner_text("#romaji-note")
+    assert "SHINU" in t and "区切り" in t and "隔音" in t
+    page.fill("#kana-jp", "チョウ　ギョクレン")
+    assert page.inner_text("#romaji-note").strip() == ""

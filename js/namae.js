@@ -308,3 +308,11 @@ export function mixedReading(text, items) {
   if (found.some(p => p.every(x => x.src === 'cn') || p.every(x => x.src === 'jp'))) return null;
   return found[0];
 }
+
+/** ヘボン式（パスポート）では「ん」を N と書き、あとに母音やヤ行が続いても区切りを入れないので、
+ *  別の読み方もできてしまう（例：シンウ→SHINU、ケンイチ→KENICHI）。そうなる読みなら true（2026-12-16） */
+export function romajiNAmbiguous(kana) {
+  const k = String(kana ?? '').normalize('NFKC').replace(/[\s　]/g, '')
+    .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  return /ン[アイウエオヤユヨ]/.test(k);
+}
