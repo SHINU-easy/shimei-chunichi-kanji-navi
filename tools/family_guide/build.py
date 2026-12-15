@@ -150,7 +150,7 @@ def build(tc):
     while nxt is not None and nxt.name == 'p' and nxt.find('a', href=re.compile('^#')) and len(nxt.get_text()) == len(nxt.find('a').get_text()):
         n2 = nxt.find_next_sibling(); nxt.decompose(); nxt = n2
     nav = soup.new_tag('nav', attrs={'class': 'toc'})
-    tp = soup.new_tag('p', attrs={'class': 'toc-title'}); tp.string = '目录｜目次'
+    tp = soup.new_tag('p', attrs={'class': 'toc-title'}); tp.string = '目錄｜目次' if tc else '目录｜目次'   # 繁體字版は「目錄」（2026-12-16）
     nav.append(tp)
     ol = soup.new_tag('ol'); nav.append(ol)
     for i, h in enumerate(soup.find_all(['h2', 'h3'])):
