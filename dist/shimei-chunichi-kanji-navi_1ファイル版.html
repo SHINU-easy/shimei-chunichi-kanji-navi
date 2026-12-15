@@ -118,6 +118,19 @@ a{color:var(--ai)}
 #eikyo table.cmp .zh{display:block;margin-top:2px}
 #riyuu{margin-top:22px;background:var(--sheet);border:1px solid var(--line);border-left:5px solid var(--akane);border-radius:10px;padding:16px 22px}
 #riyuu h2{font-size:1.1rem;margin:0 0 6px} #riyuu h3.author-h{font-size:1rem;margin:14px 0 4px} #riyuu p{max-width:62em;margin:.5em 0}
+details.fold>summary{list-style:none;cursor:pointer;border-radius:6px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary>h2::after,details.fold>summary>h3::after{content:"＋";margin-left:.5em;font-weight:400;color:var(--sub)}
+details.fold[open]>summary>h2::after,details.fold[open]>summary>h3::after{content:"−"}
+details.fold>summary:hover>h2,details.fold>summary:hover>h3{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+details.fold>summary:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+#riyuu details.fold>summary>h2{margin:0}
+#riyuu details.fold[open]>summary>h2{margin:0 0 6px}
+#riyuu details.fold+details.fold{margin-top:10px}
+#eikyo h3.src-h{border-left-color:var(--line);font-size:.9rem;color:var(--sub)}
+.fold-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.fold-ctl button{font:inherit;font-size:.85rem;padding:.15em .8em;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
+.fold-ctl .hint{font-size:.85rem;color:var(--sub)}
 .whylink{margin:.7em 0 0;font-size:.9rem;display:flex;gap:1.2em;flex-wrap:wrap}
 #eikyo .src{font-size:.8rem;color:var(--sub);margin-top:14px}
 .empty-state{background:var(--sheet);border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--sub);grid-column:1/-1}
@@ -189,7 +202,8 @@ footer [lang=zh-CN]{display:block}
 <section id="eikyo" aria-labelledby="eikyo-h">
 <h2 id="eikyo-h">書き方の選び方で、日本の生活で何が変わるか｜<span lang="zh-CN">选择不同写法，对在日本的生活有什么影响</span></h2>
 <p class="hint" style="color:var(--sub)">2026年12月の制度にもとづく説明です。手続きの前に、窓口で確かめてください。<span class="zh" lang="zh-CN">以下是根据2026年12月的制度所作的说明。办理手续前，请向窗口确认。</span></p>
-<h3 class="">前提（今の制度）｜<span lang="zh-CN">前提（现行制度）</span></h3>
+<p class="fold-ctl"><button type="button" id="fold-all-open">すべて開く｜<span lang="zh-CN">全部展开</span></button><button type="button" id="fold-all-close">すべて閉じる｜<span lang="zh-CN">全部收起</span></button><span class="hint">見出しを押すと開きます。<span class="zh" lang="zh-CN">点击标题即可展开。</span></span></p>
+<details class="fold"><summary><h3 class="">前提（今の制度）｜<span lang="zh-CN">前提（现行制度）</span></h3></summary>
 <ul>
 <li><b class="no">0-1</b>在留カードの氏名はローマ字が原則です。漢字を使う国の人は、申し出ればローマ字に加えて漢字（日本の正字）も書けます。<span class="zh" lang="zh-CN">在留卡上的姓名原则上用罗马字。使用汉字的国家的人，提出申请后，可以在罗马字之外加注汉字（日本的“正字”）。</span></li>
 <li><b class="no">0-2</b>外国人住民の住民票の氏名は在留カードをもとにしていて、在留カードには振り仮名がありません。そのため、外国人住民の住民票には氏名の振り仮名は載りません（通称の振り仮名も同じ）。マイナンバーカードの振り仮名も、外国人住民は対象外です。<span class="zh" lang="zh-CN">外国居民的居民票姓名以在留卡为依据，而在留卡上没有假名注音。因此，外国居民的居民票不记载姓名的假名注音（通称的注音也一样）。个人编号卡（My Number卡）上的假名注音也不适用于外国居民。</span></li>
@@ -198,14 +212,16 @@ footer [lang=zh-CN]{display:block}
 <li><b class="no">0-5</b>2025年5月26日から、戸籍に氏名の振り仮名が載るようになりました。振り仮名は「氏名として用いられる文字の読み方として一般に認められているもの」でなければなりません。載った振り仮名を変えるには、原則として家庭裁判所の許可が要ります。<span class="zh" lang="zh-CN">自2025年5月26日起，户籍上开始记载姓名的假名注音。注音必须是“作为姓名用字的读法而被普遍认可的读法”。已记载的注音要更改，原则上需要家庭法院的许可。</span></li>
 <li><b class="no">0-6</b>日本のパスポートの氏名は、原則として戸籍の氏名をヘボン式ローマ字で書いたものです。ヘボン式でない綴りは、条件と書類があれば使える場合があります。一度出たパスポートのローマ字は、原則として変えられません。<span class="zh" lang="zh-CN">日本护照上的姓名，原则上是用黑本式罗马字书写户籍上的姓名。非黑本式拼法，在符合条件并提交材料时有时可以使用。护照一旦签发，罗马字原则上不能更改。</span></li>
 </ul>
-<h3 class="">中国語のまま（簡体字・繁体字＋中国語の音の片仮名）｜<span lang="zh-CN">保留中文写法（简体字・繁体字＋按中文发音的片假名）</span></h3>
+</details>
+<details class="fold"><summary><h3 class="">中国語のまま（簡体字・繁体字＋中国語の音の片仮名）｜<span lang="zh-CN">保留中文写法（简体字・繁体字＋按中文发音的片假名）</span></h3></summary>
 <ul>
 <li><b class="no">1-1</b>公的な証明書（在留カード・住民票）には、ローマ字の氏名（申し出れば漢字も）が載ります。片仮名はどの証明書にも載りません（0-1・0-2）。<span class="zh" lang="zh-CN">公共证件（在留卡、居民票）上记载罗马字姓名（申请后也可加注汉字）。片假名不会出现在任何证件上（0-1、0-2）。</span></li>
 <li><b class="no">1-2</b>在留カードの漢字は日本の正字なので、本人がふだん書く簡体字と形が違うことがあります（例：“张”→「張」）。<span class="zh" lang="zh-CN">在留卡上的汉字是日本的“正字”，可能与本人平时写的简体字字形不同（例：“张”→“張”）。</span></li>
 <li class="adv"><b class="no">1-3</b>片仮名は学校・職場・銀行などでそれぞれ書くことになるので、使う片仮名を1つに決め、どこでも同じに書くと、書類どうしで同じ人だと確かめやすくなります。<span class="zh" lang="zh-CN">片假名要在学校、单位、银行等处分别填写，所以最好先定下一种片假名，在所有地方都写得一样，这样各种文件之间容易确认是同一个人。</span></li>
 <li><b class="no">1-4</b>帰化するときは、簡体字や、常用漢字・人名用漢字にない字は使えないとされているため（法務局で確かめてください）、日本の字か片仮名に直すことになります。中国語の音の振り仮名が戸籍で認められるかは、0-5のきまりがあるので法務局で確かめてください。<span class="zh" lang="zh-CN">将来归化时，据说简体字以及不在常用汉字、人名用汉字中的字不能使用（请向法务局确认），需要改为日本的字或片假名。按中文发音的注音能否被户籍认可，因有0-5的规定，请向法务局确认。</span></li>
 </ul>
-<h3 class="jp">日本の漢字に直し、読みも日本の音訓に｜<span lang="zh-CN">改用日本汉字，读音也用日语音读・训读</span></h3>
+</details>
+<details class="fold"><summary><h3 class="jp">日本の漢字に直し、読みも日本の音訓に｜<span lang="zh-CN">改用日本汉字，读音也用日语音读・训读</span></h3></summary>
 <ul>
 <li><b class="no">2-1</b>帰化する前は、この名前は法律上の氏名ではありません。ふだんの生活で使うときは、住民票に「通称」として載せる方法があります（条件あり、0-3）。<span class="zh" lang="zh-CN">归化之前，这个名字不是法律上的姓名。如果在日常生活中使用，可以申请在居民票上记载为“通称”（有条件，0-3）。</span></li>
 <li><b class="no">2-2</b>日本の読み（例：「張」チョウ）も、住民票には載りません（0-2）。<span class="zh" lang="zh-CN">日语读音（例：“張”读チョウ）也不会记载在居民票上（0-2）。</span></li>
@@ -213,13 +229,15 @@ footer [lang=zh-CN]{display:block}
 <li class="adv"><b class="no">2-4</b>中国の家族や友だちの呼び方（中国語の音）と、日本での読みが別になります。本人がそれでよいか、家族と話してから決めるとよいでしょう。<span class="zh" lang="zh-CN">家人和朋友在中国的叫法（中文发音）会与在日本的读法不同。最好在本人认可、并与家人商量后再决定。</span></li>
 <li class="adv"><b class="no">2-5</b>日本の読みをパスポートのヘボン式ローマ字にすると、「ん」は N と書き、あとに母音や「や・ゆ・よ」が続いても区切りを入れません。そのため、別の読み方もできてしまうことがあります（例：シンウ→SHINU は「シヌ（死ぬ）」とも読める。0-6）。ローマ字にしたときの読まれ方も確かめましょう。<span class="zh" lang="zh-CN">把日语读音写成日本护照的黑本式罗马字时，“ん”写作 N，后面接元音或“や、ゆ、よ”也不加隔音符号，所以可能被读成别的音（例：シンウ写作 SHINU，也可以读成“死ぬ”〔死〕。0-6）。请确认写成罗马字后会被怎样读。</span></li>
 </ul>
-<h3 class="mix">混ぜた書き方や、根拠のない片仮名｜<span lang="zh-CN">混合写法或没有依据的片假名</span></h3>
+</details>
+<details class="fold"><summary><h3 class="mix">混ぜた書き方や、根拠のない片仮名｜<span lang="zh-CN">混合写法或没有依据的片假名</span></h3></summary>
 <ul>
 <li><b class="no">3-1</b>外国人住民の振り仮名は公的に記録されないので（0-2）、どの片仮名を使うかを法律で決められているわけではありません。<span class="zh" lang="zh-CN">外国居民的假名注音不会被正式记录（0-2），所以使用哪种片假名并没有法律规定。</span></li>
 <li class="adv"><b class="no">3-2</b>ただ、書類ごとに読みや字がばらばらだと、学校の記録・銀行・保険などで同じ人だと確かめにくくなり、手続きに時間がかかることがあります。国も、氏名の振り仮名を公的に記録する理由の一つに、本人確認に使えるようにすることを挙げています（日本人の戸籍についての説明）。<span class="zh" lang="zh-CN">不过，如果各种文件上的读法或字形不一致，在学校记录、银行、保险等处就难以确认是同一个人，办手续可能会花更多时间。日本政府也把“可用于本人确认”作为正式记录姓名注音的理由之一（针对日本人户籍的说明）。</span></li>
 <li><b class="no">3-3</b>帰化して戸籍に載るときは、振り仮名は「一般に認められている読み方」でなければならないので（0-5）、根拠のない読みはそのままでは使えない可能性があります。法務局で確かめてください。<span class="zh" lang="zh-CN">归化后记入户籍时，注音必须是“普遍认可的读法”（0-5），所以没有依据的读法有可能无法直接使用。请向法务局确认。</span></li>
 </ul>
-<h3 class="mix">中国語を学んだことがない日本人から見ると（簡体字とピンインの片仮名）｜<span lang="zh-CN">在没学过中文的日本人看来（简体字和按拼音的片假名）</span></h3>
+</details>
+<details class="fold"><summary><h3 class="mix">中国語を学んだことがない日本人から見ると（簡体字とピンインの片仮名）｜<span lang="zh-CN">在没学过中文的日本人看来（简体字和按拼音的片假名）</span></h3></summary>
 <ul>
 <li><b class="no">4-1</b>中国でふつうに使う字（《通用规范汉字表》の一级字3500字）のうち、1,262字（約36%）は日本の多くのコンピューターが使う文字の範囲（JIS X 0208）になく、993字（約28%）はもっと広い範囲（JIS X 0213）にもありません。役所・学校・会社・銀行のシステムで、名前の字が入力・表示できないことがあります。<span class="zh" lang="zh-CN">中国常用的字（《通用规范汉字表》一级字3500字）中，有1,262字（约36%）不在日本多数计算机使用的字符范围（JIS X 0208）内，有993字（约28%）连更大的范围（JIS X 0213）也没有。在政府机关、学校、公司、银行的系统里，名字中的字有时无法输入或显示。</span></li>
 <li class="pred"><b class="no">4-2</b>そのため、名前の字が別の字（日本の字）や「〓」、片仮名に置きかえられたり、書類によって字が違ったりすることがあります。<span class="zh" lang="zh-CN">因此，名字中的字可能会被换成别的字（日本字形）、“〓”或片假名，不同文件上的字也可能不一样。</span></li>
@@ -229,7 +247,8 @@ footer [lang=zh-CN]{display:block}
 <li><b class="no">4-6</b>国も、行政機関に登録した口座名義（片仮名）と銀行の実際の口座名義が違うと、給付金などの振込が保留されるおそれがあると注意しています（日本人の振り仮名の制度についての通知）。<span class="zh" lang="zh-CN">日本政府也提醒，如果在政府机关登记的户名（片假名）与银行实际户名不一致，补助金等的转账可能会被暂停（针对日本人假名注音制度的通知）。</span></li>
 <li class="pred"><b class="no">4-7</b>そのため、アルバイト代・給料・奨学金の振込や、学校・病院・試験の申込などで、片仮名や字がばらばらだと、入金の遅れや、本人だと確かめるための手間が起きやすくなります。<span class="zh" lang="zh-CN">因此，在打工报酬、工资、奖学金的转账，以及学校、医院、考试的报名等场合，如果片假名或字形不一致，容易出现到账延迟，或需要花时间确认是本人。</span></li>
 </ul>
-<h3 class="id">中国語のままにすることも、大切な選び方です｜<span lang="zh-CN">保留中文写法，也是一个重要的选择</span></h3>
+</details>
+<details class="fold"><summary><h3 class="id">中国語のままにすることも、大切な選び方です｜<span lang="zh-CN">保留中文写法，也是一个重要的选择</span></h3></summary>
 <ul>
 <li><b class="no">5-1</b>名前は、家族から受け継ぎ、自分を表すものです。中国や台湾などから来た人が、自分のアイデンティティ（自分らしさやルーツ）を守るために、あえて中国語の字と読みのまま日本で暮らすことは、大切で、正当な選び方です。<span class="zh" lang="zh-CN">名字是从家人那里继承来的，也代表着自己。来自中国、台湾等地的人，为了守护自己的身份认同（自我与根源），特意在日本保留中文的字和读音生活，是一个重要而正当的选择。</span></li>
 <li><b class="no">5-2</b>日本も結んでいる「児童の権利に関する条約」の第8条は、子どもが、氏名を含む自分の身元に関することを、不法に干渉されずに保つ権利を尊重するとしています。<span class="zh" lang="zh-CN">日本也已缔结的《儿童权利公约》第8条规定，尊重儿童在不受非法干涉的情况下保持包括姓名在内的身份的权利。</span></li>
@@ -238,13 +257,15 @@ footer [lang=zh-CN]{display:block}
 <li class="adv"><b class="no">5-5</b>先生や周りの人へ：本人に聞かないまま日本の読み（音読み）で呼んだり、字を日本の字に直したりせず、本人が望む読み方・書き方をたずねて、そのとおりに呼び、書きましょう。<span class="zh" lang="zh-CN">致老师和周围的人：请不要在没有询问本人的情况下用日语读音（音读）称呼，或把字改成日本字形；请询问本人希望的读法和写法，并照此称呼、书写。</span></li>
 <li class="adv"><b class="no">5-6</b>どの書き方にも、良い点と困る点があります（8）。決めるのは本人（と家族）ですが、違いを分かったうえで決めることが大切です。周りの大人は、違いを説明し、本人が分かって選んだかを確かめたうえで、その選び方を尊重しましょう。<span class="zh" lang="zh-CN">每种写法都有好处，也有不便之处（8）。做决定的是本人（和家人），但重要的是在了解其中的不同之后再决定。周围的大人应该说明其中的不同，确认本人是在了解之后作出的选择，再尊重这个选择。</span></li>
 </ul>
-<h3 class="">どの書き方でも｜<span lang="zh-CN">无论选择哪种写法</span></h3>
+</details>
+<details class="fold"><summary><h3 class="">どの書き方でも｜<span lang="zh-CN">无论选择哪种写法</span></h3></summary>
 <ul>
 <li class="adv"><b class="no">6-1</b>在留カード（ローマ字・漢字）、学校の名簿、銀行の名義など、よく使う所の書き方をそろえておきましょう。<span class="zh" lang="zh-CN">请把在留卡（罗马字、汉字）、学校名册、银行户名等常用场合的写法统一起来。</span></li>
 <li class="adv"><b class="no">6-2</b>使う片仮名を1つに決め、名前（簡体字・日本の字・片仮名・ローマ字）を書いたメモやカードを持っておくと、窓口や銀行・学校で同じ書き方を伝えやすくなります。<span class="zh" lang="zh-CN">先定下一种片假名，随身带一张写有名字（简体字、日本字形、片假名、罗马字）的便条或卡片，在窗口、银行、学校等处容易传达统一的写法。</span></li>
 <li><b class="no">6-3</b>手続きの前に、市区町村の窓口・出入国在留管理庁・法務局・学校などで確かめてください。このアプリの説明は、法律の相談ではありません。<span class="zh" lang="zh-CN">办理手续前，请向市区町村窗口、出入国在留管理厅、法务局、学校等确认。本应用的说明不是法律咨询。</span></li>
 </ul>
-<h3 class="own">作者の考え（日本で暮らしていくなら）｜<span lang="zh-CN">作者的看法（如果要在日本生活下去）</span></h3>
+</details>
+<details class="fold"><summary><h3 class="own">作者の考え（日本で暮らしていくなら）｜<span lang="zh-CN">作者的看法（如果要在日本生活下去）</span></h3></summary>
 <ul>
 <li class="own"><b class="no">7-1</b>本人と両親が違いを分かったうえで選んだのなら、①でも②でも、①と②の混ざった読みでも、どれを選んでもよいと考えます。大切なのは、何を選ぶかより、分かって選んだかどうかです。<span class="zh" lang="zh-CN">只要本人和父母在了解其中的不同之后作出选择，无论是①、②，还是①和②混合的读法，选哪一种都可以。重要的不是选择了什么，而是是否在了解之后作出选择。</span></li>
 <li class="own"><b class="no">7-2</b>そのうえで、日本で長く暮らし、進学や就職をし、帰化も考えるなら、日本の漢字と日本語の読みに合わせた名前（2）が、生活の困りごとがいちばん少なく、作者は最もよいと考えます。日本の人が読めて打て、書類とそろえやすく、帰化のときもそのまま使いやすいからです（2-3）。<span class="zh" lang="zh-CN">在此基础上，如果要在日本长期生活、升学或就业，也考虑归化，改用日本汉字和日语读音的名字（2）在生活中遇到的麻烦最少，作者认为是最好的选择。因为日本人能读、能打字，容易与各种文件统一，归化时也便于直接使用（2-3）。</span></li>
@@ -252,23 +273,27 @@ footer [lang=zh-CN]{display:block}
 <li class="own"><b class="no">7-4</b>作者自身も②の形の名前で、ローマ字の読まれ方（2-5）もあって、少年期に出自に悩みました。今ではそれも消化でき、生徒からも親しみを込めて「振宇先生」と呼ばれ、唯一無二の名前、話のネタとして前向きに受け止めています。名前の受け止め方は、由来と読みを本人が分かっているかで変わります。どの書き方でも、漢字・片仮名・ローマ字・中国語の音のすべてで、どう読まれ、どう書かれるかを確かめてください。<span class="zh" lang="zh-CN">作者本人的名字也是②的形式，由于罗马字的读法（2-5）等原因，少年时曾为自己的出身而苦恼。现在作者已经坦然面对，学生们也亲切地称作者为“振宇老师”，作者把它当作独一无二的名字和话题，积极地接受了它。如何看待自己的名字，取决于本人是否了解名字的由来和读法。无论选择哪种写法，都请确认它在汉字、片假名、罗马字和中文发音中分别会被怎样读、怎样写。</span></li>
 <li class="own"><b class="no">7-5</b>先生へ：「本人の希望だから」で決めて終わりにせず、このアプリで①と②を見せ、音声で聞き比べてもらい、本人が分かって選んだかを確かめてください。中国語を知らなくても、このアプリで説明できます。<span class="zh" lang="zh-CN">致老师：请不要因为“这是本人的希望”就草草决定了事。请用这个应用给本人看①和②，让本人听一听、比一比，确认本人是在了解之后作出的选择。即使不懂中文，也可以用这个应用来说明。</span></li>
 </ul>
-<h3 class="">3つの書き方の比較｜<span lang="zh-CN">三种写法的比较</span></h3>
+</details>
+<details class="fold"><summary><h3 class="">3つの書き方の比較｜<span lang="zh-CN">三种写法的比较</span></h3></summary>
 <div class="cmp-wrap"><table class="cmp"><thead><tr><th>観点<span class="zh" lang="zh-CN">方面</span></th><th>① 中国語のまま<span class="zh" lang="zh-CN">① 保留中文写法</span></th><th>② 日本の漢字と日本語の読み<span class="zh" lang="zh-CN">② 改用日本汉字和日语读音</span></th><th>混ぜた読み<span class="zh" lang="zh-CN">混合读法</span></th></tr></thead><tbody><tr><th>誰が読めるか<span class="zh" lang="zh-CN">谁能读</span></th><td>中国語を話す人と家族は読める。日本の人の多くは、簡体字も読み方も分からない（4-3・4-4）<span class="zh" lang="zh-CN">说中文的人和家人能读。很多日本人既不认识简体字，也不知道读法</span></td><td>日本の人が読める。中国の家族や友だちの呼び方とは別になる（2-4）<span class="zh" lang="zh-CN">日本人能读。与在中国的家人、朋友的叫法不同</span></td><td>中国語の話者にも日本語の話者にも、自然には読めない（7-3）<span class="zh" lang="zh-CN">说中文的人和说日语的人都无法自然地读出</span></td></tr><tr><th>パソコン・スマホで打てるか<span class="zh" lang="zh-CN">能否用电脑、手机打字</span></th><td>日本の多くのシステムで打てない簡体字がある（4-1）<span class="zh" lang="zh-CN">有些简体字在日本很多系统中打不出来</span></td><td>常用漢字・人名用漢字なら打てる<span class="zh" lang="zh-CN">如果是常用汉字、人名用汉字就能打出来</span></td><td>字は①か②による。読みは毎回の説明が要る<span class="zh" lang="zh-CN">字取决于①或②，读法每次都需要说明</span></td></tr><tr><th>学校・銀行などの片仮名<span class="zh" lang="zh-CN">学校、银行等处的片假名</span></th><td>中国語の音の片仮名を自分でそろえる必要がある（1-3・4-4）<span class="zh" lang="zh-CN">需要自己统一按中文发音的片假名</span></td><td>日本語の読みなので、相手も書きやすい<span class="zh" lang="zh-CN">是日语读音，对方也容易写</span></td><td>書類ごとにばらばらになりやすい（3-2）<span class="zh" lang="zh-CN">容易在不同文件上不一致</span></td></tr><tr><th>ローマ字<span class="zh" lang="zh-CN">罗马字</span></th><td>在留カードはパスポートと同じローマ字（中国の旅券ならピンイン）<span class="zh" lang="zh-CN">在留卡与护照的罗马字相同（中国护照为拼音）</span></td><td>帰化後のパスポートはヘボン式（例：チョウ→CHO）。「ん」のあとの母音に注意（2-5）<span class="zh" lang="zh-CN">归化后的护照用黑本式（例：チョウ→CHO）。注意“ん”后面的元音</span></td><td>帰化後は届け出た読みのヘボン式になる<span class="zh" lang="zh-CN">归化后用申报的读音的黑本式</span></td></tr><tr><th>帰化するとき<span class="zh" lang="zh-CN">归化时</span></th><td>簡体字などは使えないとされ、字を直す必要がある。中国語の音の振り仮名が認められるかは法務局で確かめる（1-4）<span class="zh" lang="zh-CN">据说简体字等不能使用，需要改字。按中文发音的注音能否被认可，请向法务局确认</span></td><td>そのまま使いやすい（戸籍に使える字なら。2-3）<span class="zh" lang="zh-CN">便于直接使用（如果是户籍可用的字）</span></td><td>「一般に認められている読み方」でないとして、認められない可能性がある（3-3）<span class="zh" lang="zh-CN">有可能因不是“普遍认可的读法”而不被认可</span></td></tr><tr><th>家族とのつながり・アイデンティティ<span class="zh" lang="zh-CN">与家人的联系、身份认同</span></th><td>家族と同じ字・同じ音を保てる（5-1）<span class="zh" lang="zh-CN">可以保持与家人相同的字和读音</span></td><td>日本での名前と、中国での呼び方の2つを持つことになる。悩みがなくなるとは限らない（7-4）<span class="zh" lang="zh-CN">会有在日本的名字和在中国的叫法两个名字。烦恼不一定会消失</span></td><td>本人が由来を説明しにくい（作者の考え）<span class="zh" lang="zh-CN">本人难以说明名字的由来（作者的看法）</span></td></tr></tbody></table></div>
-<p class="src">出典｜<span lang="zh-CN">资料来源</span>（2026-12-16 確認）：<a href="https://www.moj.go.jp/isa/applications/faq/kanji.html" target="_blank" rel="noopener">出入国在留管理庁「在留カードの漢字氏名表記について」</a>、<a href="https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00019.html" target="_blank" rel="noopener">出入国在留管理庁「在留カード漢字氏名表記申出」</a>、<a href="https://www.soumu.go.jp/main_content/001012947.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名及び旧氏の振り仮名に係る質疑応答について（通知）」令和7年3月25日</a>、<a href="https://www.soumu.go.jp/main_content/000908879.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名法制化に伴う住民記録・印鑑登録・戸籍附票システム標準仕様書の検討」令和5年10月25日</a>、<a href="https://www.soumu.go.jp/main_content/000142508.pdf" target="_blank" rel="noopener">総務省（外国人住民の通称の説明資料）</a>、<a href="https://www.smbc.co.jp/direct/help_furikomi/14.html" target="_blank" rel="noopener">三井住友銀行「受取人名の入力方法と入力例」</a>、<a href="https://www.mhlw.go.jp/hourei/doc/tsuchi/T250528T0031.pdf" target="_blank" rel="noopener">厚生労働省（氏名の振り仮名と口座名義についての通知、令和7年5月）</a>、<a href="https://www.mofa.go.jp/mofaj/gaiko/jido/zenbun.html" target="_blank" rel="noopener">外務省「児童の権利に関する条約」全文（第8条）</a>、<a href="https://houmukyoku.moj.go.jp/yamagata/content/001437779.pdf" target="_blank" rel="noopener">法務局「帰化許可申請書」（山形地方法務局の様式）</a>、<a href="https://houmukyoku.moj.go.jp/maebashi/content/001472427.pdf" target="_blank" rel="noopener">法務局「帰化後の氏名及び振り仮名の変更申出書」（前橋地方法務局）</a>、<a href="https://www.moj.go.jp/content/001413974.pdf" target="_blank" rel="noopener">法務省民事局「戸籍に氏名の振り仮名が記載されるまで」</a>、<a href="https://www.pref.kochi.lg.jp/doc/2018011900057/file_contents/20250522_2.pdf" target="_blank" rel="noopener">高知県（法務省民事局の資料。新戸籍法13条2項）</a>、<a href="https://www.us.emb-japan.go.jp/itpr_ja/name-hyouki.html" target="_blank" rel="noopener">在アメリカ合衆国日本国大使館「外国式氏名表記について」</a>、<a href="https://www.pref.kanagawa.jp/docs/h6d/passport/hihepburn.html" target="_blank" rel="noopener">神奈川県「ヘボン式ローマ字と異なる場合（非ヘボン式ローマ字）」</a>、<a href="https://www.ezairyu.mofa.go.jp/passport/hebon.html" target="_blank" rel="noopener">外務省（在留届電子届出システム）「ヘボン式ローマ字綴方表」</a></p>
+</details>
+<details class="fold"><summary><h3 class="src-h">出典｜<span lang="zh-CN">资料来源</span></h3></summary><p class="src">2026-12-16 確認：<a href="https://www.moj.go.jp/isa/applications/faq/kanji.html" target="_blank" rel="noopener">出入国在留管理庁「在留カードの漢字氏名表記について」</a>、<a href="https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00019.html" target="_blank" rel="noopener">出入国在留管理庁「在留カード漢字氏名表記申出」</a>、<a href="https://www.soumu.go.jp/main_content/001012947.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名及び旧氏の振り仮名に係る質疑応答について（通知）」令和7年3月25日</a>、<a href="https://www.soumu.go.jp/main_content/000908879.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名法制化に伴う住民記録・印鑑登録・戸籍附票システム標準仕様書の検討」令和5年10月25日</a>、<a href="https://www.soumu.go.jp/main_content/000142508.pdf" target="_blank" rel="noopener">総務省（外国人住民の通称の説明資料）</a>、<a href="https://www.smbc.co.jp/direct/help_furikomi/14.html" target="_blank" rel="noopener">三井住友銀行「受取人名の入力方法と入力例」</a>、<a href="https://www.mhlw.go.jp/hourei/doc/tsuchi/T250528T0031.pdf" target="_blank" rel="noopener">厚生労働省（氏名の振り仮名と口座名義についての通知、令和7年5月）</a>、<a href="https://www.mofa.go.jp/mofaj/gaiko/jido/zenbun.html" target="_blank" rel="noopener">外務省「児童の権利に関する条約」全文（第8条）</a>、<a href="https://houmukyoku.moj.go.jp/yamagata/content/001437779.pdf" target="_blank" rel="noopener">法務局「帰化許可申請書」（山形地方法務局の様式）</a>、<a href="https://houmukyoku.moj.go.jp/maebashi/content/001472427.pdf" target="_blank" rel="noopener">法務局「帰化後の氏名及び振り仮名の変更申出書」（前橋地方法務局）</a>、<a href="https://www.moj.go.jp/content/001413974.pdf" target="_blank" rel="noopener">法務省民事局「戸籍に氏名の振り仮名が記載されるまで」</a>、<a href="https://www.pref.kochi.lg.jp/doc/2018011900057/file_contents/20250522_2.pdf" target="_blank" rel="noopener">高知県（法務省民事局の資料。新戸籍法13条2項）</a>、<a href="https://www.us.emb-japan.go.jp/itpr_ja/name-hyouki.html" target="_blank" rel="noopener">在アメリカ合衆国日本国大使館「外国式氏名表記について」</a>、<a href="https://www.pref.kanagawa.jp/docs/h6d/passport/hihepburn.html" target="_blank" rel="noopener">神奈川県「ヘボン式ローマ字と異なる場合（非ヘボン式ローマ字）」</a>、<a href="https://www.ezairyu.mofa.go.jp/passport/hebon.html" target="_blank" rel="noopener">外務省（在留届電子届出システム）「ヘボン式ローマ字綴方表」</a></p></details>
 </section>
 <!-- @eikyo-end -->
 
 <section id="riyuu" aria-labelledby="riyuu-h">
-<h2 id="riyuu-h">このアプリを作った理由｜<span lang="zh-CN">开发本应用的原因</span></h2>
+<details class="fold"><summary><h2 id="riyuu-h">このアプリを作った理由｜<span lang="zh-CN">开发本应用的原因</span></h2></summary>
 <p>中国にルーツを持つ人が日本で暮らし始めると、日本で使う名前を考える場面があります。そのとき、書き方の違いが生活のどこで困りごとにつながるのか、反対に、自分のアイデンティティを守るために中国語のまま名乗ることにどんな意味があるのかが十分に理解されないまま、名前が安易に決められてしまうことがあります。また、学校などの教育の場で、こうしたことを説明できる教員も多くはありません。
 <span class="zh" lang="zh-CN">有中国背景的人开始在日本生活后，常常需要考虑在日本使用的名字。这时，不同写法会在生活中的哪些地方带来麻烦；反过来，为了守护自己的身份认同而保留中文名字又有什么意义——人们往往在没有充分理解这些的情况下，就草率地决定了名字。而且，在学校等教育现场，能够说明这些问题的教师也不多。</span></p>
 <p>作者（上野振宇）はこの状況に危機感を抱き、本人・家族・教員がいっしょに考えるための道具として、このアプリを作りました。中国語の専門家がいない学校でも、中国にルーツのある子どもが、漢字・片仮名・ローマ字・中国語の音のすべてを見比べたうえで、自分に合った名前を選べるようにしたいと考えています。
 <span class="zh" lang="zh-CN">作者（上野振宇）对这种状况深感忧虑，于是制作了这个应用，作为本人、家人和教师一起思考的工具。作者希望，即使在没有中文专家的学校，有中国背景的孩子也能在比较汉字、片假名、罗马字和中文发音之后，选出适合自己的名字。</span></p>
-<h3 class="author-h">作者のことば｜<span lang="zh-CN">作者的话</span></h3>
+</details>
+<details class="fold"><summary><h3 class="author-h">作者のことば｜<span lang="zh-CN">作者的话</span></h3></summary>
 <p>作者自身も、家系の4分の3が中国にルーツを持っています。祖母は中国残留婦人で、作者は2歳のときに家族と日本に引き揚げてきました。姓の「上野」は祖母の家系から受け継ぎ、名の「振宇」は、両親が中国語で付けてくれた漢字を、日本語で「しんう」と読んだものです（このアプリの②の形）。ところが、両親も思っていなかったことに、「しんう」はローマ字では SHINU と書くため、「死ぬ」とも読めてしまいます。少年のころは、このことも一つの原因になって自分の出自に悩み、アイデンティティの危機に陥りました。今ではそれも消化でき、生徒からも親しみを込めて「振宇先生」と呼んでもらえます。同姓同名が一人もいない唯一無二の名前であること、名前を覚えてもらう話のネタになることも含めて、自分の名前を前向きに受け止めています。
 <span class="zh" lang="zh-CN">作者本人的家系中，也有四分之三源自中国。作者的祖母是“中国残留妇人”（战后留在中国的日本女性），作者两岁时随家人回到日本。姓“上野”继承自祖母家，名“振宇”是父母用中文起的名字，用日语读作“しんう”（即本应用中②的形式）。然而，连父母也没有想到，“しんう”写成罗马字是 SHINU，也可以读成日语的“死ぬ”（死）。少年时，这也成了原因之一，作者曾为自己的出身而苦恼，陷入了身份认同的危机。现在，作者已经能够坦然面对，学生们也亲切地称作者为“振宇老师”。没有同名同姓、独一无二的名字，可以成为让别人记住自己名字的话题——作者把这些都当作自己名字的优点，积极地接受了它。</span></p>
 <p>この経験から、作者は次のように考えています。名前の受け止め方は、本人が由来と読みを分かっているかどうかで大きく変わります。だからこそ、本人と両親が違いを分かったうえで選んだのなら、中国語のまま（①）でも、日本の漢字と日本語の読み（②）でも、①と②の混ざった読みでも、どれを選んでもよいと考えます。そのうえで、日本で長く暮らしていくなら、生活の困りごとがいちばん少ないのは②です（説明の7・8）。名前は、子どもが自分では選べないまま引き受けるものです。だからこそ、周りの大人が先まで見通して違いを説明し、本人が由来と読みを説明でき、引き受けられる名前を選べるよう手伝ってください。
 <span class="zh" lang="zh-CN">基于这样的经历，作者认为：一个人如何看待自己的名字，很大程度上取决于本人是否了解名字的由来和读法。正因为如此，只要本人和父母在了解其中的不同之后作出选择，无论是保留中文写法（①）、改用日本汉字和日语读音（②），还是①和②混合的读法，选哪一种都可以。在此基础上，如果要在日本长期生活下去，在生活中遇到的麻烦最少的是②（说明第7、8部分）。名字是孩子在无法自己选择的情况下承受下来的。正因为如此，希望周围的大人能够看得长远一些，说明其中的不同，帮助孩子选择一个自己能够说明由来和读法、能够坦然接受的名字。</span></p>
+</details>
 </section>
 <footer>
   <p>在留カードの字は、このアプリの<strong>推定</strong>で、出入国在留管理庁の公式の結果ではありません。正式な字は<a href="https://www.seiji-isa.moj.go.jp/" target="_blank" rel="noopener">正字検索システム</a>で確かめてください。
@@ -717,6 +742,7 @@ const ZH_TW = {
 "先定下一种片假名，随身带一张写有名字（简体字、日本字形、片假名、罗马字）的便条或卡片，在窗口、银行、学校等处容易传达统一的写法。": "先定下一種片假名，隨身帶一張寫有名字（簡體字、日本字形、片假名、羅馬字）的便條或卡片，在窗口、銀行、學校等處容易傳達統一的寫法。",
 "全角": "全形",
 "全部可用于户籍": "全部可用於戶籍",
+"全部展开": "全部展開",
 "公共证件（在留卡、居民票）上记载罗马字姓名（申请后也可加注汉字）。片假名不会出现在任何证件上（": "公共證件（在留卡、居民票）上記載羅馬字姓名（申請後也可加註漢字）。片假名不會出現在任何證件上（",
 "内蔵": "內蔵",
 "写作": "寫作",
@@ -917,6 +943,7 @@ const ZH_TW = {
 "源于": "源於",
 "漢字氏名表記": "漢字氏名錶記",
 "漢字氏名表記申出」": "漢字氏名錶記申出」",
+"点击标题即可展开。": "點選標題即可展開。",
 "片仮名（中国語": "片仮名（中國語",
 "片仮名（全角空白": "片仮名（全形空白",
 "片假名写法依据《中国語音節表記": "片假名寫法依據《中国語音節表記",
@@ -1564,6 +1591,26 @@ function singleFromUrl() {
   return `<h2>${bi('字の情報', '汉字信息')}</h2>${charBlock(e, bi('名のとき', '用作名字时'))}${extra}`;
 }
 
+// 「書き方の選び方で…」以降の各セクションの開閉（最初は閉じている。2026-12-16）
+function setupFolds() {
+  const folds = () => document.querySelectorAll('details.fold');
+  $('fold-all-open')?.addEventListener('click', () => folds().forEach(d => { d.open = true; }));
+  $('fold-all-close')?.addEventListener('click', () => folds().forEach(d => { d.open = false; }));
+  // ページ内のリンク（#riyuu など）で飛んだときは、行き先のセクションを開く
+  const openTo = id => {
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    if (!el.closest('details.fold')) { const f = el.querySelector('details.fold'); if (f) f.open = true; }
+  };
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('a[href^="#"]');
+    if (a) openTo(decodeURIComponent(a.getAttribute('href').slice(1)));
+  });
+  window.addEventListener('hashchange', () => openTo(decodeURIComponent(location.hash.slice(1))));
+  openTo(decodeURIComponent(location.hash.slice(1)));
+}
+
 (async function main() {
   const d = await load();
   data = d.chars; kana = d.kana;
@@ -1581,6 +1628,7 @@ function singleFromUrl() {
   $('zh-tw').addEventListener('click', () => setTw(true));
   twButtons();
   new MutationObserver(() => { if (tw) twApply(document.body); }).observe(document.body, { childList: true, subtree: true });
+  setupFolds();
   renderAll();
   if (tw) twApply(document.body);
   document.body.dataset.ready = '1';

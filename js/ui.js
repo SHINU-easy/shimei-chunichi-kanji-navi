@@ -460,6 +460,26 @@ function singleFromUrl() {
   return `<h2>${bi('字の情報', '汉字信息')}</h2>${charBlock(e, bi('名のとき', '用作名字时'))}${extra}`;
 }
 
+// 「書き方の選び方で…」以降の各セクションの開閉（最初は閉じている。2026-12-16）
+function setupFolds() {
+  const folds = () => document.querySelectorAll('details.fold');
+  $('fold-all-open')?.addEventListener('click', () => folds().forEach(d => { d.open = true; }));
+  $('fold-all-close')?.addEventListener('click', () => folds().forEach(d => { d.open = false; }));
+  // ページ内のリンク（#riyuu など）で飛んだときは、行き先のセクションを開く
+  const openTo = id => {
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    if (!el.closest('details.fold')) { const f = el.querySelector('details.fold'); if (f) f.open = true; }
+  };
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('a[href^="#"]');
+    if (a) openTo(decodeURIComponent(a.getAttribute('href').slice(1)));
+  });
+  window.addEventListener('hashchange', () => openTo(decodeURIComponent(location.hash.slice(1))));
+  openTo(decodeURIComponent(location.hash.slice(1)));
+}
+
 (async function main() {
   const d = await load();
   data = d.chars; kana = d.kana;
@@ -477,6 +497,7 @@ function singleFromUrl() {
   $('zh-tw').addEventListener('click', () => setTw(true));
   twButtons();
   new MutationObserver(() => { if (tw) twApply(document.body); }).observe(document.body, { childList: true, subtree: true });
+  setupFolds();
   renderAll();
   if (tw) twApply(document.body);
   document.body.dataset.ready = '1';

@@ -3,7 +3,8 @@
   Markdown は上野先生の Obsidian「02_Projects/氏名の中日漢字ナビ/名前の書き方と日本の生活_説明_案_*.md」。
   「## 番号. 日本語｜中文」の見出しと「| 番号 | 日本語 | 中文 |」の表、「## 出典」の「- 名前 URL」を読む。
   【助言】【建议】は「助言｜建议」、【予想】【预计】は「予想｜预计」、【作者】は「作者の考え｜作者的看法」の印にする。
-  「| 観点 | … |」の表（各欄は「日本語 // 中文」）は比較の表にする（2026-12-16）。"""
+  「| 観点 | … |」の表（各欄は「日本語 // 中文」）は比較の表にする（2026-12-16）。
+  各セクション（h3 と出典）は <details class="fold"> にして、最初は閉じておく（2026-12-16 上野先生の指示）。"""
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +31,10 @@ def build(md):
            '<section id="eikyo" aria-labelledby="eikyo-h">',
            '<h2 id="eikyo-h">書き方の選び方で、日本の生活で何が変わるか｜<span lang="zh-CN">选择不同写法，对在日本的生活有什么影响</span></h2>',
            '<p class="hint" style="color:var(--sub)">2026年12月の制度にもとづく説明です。手続きの前に、窓口で確かめてください。'
-           '<span class="zh" lang="zh-CN">以下是根据2026年12月的制度所作的说明。办理手续前，请向窗口确认。</span></p>']
+           '<span class="zh" lang="zh-CN">以下是根据2026年12月的制度所作的说明。办理手续前，请向窗口确认。</span></p>',
+           '<p class="fold-ctl"><button type="button" id="fold-all-open">すべて開く｜<span lang="zh-CN">全部展开</span></button>'
+           '<button type="button" id="fold-all-close">すべて閉じる｜<span lang="zh-CN">全部收起</span></button>'
+           '<span class="hint">見出しを押すと開きます。<span class="zh" lang="zh-CN">点击标题即可展开。</span></span></p>']
     n_items = 0
     for sec in re.split(r'\n## ', md)[1:]:
         head, body = sec.split('\n', 1)
@@ -38,9 +42,10 @@ def build(md):
         if not m:
             continue
         n, ja_h, zh_h = m.groups()
-        out.append(f'<h3 class="{CLS.get(n, "")}">{html.escape(ja_h)}｜<span lang="zh-CN">{html.escape(zh_h)}</span></h3>')
+        out.append(f'<details class="fold"><summary><h3 class="{CLS.get(n, "")}">{html.escape(ja_h)}｜<span lang="zh-CN">{html.escape(zh_h)}</span></h3></summary>')
         if re.search(r'^\| 観点 \|', body, flags=re.M):
             out.append(cmp_table(body))
+            out.append('</details>')
             continue
         out.append('<ul>')
         for no, ja, zh in re.findall(r'^\| (\d-\d) \| (.+?) \| (.+?) \|', body, flags=re.M):
@@ -51,10 +56,12 @@ def build(md):
                        f'<span class="zh" lang="zh-CN">{html.escape(zh)}</span></li>')
             n_items += 1
         out.append('</ul>')
+        out.append('</details>')
     src = md.split('## 出典')[1].split('\n## ')[0]
     srcs = re.findall(r'^- (.+?)\s*(https?://\S+)$', src, flags=re.M)
-    out.append('<p class="src">出典｜<span lang="zh-CN">资料来源</span>（2026-12-16 確認）：' +
-               '、'.join(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(t)}</a>' for t, u in srcs) + '</p>')
+    out.append('<details class="fold"><summary><h3 class="src-h">出典｜<span lang="zh-CN">资料来源</span></h3></summary>'
+               '<p class="src">2026-12-16 確認：' +
+               '、'.join(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(t)}</a>' for t, u in srcs) + '</p></details>')
     out += ['</section>', '<!-- @eikyo-end -->']
     return '\n'.join(out), n_items, len(srcs)
 

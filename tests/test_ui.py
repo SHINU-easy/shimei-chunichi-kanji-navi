@@ -237,14 +237,14 @@ def test_audio_none(page, base_url):
 
 def test_eikyo_section(page, base_url):
     open_app(page, base_url)
-    t = page.inner_text("#eikyo")
+    t = page.text_content("#eikyo")
     assert "在留カード" in t and "在留卡" in t and "窓口で確かめて" in t
 
 
 def test_eikyo_japanese_view(page, base_url):
     # 2026-12-16 追加：中国語を学んだことがない日本人から見ると
     open_app(page, base_url)
-    t = page.inner_text("#eikyo")
+    t = page.text_content("#eikyo")
     assert "JIS X 0208" in t and "受取人名" in t and "4-7" in t and "5-3" in t
     assert page.locator("#eikyo li.pred").count() == 4  # 予想｜预计 の印（CSS で表示）
 
@@ -271,9 +271,9 @@ def test_name_card(page, base_url):
 def test_identity_and_motivation(page, base_url):
     # 2026-12-16：中国語のままにすることを肯定する節と、アプリを作った理由
     open_app(page, base_url)
-    t = page.inner_text("#eikyo")
+    t = page.text_content("#eikyo")
     assert "アイデンティティ" in t and "身份认同" in t and "第8条" in t and "6-3" in t
-    r = page.inner_text("#riyuu")
+    r = page.text_content("#riyuu")
     assert "危機感" in r and "上野振宇" in r and "开发本应用的原因" in r
     assert "中国残留婦人" in r and "SHINU" in r and "どれを選んでもよい" in r and "振宇先生" in r and "振宇老师" in r and "作者的话" in r
     assert page.locator("a[href='#riyuu']").count() == 1
@@ -506,10 +506,29 @@ def test_romaji_n_note(page, base_url):
 def test_eikyo_author_and_compare(page, base_url):
     # 2026-12-16：作者の考え（②を条件付きで勧める）と3つの書き方の比較表、ローマ字の「ん」
     open_app(page, base_url)
-    t = page.inner_text("#eikyo")
+    t = page.text_content("#eikyo")
     assert "7-1" in t and "最もよいと考えます" in t and "作者认为" in t and "2-5" in t and "SHINU" in t
     assert page.locator("#eikyo li.own").count() == 5
     assert page.locator("#eikyo table.cmp tbody tr").count() == 6
-    assert "混ぜた読み" in page.inner_text("#eikyo table.cmp thead") and "混合读法" in page.inner_text("#eikyo table.cmp thead")
+    assert "混ぜた読み" in page.text_content("#eikyo table.cmp thead") and "混合读法" in page.text_content("#eikyo table.cmp thead")
     assert "分かったうえで決める" in t
     assert "どれを選んでもよい" in t and "振宇先生" in t and "おすすめしません" not in t
+
+
+def test_sections_fold(page, base_url):
+    # 2026-12-16：「書き方の選び方で…」以降の各セクションは開閉でき、最初は閉じている
+    open_app(page, base_url)
+    folds = page.locator("#eikyo details.fold, #riyuu details.fold")
+    n = folds.count()
+    assert n == 12, n  # 説明9＋出典＋理由＋作者のことば
+    assert page.locator("details.fold[open]").count() == 0
+    assert page.is_visible("#eikyo-h")                       # 見出しの h2 は見えたまま
+    assert not page.is_visible("#eikyo li.own >> nth=0")    # 中身は隠れている
+    page.click("#eikyo details.fold >> nth=7 >> summary")   # 作者の考えを開く
+    assert page.is_visible("#eikyo li.own >> nth=0")
+    page.click("#fold-all-open")
+    assert page.locator("details.fold[open]").count() == n
+    page.click("#fold-all-close")
+    assert page.locator("details.fold[open]").count() == 0
+    page.click("a[href='#riyuu']")                           # 「作った理由」へのリンクで開く
+    assert page.is_visible("#riyuu p >> nth=0")
