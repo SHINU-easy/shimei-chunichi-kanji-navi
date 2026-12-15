@@ -262,6 +262,7 @@ def test_name_card(page, base_url):
     t2 = t.replace("　", "")
     for s in ["张玉莲", "張玉蓮"]:
         assert s in t2, s
+    assert "CHO GYOKUREN" in t  # 日本の読みのローマ字（2026-12-16）
     for s in [ "Zhāng Yùlián", "ZHANG YULIAN", "チャン　ユーリエン", "チョウ"]:
         assert s in t, s
     assert page.evaluate("localStorage.length") == 0
@@ -290,3 +291,13 @@ def test_app_name(page, base_url):
     open_app(page, base_url)
     assert page.title() == "氏名の中日漢字ナビ｜姓名中日汉字导航"
     assert "氏名の中日漢字ナビ" in page.inner_text("h1") and "姓名中日汉字导航" in page.inner_text("h1")
+
+
+def test_japanese_romaji(page, base_url):
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    lane = page.inner_text("#lane-jp")
+    assert "ローマ字" in lane and "CHO GYOKUREN" in lane
+    page.fill("#kana-jp", "チョウ　タマコ")
+    page.dispatch_event("#kana-jp", "input")
+    assert "CHO TAMAKO" in page.inner_text("#romaji-jp")

@@ -191,3 +191,49 @@ export function ttsChineseText(pairs, data) {
     return SYL_CHAR.get(syl) || c;
   }).join('');
 }
+
+// 日本の読み（片仮名・ひらがな）→ ローマ字。日本の旅券と同じヘボン式（2026-12-16）：
+// 大文字、長音は書かない（オウ・オオ→O、ウウ→U、ー は書かない）、ン は B・M・P の前で M、ッ は子音を重ねる（CH の前は T）
+const KANA_ROMA = (() => {
+  const m = {};
+  const rows = 'ア:A イ:I ウ:U エ:E オ:O カ:KA キ:KI ク:KU ケ:KE コ:KO サ:SA シ:SHI ス:SU セ:SE ソ:SO タ:TA チ:CHI ツ:TSU テ:TE ト:TO ' +
+    'ナ:NA ニ:NI ヌ:NU ネ:NE ノ:NO ハ:HA ヒ:HI フ:FU ヘ:HE ホ:HO マ:MA ミ:MI ム:MU メ:ME モ:MO ヤ:YA ユ:YU ヨ:YO ' +
+    'ラ:RA リ:RI ル:RU レ:RE ロ:RO ワ:WA ヰ:I ヱ:E ヲ:O ガ:GA ギ:GI グ:GU ゲ:GE ゴ:GO ザ:ZA ジ:JI ズ:ZU ゼ:ZE ゾ:ZO ' +
+    'ダ:DA ヂ:JI ヅ:ZU デ:DE ド:DO バ:BA ビ:BI ブ:BU ベ:BE ボ:BO パ:PA ピ:PI プ:PU ペ:PE ポ:PO ヴ:VU ' +
+    'キャ:KYA キュ:KYU キョ:KYO シャ:SHA シュ:SHU ショ:SHO チャ:CHA チュ:CHU チョ:CHO ニャ:NYA ニュ:NYU ニョ:NYO ' +
+    'ヒャ:HYA ヒュ:HYU ヒョ:HYO ミャ:MYA ミュ:MYU ミョ:MYO リャ:RYA リュ:RYU リョ:RYO ギャ:GYA ギュ:GYU ギョ:GYO ' +
+    'ジャ:JA ジュ:JU ジョ:JO ヂャ:JA ヂュ:JU ヂョ:JO ビャ:BYA ビュ:BYU ビョ:BYO ピャ:PYA ピュ:PYU ピョ:PYO ' +
+    'シェ:SHE チェ:CHE ジェ:JE ティ:TI ディ:DI デュ:DYU ファ:FA フィ:FI フェ:FE フォ:FO ウィ:WI ウェ:WE ウォ:WO ' +
+    'ァ:A ィ:I ゥ:U ェ:E ォ:O ャ:YA ュ:YU ョ:YO';
+  for (const p of rows.split(' ')) { const [k, v] = p.split(':'); m[k] = v; }
+  return m;
+})();
+
+export function kanaToRomaji(kana) {
+  const s = String(kana).replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const syl = [];  // [ローマ字, もとの仮名]
+  for (let i = 0; i < s.length;) {
+    const two = s.slice(i, i + 2);
+    if (KANA_ROMA[two] && two.length === 2) { syl.push([KANA_ROMA[two], two]); i += 2; continue; }
+    const c = s[i];
+    if (/[\s　]/.test(c)) syl.push([' ', c]);
+    else if (c === 'ー') { /* 長音は書かない */ }
+    else syl.push([KANA_ROMA[c] ?? c, c]);
+    i += 1;
+  }
+  let out = '';
+  for (let i = 0; i < syl.length; i++) {
+    const [r, k] = syl[i];
+    const prev = out.slice(-1);
+    // 長音：O のあとの ウ・オ、U のあとの ウ は書かない
+    if ((k === 'ウ' && (prev === 'O' || prev === 'U')) || (k === 'オ' && prev === 'O')) continue;
+    if (k === 'ン') {
+      const next = (syl[i + 1] || [''])[0];
+      out += /^[BMP]/.test(next) ? 'M' : 'N';
+    } else if (k === 'ッ') {
+      const next = (syl[i + 1] || [''])[0];
+      out += next.startsWith('CH') ? 'T' : (/^[A-Z]/.test(next) && !/^[AIUEO]/.test(next) ? next[0] : '');
+    } else out += r;
+  }
+  return out.replace(/ +/g, ' ').trim();
+}

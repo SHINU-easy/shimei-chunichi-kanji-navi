@@ -110,3 +110,10 @@ test('複姓の台湾の読み', () => {
   assert.deepEqual(compoundTaiwan(['诸', '葛'], data), ['zhū', 'gé']);
   assert.equal(compoundTaiwan(['万', '俟'], data), null);
   assert.deepEqual(compoundSurname(['夏', '侯'], data), ['xià', 'hóu']); });
+import { kanaToRomaji } from '../js/namae.js';
+test('日本の読みのローマ字（旅券のヘボン式）', () => {
+  const t = { 'ウエノ　シンウ': 'UENO SHINU', 'サトウ': 'SATO', 'オオノ': 'ONO', 'トオル': 'TORU', 'ナンバ': 'NAMBA',
+    'ホンマ': 'HOMMA', 'ハットリ': 'HATTORI', 'ホッチ': 'HOTCHI', 'キョウコ': 'KYOKO', 'ユウコ': 'YUKO', 'シュウ': 'SHU',
+    'ジュンイチ': 'JUNICHI', 'イイダ': 'IIDA', 'セイコ': 'SEIKO', 'さとう': 'SATO', 'チヅル': 'CHIZURU', 'フジ': 'FUJI',
+    'ケイ': 'KEI', 'ヨーコ': 'YOKO', 'ツ': 'TSU', 'ティ': 'TI', '？': '？' };
+  for (const [k, v] of Object.entries(t)) assert.equal(kanaToRomaji(k), v, k); });

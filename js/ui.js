@@ -1,7 +1,7 @@
 // 氏名の中日漢字ナビ｜姓名中日汉字导航 — 画面（入力した名前はどこにも保存・送信しない）
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
-         splitChars, readingToKatakana, compoundSurname, compoundTaiwan, fanOptions, pickVoice, ttsChineseText } from './namae.js';
+         splitChars, readingToKatakana, compoundSurname, compoundTaiwan, kanaToRomaji, fanOptions, pickVoice, ttsChineseText } from './namae.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const ZUKAN_URL = null; // 漢字の日中ちがい図鑑を公開したら 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k=' にする
@@ -123,7 +123,8 @@ function printCard(st, fanName, sS, gS) {
     ${row('ピンイン', '拼音', esc(pinyinStandard(sS, gS, { double: st.double })), 'roman')}
     ${row('ローマ字（旅券）', '护照', esc(pinyinPassport(sS, gS, { double: st.double })), 'roman')}
     ${row('片仮名', '片假名', esc($('kana-cn').value), 'kana')}
-    ${jpOk ? row('日本の字・読み', '日本字形・读音', `${esc(st.sur.map(e => e.jp.c).join(''))}　${esc(st.giv.map(e => e.jp.c).join(''))}（${esc($('kana-jp').value)}）`) : ''}`;
+    ${jpOk ? row('日本の字・読み', '日本字形・读音', `${esc(st.sur.map(e => e.jp.c).join(''))}　${esc(st.giv.map(e => e.jp.c).join(''))}（${esc($('kana-jp').value)}）`) : ''}
+    ${jpOk ? row('ローマ字（日本の読み）', '罗马字（日语读音）', esc(kanaToRomaji($('kana-jp').value)), 'roman') : ''}`;
   window.addEventListener('afterprint', () => { card.innerHTML = ''; }, { once: true });
   window.print();
 }
@@ -171,6 +172,7 @@ function renderResult() {
     <dl class="rows">
       <dt>日本の字<span class="zh" lang="zh-CN">日本字形</span></dt><dd>${esc(st.sur.map(e => e.jp ? e.jp.c : '？').join(''))}　${esc(st.giv.map(e => e.jp ? e.jp.c : '？').join(''))}</dd>
       <dt><label for="kana-jp">読み（書き直せます）<span class="zh" lang="zh-CN">日语读音（可修改）</span></label></dt><dd><input id="kana-jp" type="text"><button type="button" class="say" id="say-jp">${bi('日本語で聞く', '听日语')}</button></dd>
+      <dt>ローマ字（パスポートの書き方）<span class="zh" lang="zh-CN">罗马字（日本护照的写法）</span></dt><dd class="roman" id="romaji-jp"></dd>
       <dt>戸籍<span class="zh" lang="zh-CN">日本户籍</span></dt><dd><ul class="marks">${allKoseki
         ? `<li class="ok">${bi('すべて戸籍に使える字', '全部可用于户籍')}</li>`
         : `<li class="no">${bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
@@ -188,7 +190,9 @@ function renderResult() {
   kc.value = edited.cn ? (renderResult.lastCn ?? kanaCn) : kanaCn;
   kj.value = edited.jp ? (renderResult.lastJp ?? kanaJp) : kanaJp;
   kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; });
-  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; });
+  const rj = () => { $('romaji-jp').textContent = kanaToRomaji(kj.value); };
+  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); });
+  rj();
   return st;
 }
 
