@@ -61,6 +61,9 @@ export function normalizeInput(ch, data) {
   if (!c) return { simp: null, from: null };
   if (data.chars[c]) return { simp: c, from: null };
   if (data.from[c]) return { simp: data.from[c], from: c };
+  const base = c.replace(/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, ''); // 異体字セレクターを外して引く
+  if (base !== c && data.chars[base]) return { simp: base, from: c };
+  if (base !== c && data.from[base]) return { simp: data.from[base], from: c };
   return { simp: null, from: c };
 }
 
@@ -85,7 +88,8 @@ export function charView(simp, data, role) {
     koseki = jp.some(j => j.k);
     if (r.surname.why) notes.push(r.surname.why);
   }
-  if (r.note && !notes.includes(r.note)) notes.push(r.note);
+  // 姓の字形補正の説明は姓だけの注意なので、名のときは出さない
+  if (r.note && !notes.includes(r.note) && !(role !== 'surname' && r.surname && r.note === r.surname.why)) notes.push(r.note);
   if (role === 'surname' && r.py.length > 1) notes.push(SURNAME_READING_NOTE);
   if (r.name_ok) notes.push(r.name_ok);
   return { simp, readings: r.py, jp, koseki, zairyu: r.zairyu, zairyuWhy: r.zairyu_why,
@@ -105,5 +109,5 @@ export function splitChars(str) {
 
 /** 音訓を片仮名に（訓のひらがなを片仮名にし、送り仮名の区切り「-」を外す） */
 export function readingToKatakana(r) {
-  return String(r).replace(/-/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  return String(r).replace(/[-（）()]/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 }

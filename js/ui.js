@@ -35,10 +35,13 @@ function readEntries(role, text) {
       const view = n.simp ? charView(n.simp, data, role) : null;
       const s = sel.get(key) || {};
       const py = view ? (s.py && view.readings.includes(s.py) ? s.py : view.readings[0]) : (s.manual || '');
-      const jp = view && view.jp.length ? view.jp[Math.min(s.jp || 0, view.jp.length - 1)] : null;
+      const typedJp = view && n.from ? view.jp.findIndex(j => j.c === n.from) : -1; // 入力した字が日本の字ならそれを先に
+      const jpIdx = s.jp ?? (typedJp >= 0 ? typedJp : 0);
+      const jp = view && view.jp.length ? view.jp[Math.min(jpIdx, view.jp.length - 1)] : null;
+      const zr = view ? (n.from && view.zairyu.includes(n.from) ? n.from : (view.zairyu[0] || n.simp)) : raw;
       const rds = jp ? [...jp.on, ...jp.kun].map(readingToKatakana).filter((x, j, a) => a.indexOf(x) === j) : [];
       const rd = rds.length ? rds[Math.min(s.rd || 0, rds.length - 1)] : '';
-      return { key, role, raw, simp: n.simp, from: n.from, view, py, jp, rds, rd };
+      return { key, role, raw, simp: n.simp, from: n.from, view, py, jp, rds, rd, zr };
     }),
   };
 }
@@ -68,16 +71,17 @@ function renderResult() {
     box.innerHTML = `<p class="empty-state">${bi('姓と名を入れると、ここに2つの書き方が並びます。', '输入姓和名后，这里会并排显示两种写法。')}</p>`;
     return;
   }
-  const syl = l => l.map(e => e.py).filter(Boolean);
+  const syl = l => l.map(e => e.py || '?'); // 読みのない字は ? で場所を残す
   const sS = syl(st.sur), gS = syl(st.giv);
   const kanaCn = nameKatakana(sS, gS, kana.map ? kana : { map: {} });
-  const missing = [...sS, ...gS].filter(p => !toKatakana(p, kana).ok);
-  const jpPart = l => l.map(e => e.rd).join('');
+  const missing = [...sS, ...gS].filter(p => p !== '?' && !toKatakana(p, kana).ok);
+  const jpPart = l => l.map(e => e.rd || '？').join('');
+  const multi = st.sur.filter(e => e.view && e.view.readings.length > 1);
   const kanaJp = [jpPart(st.sur), jpPart(st.giv)].filter(Boolean).join('　');
-  const zairyu = l => l.map(e => e.view ? (e.view.zairyu[0] || e.simp) : e.raw).join('');
+  const zairyu = l => l.map(e => e.zr).join('');
   const allKoseki = [...st.sur, ...st.giv].every(e => e.jp && e.jp.k);
   const cnPlate = l => plate(l, e => [e.simp || e.raw, e.py]);
-  const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.view ? (e.view.zairyu[0] || e.simp) : e.raw, '', 'nojp']);
+  const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.zr, '', 'nojp']);
 
   box.innerHTML = `
   <div class="lane" id="lane-cn" lang="zh-CN">
@@ -87,8 +91,9 @@ function renderResult() {
       <dt>ピンイン<span class="zh" lang="zh-CN">汉语拼音</span></dt><dd class="roman">${esc(pinyinStandard(sS, gS, { double: st.double }))}</dd>
       <dt>パスポート<span class="zh" lang="zh-CN">护照写法</span></dt><dd class="roman">${esc(pinyinPassport(sS, gS, { double: st.double }))}</dd>
       <dt><label for="kana-cn">片仮名（書き直せます）<span class="zh" lang="zh-CN">片假名（可修改）</span></label></dt><dd><input id="kana-cn" type="text"></dd>
-      <dt>在留カードの字（推定）<span class="zh" lang="zh-CN">在留卡上的字（推测）</span></dt><dd lang="zh-CN">${esc(zairyu(st.sur))}　${esc(zairyu(st.giv))}</dd>
+      <dt>在留カードの字（推定）<span class="zh" lang="zh-CN">在留卡上的字（推测）</span></dt><dd lang="ja">${esc(zairyu(st.sur))}　${esc(zairyu(st.giv))}</dd>
     </dl>
+    ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
   </div>
   <div class="lane" id="lane-jp" lang="ja">
@@ -119,19 +124,19 @@ function charBlock(e, heading) {
       <div><div class="big" lang="zh-CN">${esc(e.raw)}</div><span class="role">${heading || roleLabel}</span></div>
       <div class="col"><ul class="marks"><li class="no">${bi('表にない字', '表中没有此字')}</li></ul>
         <div class="field"><label>${bi('ピンインを入れてください（例：ding）', '请输入拼音（如：ding）')}</label>
-        <input class="py-manual" data-key="${esc(e.key)}" value="${esc(e.py)}" lang="zh-CN"></div></div>
+        <input class="py-manual" aria-label="ピンイン｜拼音" data-key="${esc(e.key)}" value="${esc(e.py)}" lang="zh-CN"></div></div>
       <div class="col"><p class="notes">${bi('《通用规范汉字表》の8105字にない字です。日本の字は窓口で確かめてください。', '此字不在《通用规范汉字表》8105字中。日本字形请向窗口确认。')}</p></div>
     </article>`;
   }
   const pyField = v.readings.length > 1
-    ? `<select class="py-pick" data-key="${esc(e.key)}" lang="zh-CN">${v.readings.map(p => `<option${p === e.py ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>`
+    ? `<select class="py-pick" data-key="${esc(e.key)}" lang="zh-CN" aria-label="読み｜读音">${v.readings.map(p => `<option${p === e.py ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>`
     : `<span lang="zh-CN">${esc(e.py)}</span>`;
   const fan = v.tilde ? [e.simp, ...v.fan.filter(f => f !== e.simp)] : v.fan;
   const jpField = v.jp.length > 1
-    ? `<select class="jp-pick" data-key="${esc(e.key)}">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}）</option>`).join('')}</select>`
+    ? `<select class="jp-pick" data-key="${esc(e.key)}" aria-label="日本の字｜日本字形">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}）</option>`).join('')}</select>`
     : (v.jp[0] ? `<span>${esc(v.jp[0].c)}</span>` : '');
   const rdField = e.rds.length > 1
-    ? `<select class="rd-pick" data-key="${esc(e.key)}">${e.rds.map((r, i) => `<option value="${i}"${r === e.rd ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`
+    ? `<select class="rd-pick" data-key="${esc(e.key)}" aria-label="日本の読み｜日语读音">${e.rds.map((r, i) => `<option value="${i}"${r === e.rd ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`
     : `<span>${esc(e.rd)}</span>`;
   const jpMark = !e.jp
     ? `<li class="no">${bi('日本の常用漢字・人名用漢字にない字', '不在日本常用汉字、人名用汉字中')}</li>`
@@ -148,7 +153,9 @@ function charBlock(e, heading) {
       <div class="field"><label>${bi('読み', '读音')}</label>${pyField}</div>
       ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
       ${v.yi.length ? `<p class="forms">${bi('異体字', '异体字')}：<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span></p>` : ''}
-      <ul class="marks"><li class="est">${bi(`在留カード（推定）：${esc(v.zairyu.join('、') || e.simp)}`, '在留卡（推测）')}</li></ul>
+      <ul class="marks"><li class="est">${bi('在留カード（推定）', '在留卡（推测）')}：${esc(v.zairyu.join('、') || e.simp)}</li></ul>
+      ${v.zairyuWhy ? `<p class="forms"><small>${esc(v.zairyuWhy)}</small></p>` : ''}
+      ${e.from && data.alt && data.alt[e.from] ? `<p class="forms"><small>${bi(`入力の「${esc(e.from)}」は “${esc(data.alt[e.from].join('”“'))}” のこともあります`, `输入的“${esc(e.from)}”也可能是“${esc(data.alt[e.from].join('”“'))}”`)}</small></p>` : ''}
     </div>
     <div class="col">
       <h3>${bi('② 日本の漢字で', '改用日本汉字')}</h3>
@@ -180,7 +187,11 @@ function onPick(ev) {
   else return;
   if (t.classList.contains('py-pick')) edited.cn = false;
   sel.set(key, s);
+  const cls = [...t.classList].find(c => c.endsWith('-pick'));
   renderAll();
+  // 作り直したあとも同じ選択欄にフォーカスを戻す（キーボードで続けて選べるように）
+  const again = [...document.querySelectorAll(`#chars .${cls}`)].find(x => x.dataset.key === key);
+  if (again) again.focus();
 }
 
 function singleFromUrl() {

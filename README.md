@@ -46,3 +46,10 @@ python3 tools/build_single.py    # 1ファイル版を作り直す
 ## 利用条件
 
 © 上野振宇（Shin'u UENO）。学校教育・自身の学習には自由に使えます。商用利用のときは上野振宇へご一報ください。
+
+## データを作り直す（上野先生の手元）
+
+1. Obsidian `02_Projects/日中漢字データ/スクリプト/build_namae_json.py` で chars.json・kana.json を作る（引数：参照データベースの片仮名表、出力フォルダー）
+2. できた2つのファイルをこのリポジトリの `data/` に写す
+3. `python3 tools/build_single.py` で1ファイル版を作り直す
+4. `node --test` と `python3 -m pytest tests` が通ることを確かめてからコミットする（`tests/test_single.py` は1ファイル版が今の data を含むかも確かめる）

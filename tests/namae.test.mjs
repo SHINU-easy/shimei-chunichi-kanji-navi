@@ -40,3 +40,10 @@ test('splitChars（サロゲート・異体字セレクター・空白）', () =
   assert.deepEqual(splitChars('葛\u{E0100}'), ['葛\u{E0100}']); });
 test('readingToKatakana（訓の送り仮名の区切りを外す）', () => {
   assert.equal(readingToKatakana('は-る'), 'ハル'); assert.equal(readingToKatakana('リュウ'), 'リュウ'); });
+
+// 全体レビューの指摘（2026-12-15）
+test('名のときは姓だけの注意を出さない', () => {
+  assert.ok(!charView('范', data, 'given').notes.some(n => n.includes('帰化')));
+  assert.ok(charView('范', data, 'surname').notes.some(n => n.includes('帰化'))); });
+test('括弧付きの読み', () => assert.equal(readingToKatakana('（ゾ）'), 'ゾ'));
+test('異体字セレクター付きの入力', () => assert.deepEqual(normalizeInput('葛\u{E0100}', data), {simp:'葛', from:'葛\u{E0100}'}));

@@ -16,8 +16,10 @@ def build_single(src_dir: str, out_path: str) -> int:
     html = read("index.html")
     namae = re.sub(r"^export ", "", read("js", "namae.js"), flags=re.M)
     ui = read("js", "ui.js")
-    ui = re.sub(r"^import [^;]+;\n", "", ui, flags=re.M | re.S)
-    ui = re.sub(r"\n\s*// @fetch-start.*?// @fetch-end", "\n  throw new Error('data missing');", ui, flags=re.S)
+    ui, n1 = re.subn(r"^import [^;]+;\n", "", ui, flags=re.M | re.S)
+    ui, n2 = re.subn(r"\n\s*// @fetch-start.*?// @fetch-end", "\n  throw new Error('data missing');", ui, flags=re.S)
+    assert n1 == 1 and n2 == 1, (n1, n2)  # 書き方が変わったら止める
+    assert "</script" not in namae + ui
     data = '{"chars":%s,"kana":%s}' % (read("data", "chars.json").strip(), read("data", "kana.json").strip())
     data = data.replace("</", "<\\/")
     tag = '<script type="module" src="js/ui.js"></script>'

@@ -27,3 +27,9 @@ def test_works_from_file(browser):
     assert pg.input_value("#kana-cn") == "ジャン　ユーリエン"
     assert not errors, errors
     pg.close()
+
+
+def test_dist_has_current_data():
+    html = build()
+    cur = open(os.path.join(ROOT, "data", "chars.json"), encoding="utf-8").read().strip().replace("</", "<\\/")
+    assert cur in html

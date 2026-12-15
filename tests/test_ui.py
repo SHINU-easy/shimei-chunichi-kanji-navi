@@ -95,3 +95,45 @@ def test_tilde_shows_self(page, base_url):
     open_app(page, base_url, "?k=范")
     t = page.inner_text("#chars")
     assert "范、範" in t and "繁体字でも同じ形" in t
+
+
+# 全体レビューの指摘（2026-12-15）
+def test_focus_kept_on_select(page, base_url):
+    open_app(page, base_url)
+    fill(page, "单", "")
+    page.focus("select.py-pick")
+    page.select_option("select.py-pick", "chán")
+    assert page.evaluate("document.activeElement.className") == "py-pick"
+
+
+def test_missing_part_keeps_slot(page, base_url):
+    open_app(page, base_url)
+    fill(page, "𠀋", "玉")
+    assert page.inner_text("#lane-cn").count("? YU") == 1
+    assert page.input_value("#kana-cn").startswith("?")
+    fill(page, "范", "范")
+    assert "　" in page.input_value("#kana-jp")
+
+
+def test_fan_preferred_and_alt(page, base_url):
+    open_app(page, base_url)
+    fill(page, "赵", "孟頫")
+    assert "𫖯" in page.inner_text("#lane-cn")
+    assert "俯" in page.inner_text("#chars")
+
+
+def test_typed_form_kept_for_zairyu(page, base_url):
+    open_app(page, base_url)
+    fill(page, "", "發")
+    assert "發" in page.inner_text("#lane-cn")
+
+
+def test_surname_reading_warning_in_lane(page, base_url):
+    open_app(page, base_url)
+    fill(page, "单", "")
+    assert "姓の読みを本人に確かめてください" in page.inner_text("#lane-cn")
+
+
+def test_zairyu_reason_shown(page, base_url):
+    open_app(page, base_url, "?k=婷")
+    assert "JIS X 0213" in page.inner_text("#chars")
