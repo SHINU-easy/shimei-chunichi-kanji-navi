@@ -936,6 +936,18 @@ let tw = false;
 try { tw = new URLSearchParams(location.search).get('zh') === 'tw'; } catch { tw = false; }
 const RUN = /[\u3000-\u303f\u3400-\u9fff\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65“”‘’…—・]+/g; // tools/make_zh_tw.py と同じ
 const TW_SKIP = '.plate, .c-name, .nm, input, select, option, textarea, .big';
+// 表にない連なり（文の中に名前や読みが入って長くなったもの）は、“字”の例を残して、表の語をいちばん長いものから当てる
+const TW_MAX = Math.max(...Object.keys(ZH_TW).map(k => k.length));
+function twLongest(t) {
+  let out = '';
+  for (let i = 0; i < t.length;) {
+    let hit = 0;
+    for (let L = Math.min(TW_MAX, t.length - i); L >= 2; L--) if (ZH_TW[t.slice(i, i + L)] !== undefined) { hit = L; break; }
+    if (hit) { out += ZH_TW[t.slice(i, i + hit)]; i += hit; } else { out += t[i]; i++; }
+  }
+  return out;
+}
+const twRun = r => ZH_TW[r] ?? r.replace(/(“[^”]{1,2}”)|[^“”]+/g, (m, q) => q || (ZH_TW[m] ?? twLongest(m)));
 const twDone = [];                 // [文字のノード, もとの文] 簡体に戻すため
 function twApply(root) {
   const els = [...(root.matches && root.matches('[lang="zh-CN"]') ? [root] : []), ...root.querySelectorAll('[lang="zh-CN"]')];
@@ -947,7 +959,7 @@ function twApply(root) {
       if (host.closest(TW_SKIP)) continue;
       const near = host.closest('[lang]');
       if (near !== el && near.lang !== 'zh-CN') continue;   // 日本語や名前の部分は変えない
-      const t = n.data.replace(RUN, r => ZH_TW[r] ?? r.replace(/(“[^”]{1,2}”)|[^“”]+/g, (m, q) => q || (ZH_TW[m] ?? m))); // “字”の例は変えない
+      const t = n.data.replace(RUN, twRun);
       if (t !== n.data) { twDone.push([n, n.data]); n.data = t; }
     }
     el.lang = 'zh-TW'; el.dataset.zhcn = '1';

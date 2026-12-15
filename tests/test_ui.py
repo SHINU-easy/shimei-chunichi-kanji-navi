@@ -439,10 +439,14 @@ def test_zh_tw_no_simplified_left(page, base_url):
     for sur, giv in [("张", "玉莲"), ("余", "松"), ("欧阳", "晓"), ("万", "云")]:
         fill(page, sur, giv)
         page.wait_for_timeout(200)
-        texts += page.evaluate("""() => [...document.querySelectorAll('[lang="zh-CN"]')]
-          .filter(e => !e.closest('.plate, .c-name, .nm, input, select, option, textarea, .big'))
-          .map(e => e.textContent)""")
-    left = sorted({r for t in texts for r in re.findall(r"[　-〿㐀-鿿！-／：-＠［-｀｛-･“”‘’…—・]+", t) if r in table})
+        texts += page.evaluate("""() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement, l = p.closest('[lang]');
+            if (l && /^zh-(CN|TW)$/.test(l.lang) && !p.closest('.plate, .c-name, .nm, input, select, option, textarea, .big, script, style')) out.push(n.data); }
+          return out; }""")
+    # 表のどの語も、画面の中国語の中に簡体字のまま残っていない（語の一部として残るものも数える）
+    keys = [k for k in table if len(re.sub("[\u0000-\u33ff\ua000-\uffff]", "", k)) >= 2]
+    texts = [re.sub("“[^”]{1,2}”", "", t.replace("中国語音節表記", "")) for t in texts]  # 日本の書名と“字”の例は変えない
+    left = sorted({k for t in texts for k in keys if k in t})
     assert left == [], left[:10]
 
 
