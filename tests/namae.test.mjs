@@ -32,3 +32,11 @@ test('姓の范は範にしない', () => { const v = charView('范', data, 'sur
 test('名の范は範も候補', () => assert.deepEqual(charView('范', data, 'given').jp.map(j => j.c), ['範']));
 test('姓の万は万と萬', () => assert.deepEqual(charView('万', data, 'surname').jp.map(j => [j.c, j.k]), [['万','常用'],['萬','人名用']]));
 test('附件1の注（姓名に使える）', () => assert.ok(charView('巨', data, 'given').notes.some(n => n.includes('可用于姓氏人名'))));
+
+import { splitChars, readingToKatakana } from '../js/namae.js';
+test('splitChars（サロゲート・異体字セレクター・空白）', () => {
+  assert.deepEqual(splitChars('张 玉莲'), ['张','玉','莲']);
+  assert.deepEqual(splitChars('𬞟'), ['𬞟']);
+  assert.deepEqual(splitChars('葛\u{E0100}'), ['葛\u{E0100}']); });
+test('readingToKatakana（訓の送り仮名の区切りを外す）', () => {
+  assert.equal(readingToKatakana('は-る'), 'ハル'); assert.equal(readingToKatakana('リュウ'), 'リュウ'); });

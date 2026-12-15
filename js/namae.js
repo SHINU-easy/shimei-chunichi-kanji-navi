@@ -91,3 +91,19 @@ export function charView(simp, data, role) {
   return { simp, readings: r.py, jp, koseki, zairyu: r.zairyu, zairyuWhy: r.zairyu_why,
            fan: r.fan, tilde: r.tilde, yi: r.yi, notes };
 }
+
+/** 入力を1字ずつに分ける（空白は捨てる。異体字セレクターは前の字に付ける） */
+export function splitChars(str) {
+  const out = [];
+  for (const ch of Array.from(String(str).normalize('NFC'))) {
+    if (/[\s　]/.test(ch)) continue;
+    if (/[︀-️\u{E0100}-\u{E01EF}]/u.test(ch) && out.length) out[out.length - 1] += ch;
+    else out.push(ch);
+  }
+  return out;
+}
+
+/** 音訓を片仮名に（訓のひらがなを片仮名にし、送り仮名の区切り「-」を外す） */
+export function readingToKatakana(r) {
+  return String(r).replace(/-/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+}

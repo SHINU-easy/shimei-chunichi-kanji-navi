@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名前の漢字ナビ｜姓名汉字导航</title>
+<meta name="description" content="来日した中国の人が、名前を「中国語のまま（簡体字＋片仮名）」と「日本の漢字（日本の字＋日本の読み）」の両方で考えるためのアプリ。日中併記。">
+<style>
+:root{
+  --paper:#F3F5F7; --sheet:#FFFFFF; --ink:#1D2433; --sub:#5B6475; --line:#D3D9E1;
+  --ai:#2B4C7E; --ai-soft:#E6ECF5; --take:#3B775A; --take-soft:#E4F0E9;
+  --yama:#94660F; --yama-soft:#F7EED9; --akane:#A13B37; --akane-soft:#F7E5E3;
+  --ja:"BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --zh:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
+  --ja-serif:"BIZ UDPMincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --zh-serif:"SimSun","Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:16px/1.7 var(--ja)}
+body{margin:0}
+:lang(zh-CN){font-family:var(--zh)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+.zh{display:block;color:var(--sub);font-size:.88em;line-height:1.5}
+header h1{margin:0;font-size:1.55rem;line-height:1.35;font-weight:700;letter-spacing:.02em}
+header h1 .sep{color:var(--line);margin:0 .25em}
+header p{margin:.6em 0 0;max-width:46em}
+.privacy{margin-top:.8em;font-size:.88rem;color:var(--take);display:flex;gap:.5em;align-items:baseline}
+.privacy::before{content:"";flex:none;width:.55em;height:.55em;border-radius:50%;background:var(--take);transform:translateY(-.05em)}
+
+form{margin:26px 0 0;display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px 18px;align-items:end;
+  background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+form label{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px}
+form label .zh{display:inline;margin-left:.15em;font-weight:400}
+input[type=text]{width:100%;font:1.5rem/1.3 var(--zh);padding:.4em .55em;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=text]:focus,select:focus,input:focus-visible,a:focus-visible{outline:3px solid #8FA9D6;outline-offset:1px}
+.double{font-size:.92rem;display:flex;gap:.45em;align-items:center;padding-bottom:.65em}
+.double input{width:1.1em;height:1.1em}
+.hint{grid-column:1/-1;margin:0;font-size:.88rem;color:var(--akane)}
+.hint:empty{display:none}
+
+#result{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.lane{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px 20px 20px;border-top:5px solid var(--ai)}
+#lane-jp{border-top-color:var(--take)}
+.lane h2{margin:0;font-size:1.05rem;line-height:1.45}
+.lane h2 small{display:block;font-weight:400;color:var(--sub);font-size:.85rem}
+.plate{display:flex;flex-wrap:wrap;gap:.1em .9em;align-items:flex-end;min-height:5.2rem;margin:14px 0 10px;padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.plate .part{display:flex;gap:.08em}
+.plate ruby{font-size:3.1rem;line-height:1.1;ruby-position:over}
+#lane-cn .plate ruby{font-family:var(--zh-serif)}
+#lane-jp .plate ruby{font-family:var(--ja-serif)}
+.plate rt{font:600 .8rem/1 var(--ja);color:var(--sub);letter-spacing:0}
+#lane-cn .plate rt{font-family:var(--zh)}
+.plate .nojp{color:var(--akane)}
+.plate .empty{font:1rem var(--ja);color:var(--sub)}
+dl.rows{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+dl.rows dt{font-size:.86rem;color:var(--sub);line-height:1.35}
+dl.rows dt .zh{font-size:.95em}
+dl.rows dd{margin:0;font-size:1.12rem}
+dl.rows dd.roman{font-family:var(--zh);letter-spacing:.02em}
+dl.rows input{font:1.12rem/1.3 var(--ja);padding:.25em .45em;width:100%;border:1px dashed #AEB7C4;border-radius:5px;background:#FBFCFD}
+
+#chars{margin-top:26px}
+#chars > h2{font-size:1.05rem;margin:0 0 10px}
+.char{display:grid;grid-template-columns:6.2rem 1fr 1fr;gap:0 20px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.char .big{font:3.4rem/1 var(--zh-serif);text-align:center}
+.char .role{display:block;text-align:center;font-size:.8rem;color:var(--sub);margin-top:8px;line-height:1.3}
+.char .from{display:block;text-align:center;font-size:.8rem;color:var(--sub)}
+.char h3{margin:0 0 6px;font-size:.88rem;color:var(--sub);font-weight:400;line-height:1.4}
+.col{min-width:0}
+.col select,.col input{font:1.02rem var(--ja);padding:.25em .4em;border:1px solid var(--line);border-radius:5px;background:#fff;max-width:100%}
+.col .field{margin-bottom:10px}
+.col .field label{display:block;font-size:.82rem;color:var(--sub);line-height:1.35}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:0;list-style:none}
+.marks li{font-size:.82rem;line-height:1.35;padding:.2em .6em;border-radius:4px}
+.ok{background:var(--take-soft);color:var(--take)}
+.no{background:var(--akane-soft);color:var(--akane)}
+.est{background:var(--yama-soft);color:var(--yama)}
+.info{background:var(--ai-soft);color:var(--ai)}
+.notes{margin:6px 0 0;padding-left:1.1em;font-size:.9rem}
+.notes li{margin:.25em 0}
+.forms{font-size:.92rem;margin:0 0 6px}
+.forms .f{font-family:var(--zh-serif);font-size:1.15rem}
+.forms small{color:var(--sub)}
+a{color:var(--ai)}
+.links{font-size:.88rem;margin:6px 0 0}
+.empty-state{background:var(--sheet);border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--sub);grid-column:1/-1}
+
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--sub)}
+footer p{margin:.45em 0;max-width:62em}
+
+@media (max-width:760px){
+  form{grid-template-columns:1fr}
+  #result{grid-template-columns:1fr}
+  .char{grid-template-columns:1fr}
+  .char .big{margin-bottom:6px}
+  .plate ruby{font-size:2.6rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>名前の漢字ナビ<span class="sep">｜</span><span lang="zh-CN">姓名汉字导航</span></h1>
+  <p>日本で使う名前の書き方を、2つの道から考えます。中国語のまま書くか、日本の漢字に変えるか、本人が選べるように並べて見せます。
+    <span class="zh" lang="zh-CN">从两种方式思考在日本使用的姓名写法：保留中文写法，或改用日本汉字。两种写法并排显示，由本人选择。</span></p>
+  <p class="privacy"><span>入力した名前は保存も送信もしません。<span class="zh" lang="zh-CN">输入的姓名不会被保存，也不会被发送。</span></span></p>
+</header>
+
+<form id="form" autocomplete="off" onsubmit="return false">
+  <div>
+    <label for="sur">姓｜<span lang="zh-CN">姓</span><span class="zh" lang="zh-CN">（如：张、欧阳）</span></label>
+    <input type="text" id="sur" lang="zh-CN" maxlength="4" spellcheck="false">
+  </div>
+  <div>
+    <label for="giv">名｜<span lang="zh-CN">名字</span><span class="zh" lang="zh-CN">（如：玉莲）</span></label>
+    <input type="text" id="giv" lang="zh-CN" maxlength="4" spellcheck="false">
+  </div>
+  <label class="double"><input type="checkbox" id="double" disabled> <span>双姓（父母の姓を合わせた姓）｜<span lang="zh-CN">双姓（如：刘杨）</span></span></label>
+  <p class="hint" id="hint" role="status"></p>
+</form>
+
+<section id="result" aria-live="polite"></section>
+<section id="chars"></section>
+
+<footer>
+  <p>在留カードの字は、このアプリの<strong>推定</strong>で、出入国在留管理庁の公式の結果ではありません。正式な字は<a href="https://www.seiji-isa.moj.go.jp/" target="_blank" rel="noopener">正字検索システム</a>で確かめてください。
+    <span lang="zh-CN">在留卡上的字形是本应用的推测，并非出入国在留管理厅的正式结果。正式字形请用“正字检索系统”确认。</span></p>
+  <p>戸籍に使える字は、常用漢字と人名用漢字（法務省）にあるかどうかで示しています。帰化の手続きで使える字は、手続きの窓口で確かめてください。</p>
+  <p id="kana-source"></p>
+  <p>漢字のデータ：《通用规范汉字表》（2013年、附件1「规范字与繁体字、异体字对照表」を含む）、《通用规范汉字笔顺规范》GF 0023-2020、Unicode Unihan Database 18.0（Unicode License v3）、OpenCC（Apache License 2.0）をもとに上野振宇が整理・加工したものです。</p>
+  <p>© 上野振宇（Shin'u UENO）　学校教育・自身の学習には自由に使えます。商用利用のときは上野振宇へご一報ください。</p>
+</footer>
+</div>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
