@@ -1,7 +1,7 @@
 // 名前の漢字ナビ｜姓名汉字导航 — 画面（入力した名前はどこにも保存・送信しない）
 // © 上野振宇
 import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInput, charView,
-         splitChars, readingToKatakana } from './namae.js';
+         splitChars, readingToKatakana, compoundSurname, fanOptions, pickVoice, ttsChineseText } from './namae.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const ZUKAN_URL = null; // 漢字の日中ちがい図鑑を公開したら 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k=' にする
@@ -27,21 +27,28 @@ function readEntries(role, text) {
   const all = splitChars(text);
   const chars = all.filter(c => HAN.test(c));
   const dropped = all.length - chars.length;
+  const norm = chars.map(raw => normalizeInput(raw, data));
+  // 複姓（2026-12-16 案）：姓が表の複姓なら、その読みを初めの読みにし、1字ずつの姓の注意は使わない
+  const cpd = role === 'surname' ? compoundSurname(norm.map(n => n.simp || ''), data) : null;
   return {
-    dropped,
+    dropped, compound: cpd,
     list: chars.map((raw, i) => {
       const key = `${role}:${i}:${raw}`;
-      const n = normalizeInput(raw, data);
-      const view = n.simp ? charView(n.simp, data, role) : null;
+      const n = norm[i];
+      const view = n.simp ? charView(n.simp, data, cpd ? 'given' : role) : null;
+      if (view && cpd && !view.readings.includes(cpd[i])) view.readings = [cpd[i], ...view.readings];
       const s = sel.get(key) || {};
-      const py = view ? (s.py && view.readings.includes(s.py) ? s.py : view.readings[0]) : (s.manual || '');
+      const first = view ? (cpd ? cpd[i] : view.readings[0]) : '';
+      const py = view ? (s.py && view.readings.includes(s.py) ? s.py : first) : (s.manual || '');
+      const fans = n.simp ? fanOptions(n.simp, data, n.from) : [raw];
+      const fan = fans[Math.min(s.fan || 0, fans.length - 1)];
       const typedJp = view && n.from ? view.jp.findIndex(j => j.c === n.from) : -1; // 入力した字が日本の字ならそれを先に
       const jpIdx = s.jp ?? (typedJp >= 0 ? typedJp : 0);
       const jp = view && view.jp.length ? view.jp[Math.min(jpIdx, view.jp.length - 1)] : null;
       const zr = view ? (n.from && view.zairyu.includes(n.from) ? n.from : (view.zairyu[0] || n.simp)) : raw;
       const rds = jp ? [...jp.on, ...jp.kun].map(readingToKatakana).filter((x, j, a) => a.indexOf(x) === j) : [];
       const rd = rds.length ? rds[Math.min(s.rd || 0, rds.length - 1)] : '';
-      return { key, role, raw, simp: n.simp, from: n.from, view, py, jp, rds, rd, zr };
+      return { key, role, raw, simp: n.simp, from: n.from, view, py, jp, rds, rd, zr, fans, fan, compound: !!cpd };
     }),
   };
 }
@@ -54,7 +61,8 @@ function state() {
   if (dbl.disabled) dbl.checked = false;
   $('hint').innerHTML = sur.dropped + giv.dropped
     ? bi('漢字で入れてください。漢字でない文字は使っていません。', '请输入汉字。非汉字的字符没有使用。') : '';
-  return { sur: sur.list, giv: giv.list, double: dbl.checked };
+  if (sur.compound) dbl.checked = false;
+  return { sur: sur.list, giv: giv.list, double: dbl.checked, compound: sur.compound };
 }
 
 function plate(list, pick) {
@@ -62,6 +70,42 @@ function plate(list, pick) {
     const [c, rt, cls] = pick(e);
     return `<ruby class="${cls || ''}">${esc(c)}<rt>${esc(rt || '　')}</rt></ruby>`;
   }).join('')}</span>`;
+}
+
+// 読み上げ（2026-12-16）：端末内の声を優先。オンラインの声しかないときは、名前が外に送られることを示してから読む
+const allowOnline = {};
+const LANG_NAME = { 'zh-CN': ['中国語', '中文'], 'ja-JP': ['日本語', '日语'] };
+async function voicesReady() {
+  const ss = window.speechSynthesis;
+  let v = ss.getVoices();
+  if (v.length) return v;
+  await new Promise(r => { ss.addEventListener && ss.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 800); });
+  return ss.getVoices();
+}
+async function say(lang, text, laneId) {
+  const msg = document.querySelector(`#${laneId} .say-msg`);
+  msg.innerHTML = '';
+  const [ja, zhn] = LANG_NAME[lang];
+  if (!('speechSynthesis' in window) || !text) {
+    msg.innerHTML = bi(`この端末には${ja}の読み上げの声がありません。`, `此设备没有${zhn}朗读语音。`);
+    return;
+  }
+  const pv = pickVoice(await voicesReady(), lang);
+  if (!pv) {
+    msg.innerHTML = bi(`この端末には${ja}の読み上げの声がありません。`, `此设备没有${zhn}朗读语音。`);
+    return;
+  }
+  const go = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.voice = pv.voice; u.rate = 0.85;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  };
+  if (pv.local || allowOnline[lang]) return go();
+  msg.innerHTML = `${bi(`この端末には${ja}の内蔵の声がなく、オンラインの声で読みます。名前がブラウザの会社（Google など）に送られます。`,
+    `此设备没有内置的${zhn}语音，将使用在线语音朗读。姓名会被发送给浏览器公司（如 Google）。`)}
+    <button type="button" class="say-anyway">${bi('送って読む', '发送并朗读')}</button>`;
+  msg.querySelector('.say-anyway').addEventListener('click', () => { allowOnline[lang] = true; msg.innerHTML = ''; go(); });
 }
 
 function renderResult() {
@@ -76,7 +120,8 @@ function renderResult() {
   const kanaCn = nameKatakana(sS, gS, kana.map ? kana : { map: {} });
   const missing = [...sS, ...gS].filter(p => p !== '?' && !toKatakana(p, kana).ok);
   const jpPart = l => l.map(e => e.rd || '？').join('');
-  const multi = st.sur.filter(e => e.view && e.view.readings.length > 1 && !e.view.surFixed); // 姓の読みが決まる字は除く
+  const multi = st.sur.filter(e => e.view && e.view.readings.length > 1 && !e.view.surFixed && !e.compound); // 姓の読みが決まる字・複姓は除く
+  const fanName = l => l.map(e => e.fan).join('');
   const kanaJp = [jpPart(st.sur), jpPart(st.giv)].filter(Boolean).join('　');
   const zairyu = l => l.map(e => e.zr).join('');
   const allKoseki = [...st.sur, ...st.giv].every(e => e.jp && e.jp.k);
@@ -85,29 +130,37 @@ function renderResult() {
 
   box.innerHTML = `
   <div class="lane" id="lane-cn" lang="zh-CN">
-    <h2 lang="ja">① 中国語のまま<small lang="zh-CN">保留中文写法：简体字＋片假名</small></h2>
+    <h2 lang="ja">① 中国語のまま<small lang="zh-CN">保留中文写法：简体字・繁体字＋片假名</small></h2>
+    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}</p>` : ''}
     <div class="plate">${cnPlate(st.sur)}${cnPlate(st.giv)}</div>
     <dl class="rows" lang="ja">
-      <dt>ピンイン<span class="zh" lang="zh-CN">汉语拼音</span></dt><dd class="roman">${esc(pinyinStandard(sS, gS, { double: st.double }))}</dd>
+      <dt>繁体字では<span class="zh" lang="zh-CN">繁体字写法</span></dt><dd lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</dd>
+      <dt>ピンイン<span class="zh" lang="zh-CN">汉语拼音</span></dt><dd class="roman">${esc(pinyinStandard(sS, gS, { double: st.double }))}
+        <button type="button" class="say" id="say-zh">${bi('中国語で聞く', '听中文')}</button></dd>
       <dt>パスポート<span class="zh" lang="zh-CN">护照写法</span></dt><dd class="roman">${esc(pinyinPassport(sS, gS, { double: st.double }))}</dd>
-      <dt><label for="kana-cn">片仮名（書き直せます）<span class="zh" lang="zh-CN">片假名（可修改）</span></label></dt><dd><input id="kana-cn" type="text"></dd>
+      <dt><label for="kana-cn">片仮名（書き直せます）<span class="zh" lang="zh-CN">片假名（可修改）</span></label></dt><dd><input id="kana-cn" type="text"><button type="button" class="say" id="say-kana-cn">${bi('片仮名を聞く', '听片假名')}</button></dd>
       <dt>在留カードの字（推定）<span class="zh" lang="zh-CN">在留卡上的字（推测）</span></dt><dd lang="ja">${esc(zairyu(st.sur))}　${esc(zairyu(st.giv))}</dd>
     </dl>
     ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
+    <p class="say-msg" lang="ja" role="status"></p>
   </div>
   <div class="lane" id="lane-jp" lang="ja">
     <h2>② 日本の漢字で<small lang="zh-CN">改用日本汉字：日本字形＋日语读音</small></h2>
     <div class="plate">${jpPlate(st.sur)}${jpPlate(st.giv)}</div>
     <dl class="rows">
       <dt>日本の字<span class="zh" lang="zh-CN">日本字形</span></dt><dd>${esc(st.sur.map(e => e.jp ? e.jp.c : '？').join(''))}　${esc(st.giv.map(e => e.jp ? e.jp.c : '？').join(''))}</dd>
-      <dt><label for="kana-jp">読み（書き直せます）<span class="zh" lang="zh-CN">日语读音（可修改）</span></label></dt><dd><input id="kana-jp" type="text"></dd>
+      <dt><label for="kana-jp">読み（書き直せます）<span class="zh" lang="zh-CN">日语读音（可修改）</span></label></dt><dd><input id="kana-jp" type="text"><button type="button" class="say" id="say-jp">${bi('日本語で聞く', '听日语')}</button></dd>
       <dt>戸籍<span class="zh" lang="zh-CN">日本户籍</span></dt><dd><ul class="marks">${allKoseki
         ? `<li class="ok">${bi('すべて戸籍に使える字', '全部可用于户籍')}</li>`
         : `<li class="no">${bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
     </dl>
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
+    <p class="say-msg" role="status"></p>
   </div>`;
+  $('say-zh').addEventListener('click', () => say('zh-CN', ttsChineseText([...st.sur, ...st.giv].map(e => [e.simp || e.raw, e.py]), data), 'lane-cn'));
+  $('say-kana-cn').addEventListener('click', () => say('ja-JP', $('kana-cn').value, 'lane-cn'));
+  $('say-jp').addEventListener('click', () => say('ja-JP', $('kana-jp').value, 'lane-jp'));
   const kc = $('kana-cn'), kj = $('kana-jp');
   kc.value = edited.cn ? (renderResult.lastCn ?? kanaCn) : kanaCn;
   kj.value = edited.jp ? (renderResult.lastJp ?? kanaJp) : kanaJp;
@@ -154,6 +207,7 @@ function charBlock(e, heading) {
       <h3>${bi('① 中国語のまま', '保留中文')}</h3>
       <div class="field"><label>${bi('読み', '读音')}</label>${pyField}</div>
       ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
+      ${e.fans && e.fans.length > 1 ? `<div class="field"><label>${bi('繁体字で書くとき', '写成繁体字时')}</label><select class="fan-pick" data-key="${esc(e.key)}" lang="zh-TW" aria-label="繁体字｜繁体字">${e.fans.map((f, i) => `<option value="${i}"${f === e.fan ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></div>` : ''}
       ${v.yi.length ? `<p class="forms">${bi('異体字', '异体字')}：<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span></p>` : ''}
       <ul class="marks"><li class="est">${bi('在留カード（推定）', '在留卡（推测）')}：${esc(v.zairyu.join('、') || e.simp)}</li></ul>
       ${v.zairyuWhy ? `<p class="forms"><small>${esc(v.zairyuWhy)}</small></p>` : ''}
@@ -185,6 +239,7 @@ function onPick(ev) {
   if (t.classList.contains('py-pick')) s.py = t.value;
   else if (t.classList.contains('jp-pick')) { s.jp = +t.value; s.rd = 0; edited.jp = false; }
   else if (t.classList.contains('rd-pick')) { s.rd = +t.value; edited.jp = false; }
+  else if (t.classList.contains('fan-pick')) s.fan = +t.value;
   else if (t.classList.contains('py-manual')) { s.manual = t.value.trim(); sel.set(key, s); edited.cn = false; renderResult(); return; }
   else return;
   if (t.classList.contains('py-pick')) edited.cn = false;

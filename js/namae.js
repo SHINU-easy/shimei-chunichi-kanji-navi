@@ -132,3 +132,48 @@ export function splitChars(str) {
 export function readingToKatakana(r) {
   return String(r).replace(/[-（）()]/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 }
+
+/** 複姓（2026-12-16 案、data.fx）：姓が2字で表にあれば、その読み（音節の配列）。なければ null */
+export function compoundSurname(surChars, data) {
+  if (!data.fx || surChars.length !== 2) return null;
+  return data.fx[surChars.join('')] || null;
+}
+
+/** 繁体字の候補（附件1）。～の字は簡体字そのものを先に。入力した繁体字があればそれを先頭に */
+export function fanOptions(simp, data, typed) {
+  const r = data.chars[simp];
+  if (!r) return [simp];
+  let list = r.tilde ? [simp, ...r.fan.filter(f => f !== simp)] : (r.fan.length ? [...r.fan] : [simp]);
+  if (typed && list.includes(typed)) list = [typed, ...list.filter(f => f !== typed)];
+  return list;
+}
+
+/** 読み上げの声を選ぶ。端末内の声（localService）を優先。{voice, local} か null */
+export function pickVoice(voices, lang) {
+  const norm = l => String(l || '').replace('_', '-').toLowerCase();
+  const want = norm(lang), primary = want.split('-')[0];
+  const exact = voices.filter(v => norm(v.lang) === want);
+  const same = voices.filter(v => norm(v.lang).split('-')[0] === primary);
+  for (const group of [exact, same]) {
+    const local = group.find(v => v.localService);
+    if (local) return { voice: local, local: true };
+  }
+  const any = exact[0] || same[0];
+  return any ? { voice: any, local: false } : null;
+}
+
+let SYL_CHAR = null;
+/** 中国語の読み上げ用の文字列。選んだ読みと同じ音しか持たない字に置きかえて、多音字の読み違いを防ぐ */
+export function ttsChineseText(pairs, data) {
+  if (!SYL_CHAR) {
+    SYL_CHAR = new Map();
+    for (const [c, r] of Object.entries(data.chars)) {
+      if (r.py.length === 1 && !SYL_CHAR.has(r.py[0])) SYL_CHAR.set(r.py[0], c);
+    }
+  }
+  return pairs.map(([c, syl]) => {
+    const r = data.chars[c];
+    if (r && r.py.length === 1 && r.py[0] === syl) return c;
+    return SYL_CHAR.get(syl) || c;
+  }).join('');
+}

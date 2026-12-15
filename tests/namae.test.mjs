@@ -69,3 +69,30 @@ test('姓の読み：2つ以上の字は決めずに注意（読みの候補に�
   const v = charView('那', data, 'surname');
   assert.equal(v.readings[0], 'nà'); assert.ok(v.readings.includes('nuó'));
   assert.ok(v.notes.some(n => n.ja.startsWith('姓の読みは本人に確かめる') && n.ja.includes('nā・nuó'))); });
+
+// 2026-12-16：複姓・繁体字・音声
+import { compoundSurname, fanOptions, pickVoice, ttsChineseText } from '../js/namae.js';
+test('複姓：表にある2字の姓は複姓の読み', () => {
+  assert.deepEqual(compoundSurname(['万', '俟'], data), ['mò', 'qí']);
+  assert.deepEqual(compoundSurname(['欧', '阳'], data), ['ōu', 'yáng']);
+  assert.equal(compoundSurname(['刘', '杨'], data), null);
+  assert.equal(compoundSurname(['张'], data), null); });
+test('繁体字の候補：～の字は簡体字が先、入力した繁体字を先に', () => {
+  assert.deepEqual(fanOptions('范', data, null), ['范', '範']);
+  assert.deepEqual(fanOptions('发', data, '髮'), ['髮', '發']);
+  assert.deepEqual(fanOptions('玉', data, null), ['玉']); });
+test('声の選び方：端末内の声を優先、なければオンライン、なければ null', () => {
+  const on = { lang: 'zh-CN', localService: false, name: 'Google 普通话' };
+  const loc = { lang: 'zh-CN', localService: true, name: 'Ting-Ting' };
+  const tw = { lang: 'zh-TW', localService: true, name: 'Mei-Jia' };
+  assert.deepEqual(pickVoice([on, loc], 'zh-CN'), { voice: loc, local: true });
+  assert.deepEqual(pickVoice([on], 'zh-CN'), { voice: on, local: false });
+  assert.deepEqual(pickVoice([tw], 'zh-CN'), { voice: tw, local: true });
+  assert.equal(pickVoice([{ lang: 'ja-JP', localService: true }], 'zh-CN'), null);
+  assert.deepEqual(pickVoice([{ lang: 'ja_JP', localService: true, name: 'Kyoko' }], 'ja-JP').local, true); });
+test('中国語の読み上げ用の文字：選んだ読みの音になる字にする', () => {
+  const t = ttsChineseText([['单', 'shàn'], ['张', 'zhāng']], data);
+  const [a, b] = Array.from(t);
+  assert.notEqual(a, '单'); assert.deepEqual(data.chars[a].py, ['shàn']);
+  assert.equal(b, '张');
+  assert.equal(ttsChineseText([['𠀋', 'ding']], data), '𠀋'); });

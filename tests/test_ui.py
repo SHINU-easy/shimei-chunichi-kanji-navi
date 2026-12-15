@@ -172,3 +172,70 @@ def test_bing_has_japanese(page, base_url):
     open_app(page, base_url)
     fill(page, "范", "冰冰")
     assert "氷氷" in page.inner_text("#lane-jp")
+
+
+# 2026-12-16：複姓・繁体字・音声・選び方の説明
+def mock_voices(page, voices):
+    import json as _j
+    page.add_init_script("""
+      window.__spoken = [];
+      const V = %s;
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+        getVoices: () => V, speak: u => window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice && u.voice.name }),
+        cancel() {}, addEventListener() {}, onvoiceschanged: null } });
+      window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    """ % _j.dumps(voices))
+
+
+LOCAL = [{"lang": "zh-CN", "localService": True, "name": "Ting-Ting"}, {"lang": "ja-JP", "localService": True, "name": "Kyoko"}]
+
+
+def test_compound_surname(page, base_url):
+    open_app(page, base_url)
+    fill(page, "万俟", "卨")
+    assert "Mòqí" in page.inner_text("#result") and "複姓" in page.inner_text("#lane-cn")
+
+
+def test_fan_row(page, base_url):
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    assert "張玉蓮" in page.inner_text("#lane-cn").replace("　", "")
+    fill(page, "", "发")
+    page.select_option("select.fan-pick", "髮")
+    assert "髮" in page.inner_text("#lane-cn")
+
+
+def test_audio_local(page, base_url):
+    mock_voices(page, LOCAL)
+    open_app(page, base_url)
+    fill(page, "单", "玉莲")
+    page.click("#say-zh"); page.click("#say-kana-cn"); page.click("#say-jp")
+    s = page.evaluate("window.__spoken")
+    assert [x["lang"] for x in s] == ["zh-CN", "ja-JP", "ja-JP"]
+    assert not s[0]["text"].startswith("单")  # 单（Shàn）は同じ音の字に置きかえて読む
+    assert s[1]["text"] == page.input_value("#kana-cn") and s[2]["text"] == page.input_value("#kana-jp")
+
+
+def test_audio_online_warns(page, base_url):
+    mock_voices(page, [{"lang": "zh-CN", "localService": False, "name": "Google"}])
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    page.click("#say-zh")
+    assert page.evaluate("window.__spoken.length") == 0
+    assert "送られます" in page.inner_text("#lane-cn") and "发送" in page.inner_text("#lane-cn")
+    page.click(".say-anyway")
+    assert page.evaluate("window.__spoken.length") == 1
+
+
+def test_audio_none(page, base_url):
+    mock_voices(page, [])
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    page.click("#say-zh")
+    page.wait_for_function("document.querySelector('#lane-cn').innerText.includes('読み上げの声がありません')", timeout=3000)  # 声の一覧を少し待つため
+
+
+def test_eikyo_section(page, base_url):
+    open_app(page, base_url)
+    t = page.inner_text("#eikyo")
+    assert "在留カード" in t and "在留卡" in t and "窓口で確かめて" in t
