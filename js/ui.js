@@ -17,8 +17,10 @@ const bi = (ja, cn) => ja === cn ? ja : `${ja}｜${zh(cn)}`;
 
 async function load() {
   if (window.__NAMAE_DATA__) return window.__NAMAE_DATA__;
+  // @fetch-start（1ファイル版では tools/build_single.py がこの部分を外す）
   const [c, k] = await Promise.all(['data/chars.json', 'data/kana.json'].map(u => fetch(u).then(r => r.json())));
   return { chars: c, kana: k };
+  // @fetch-end
 }
 
 function readEntries(role, text) {
