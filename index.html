@@ -96,6 +96,9 @@ a{color:var(--ai)}
 #eikyo .adv{color:var(--sub)} #eikyo .adv .no::after{content:"助言｜建议";margin-left:.4em;font-weight:400;color:var(--yama)}
 #eikyo .adv .no{min-width:7.5em}
 #eikyo .no{display:inline-block;min-width:2.4em;font:600 .75rem var(--ja);color:var(--sub)}
+#eikyo .pred .no::after{content:"予想｜预计";margin-left:.4em;font-weight:400;color:var(--akane)}
+#eikyo .pred .no{min-width:7.5em}
+#eikyo .pred{color:var(--ink)}
 #eikyo .src{font-size:.8rem;color:var(--sub);margin-top:14px}
 .empty-state{background:var(--sheet);border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--sub);grid-column:1/-1}
 
@@ -137,6 +140,7 @@ footer [lang=zh-CN]{display:block}
 
 <section id="result" aria-live="polite"></section>
 <section id="chars"></section>
+<!-- @eikyo-start（tools/build_eikyo.py が作る。手で直さない） -->
 <section id="eikyo" aria-labelledby="eikyo-h">
 <h2 id="eikyo-h">書き方の選び方で、日本の生活で何が変わるか｜<span lang="zh-CN">选择不同写法，对在日本的生活有什么影响</span></h2>
 <p class="hint" style="color:var(--sub)">2026年12月の制度にもとづく説明です。手続きの前に、窓口で確かめてください。<span class="zh" lang="zh-CN">以下是根据2026年12月的制度所作的说明。办理手续前，请向窗口确认。</span></p>
@@ -165,12 +169,23 @@ footer [lang=zh-CN]{display:block}
 <li class="adv"><b class="no">3-2</b>ただ、書類ごとに読みや字がばらばらだと、学校の記録・銀行・保険などで同じ人だと確かめにくくなり、手続きに時間がかかることがあります。国も、氏名の振り仮名を公的に記録する理由の一つに、本人確認に使えるようにすることを挙げています（日本人の戸籍についての説明）。<span class="zh" lang="zh-CN">不过，如果各种文件上的读法或字形不一致，在学校记录、银行、保险等处就难以确认是同一个人，办手续可能会花更多时间。日本政府也把“可用于本人确认”作为正式记录姓名注音的理由之一（针对日本人户籍的说明）。</span></li>
 <li><b class="no">3-3</b>帰化して戸籍に載るときは、振り仮名は「一般に認められている読み方」でなければならないので（0-5）、根拠のない読みはそのままでは使えない可能性があります。法務局で確かめてください。<span class="zh" lang="zh-CN">归化后记入户籍时，注音必须是“普遍认可的读法”（0-5），所以没有依据的读法有可能无法直接使用。请向法务局确认。</span></li>
 </ul>
-<h3 class="">どの書き方でも｜<span lang="zh-CN">无论选择哪种写法</span></h3><ul>
-<li class="adv"><b class="no">4-1</b>在留カード（ローマ字・漢字）、学校の名簿、銀行の名義など、よく使う所の書き方をそろえておきましょう。<span class="zh" lang="zh-CN">请把在留卡（罗马字、汉字）、学校名册、银行户名等常用场合的写法统一起来。</span></li>
-<li><b class="no">4-2</b>手続きの前に、市区町村の窓口・出入国在留管理庁・法務局・学校などで確かめてください。このアプリの説明は、法律の相談ではありません。<span class="zh" lang="zh-CN">办理手续前，请向市区町村窗口、出入国在留管理厅、法务局、学校等确认。本应用的说明不是法律咨询。</span></li>
+<h3 class="mix">中国語を学んだことがない日本人から見ると（簡体字とピンインの片仮名）｜<span lang="zh-CN">在没学过中文的日本人看来（简体字和按拼音的片假名）</span></h3><ul>
+<li><b class="no">4-1</b>中国でふつうに使う字（《通用规范汉字表》の一级字3500字）のうち、1,262字（約36%）は日本の多くのコンピューターが使う文字の範囲（JIS X 0208）になく、993字（約28%）はもっと広い範囲（JIS X 0213）にもありません。役所・学校・会社・銀行のシステムで、名前の字が入力・表示できないことがあります。<span class="zh" lang="zh-CN">中国常用的字（《通用规范汉字表》一级字3500字）中，有1,262字（约36%）不在日本多数计算机使用的字符范围（JIS X 0208）内，有993字（约28%）连更大的范围（JIS X 0213）也没有。在政府机关、学校、公司、银行的系统里，名字中的字有时无法输入或显示。</span></li>
+<li class="pred"><b class="no">4-2</b>そのため、名前の字が別の字（日本の字）や「〓」、片仮名に置きかえられたり、書類によって字が違ったりすることがあります。<span class="zh" lang="zh-CN">因此，名字中的字可能会被换成别的字（日本字形）、“〓”或片假名，不同文件上的字也可能不一样。</span></li>
+<li class="pred"><b class="no">4-3</b>簡体字は日本の字と形が違うものが多いので（例：“张”“刘”“丽”）、読めない・書けない人が多く、手書きの名簿などで写し間違えられたり、勝手に日本の字に直されたりします。<span class="zh" lang="zh-CN">简体字与日本汉字字形不同的很多（例：“张”“刘”“丽”），很多人不会读、不会写，在手写名册等处可能被抄错，或被随意改成日本字形。</span></li>
+<li class="pred"><b class="no">4-4</b>中国語の音を片仮名で書く決まった方法は日本にはなく（このアプリの平凡社の書き方もその一つです）、同じ“张”でも「ジャン」「チャン」などと人によって違う片仮名で書かれやすいです。漢字を見て日本の音読み（「張」＝チョウ）で呼ばれることも多く、場面によって呼ばれ方が変わります。<span class="zh" lang="zh-CN">日本没有用片假名书写中文发音的统一方法（本应用采用的平凡社写法也只是其中一种），同一个“张”字，不同的人可能写成“ジャン”或“チャン”等不同的片假名。看到汉字后按日语音读（“張”读チョウ）来叫的情况也很多，不同场合的叫法会不一样。</span></li>
+<li><b class="no">4-5</b>銀行の振込では、受取人名を片仮名で入れ、小さい「ャ・ュ・ョ・ッ」は大きい字（ヤ・ユ・ヨ・ツ）として扱われる銀行があります。受取人名が1字でも違うと入金されず、組戻しの手数料がかかることがあります（三井住友銀行の説明）。<span class="zh" lang="zh-CN">银行转账时，收款人姓名要用片假名输入，有的银行会把小写的“ャ・ュ・ョ・ッ”当作大写（ヤ・ユ・ヨ・ツ）处理。收款人姓名哪怕错一个字，钱也可能无法入账，还可能产生退汇手续费（三井住友银行的说明）。</span></li>
+<li><b class="no">4-6</b>国も、行政機関に登録した口座名義（片仮名）と銀行の実際の口座名義が違うと、給付金などの振込が保留されるおそれがあると注意しています（日本人の振り仮名の制度についての通知）。<span class="zh" lang="zh-CN">日本政府也提醒，如果在政府机关登记的户名（片假名）与银行实际户名不一致，补助金等的转账可能会被暂停（针对日本人假名注音制度的通知）。</span></li>
+<li class="pred"><b class="no">4-7</b>そのため、アルバイト代・給料・奨学金の振込や、学校・病院・試験の申込などで、片仮名や字がばらばらだと、入金の遅れや、本人だと確かめるための手間が起きやすくなります。<span class="zh" lang="zh-CN">因此，在打工报酬、工资、奖学金的转账，以及学校、医院、考试的报名等场合，如果片假名或字形不一致，容易出现到账延迟，或需要花时间确认是本人。</span></li>
 </ul>
-<p class="src">出典｜<span lang="zh-CN">资料来源</span>（2026-12-16 確認）：<a href="https://www.moj.go.jp/isa/applications/faq/kanji.html" target="_blank" rel="noopener">出入国在留管理庁「在留カードの漢字氏名表記について」</a>、<a href="https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00019.html" target="_blank" rel="noopener">出入国在留管理庁「在留カード漢字氏名表記申出」</a>、<a href="https://www.soumu.go.jp/main_content/001012947.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名及び旧氏の振り仮名に係る質疑応答について（通知）」令和7年3月25日</a>、<a href="https://www.soumu.go.jp/main_content/000908879.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名法制化に伴う住民記録・印鑑登録・戸籍附票システム標準仕様書の検討」令和5年10月25日</a>、<a href="https://www.soumu.go.jp/main_content/000142508.pdf" target="_blank" rel="noopener">総務省（外国人住民の通称の説明資料）</a>、<a href="https://houmukyoku.moj.go.jp/yamagata/content/001437779.pdf" target="_blank" rel="noopener">法務局「帰化許可申請書」（山形地方法務局の様式）</a>、<a href="https://houmukyoku.moj.go.jp/maebashi/content/001472427.pdf" target="_blank" rel="noopener">法務局「帰化後の氏名及び振り仮名の変更申出書」（前橋地方法務局）</a>、<a href="https://www.moj.go.jp/content/001413974.pdf" target="_blank" rel="noopener">法務省民事局「戸籍に氏名の振り仮名が記載されるまで」</a>、<a href="https://www.pref.kochi.lg.jp/doc/2018011900057/file_contents/20250522_2.pdf" target="_blank" rel="noopener">高知県（法務省民事局の資料。新戸籍法13条2項）</a>、<a href="https://www.us.emb-japan.go.jp/itpr_ja/name-hyouki.html" target="_blank" rel="noopener">在アメリカ合衆国日本国大使館「外国式氏名表記について」</a>、<a href="https://www.pref.kanagawa.jp/docs/h6d/passport/hihepburn.html" target="_blank" rel="noopener">神奈川県「ヘボン式ローマ字と異なる場合（非ヘボン式ローマ字）」</a></p>
+<h3 class="">どの書き方でも｜<span lang="zh-CN">无论选择哪种写法</span></h3><ul>
+<li class="adv"><b class="no">5-1</b>在留カード（ローマ字・漢字）、学校の名簿、銀行の名義など、よく使う所の書き方をそろえておきましょう。<span class="zh" lang="zh-CN">请把在留卡（罗马字、汉字）、学校名册、银行户名等常用场合的写法统一起来。</span></li>
+<li class="adv"><b class="no">5-2</b>使う片仮名を1つに決め、名前（簡体字・日本の字・片仮名・ローマ字）を書いたメモやカードを持っておくと、窓口や銀行・学校で同じ書き方を伝えやすくなります。<span class="zh" lang="zh-CN">先定下一种片假名，随身带一张写有名字（简体字、日本字形、片假名、罗马字）的便条或卡片，在窗口、银行、学校等处容易传达统一的写法。</span></li>
+<li><b class="no">5-3</b>手続きの前に、市区町村の窓口・出入国在留管理庁・法務局・学校などで確かめてください。このアプリの説明は、法律の相談ではありません。<span class="zh" lang="zh-CN">办理手续前，请向市区町村窗口、出入国在留管理厅、法务局、学校等确认。本应用的说明不是法律咨询。</span></li>
+</ul>
+<p class="src">出典｜<span lang="zh-CN">资料来源</span>（2026-12-16 確認）：<a href="https://www.moj.go.jp/isa/applications/faq/kanji.html" target="_blank" rel="noopener">出入国在留管理庁「在留カードの漢字氏名表記について」</a>、<a href="https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00019.html" target="_blank" rel="noopener">出入国在留管理庁「在留カード漢字氏名表記申出」</a>、<a href="https://www.soumu.go.jp/main_content/001012947.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名及び旧氏の振り仮名に係る質疑応答について（通知）」令和7年3月25日</a>、<a href="https://www.soumu.go.jp/main_content/000908879.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名法制化に伴う住民記録・印鑑登録・戸籍附票システム標準仕様書の検討」令和5年10月25日</a>、<a href="https://www.soumu.go.jp/main_content/000142508.pdf" target="_blank" rel="noopener">総務省（外国人住民の通称の説明資料）</a>、<a href="https://www.smbc.co.jp/direct/help_furikomi/14.html" target="_blank" rel="noopener">三井住友銀行「受取人名の入力方法と入力例」</a>、<a href="https://www.mhlw.go.jp/hourei/doc/tsuchi/T250528T0031.pdf" target="_blank" rel="noopener">厚生労働省（氏名の振り仮名と口座名義についての通知、令和7年5月）</a>、<a href="https://houmukyoku.moj.go.jp/yamagata/content/001437779.pdf" target="_blank" rel="noopener">法務局「帰化許可申請書」（山形地方法務局の様式）</a>、<a href="https://houmukyoku.moj.go.jp/maebashi/content/001472427.pdf" target="_blank" rel="noopener">法務局「帰化後の氏名及び振り仮名の変更申出書」（前橋地方法務局）</a>、<a href="https://www.moj.go.jp/content/001413974.pdf" target="_blank" rel="noopener">法務省民事局「戸籍に氏名の振り仮名が記載されるまで」</a>、<a href="https://www.pref.kochi.lg.jp/doc/2018011900057/file_contents/20250522_2.pdf" target="_blank" rel="noopener">高知県（法務省民事局の資料。新戸籍法13条2項）</a>、<a href="https://www.us.emb-japan.go.jp/itpr_ja/name-hyouki.html" target="_blank" rel="noopener">在アメリカ合衆国日本国大使館「外国式氏名表記について」</a>、<a href="https://www.pref.kanagawa.jp/docs/h6d/passport/hihepburn.html" target="_blank" rel="noopener">神奈川県「ヘボン式ローマ字と異なる場合（非ヘボン式ローマ字）」</a></p>
 </section>
+<!-- @eikyo-end -->
 
 <footer>
   <p>在留カードの字は、このアプリの<strong>推定</strong>で、出入国在留管理庁の公式の結果ではありません。正式な字は<a href="https://www.seiji-isa.moj.go.jp/" target="_blank" rel="noopener">正字検索システム</a>で確かめてください。

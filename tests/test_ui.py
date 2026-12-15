@@ -239,3 +239,11 @@ def test_eikyo_section(page, base_url):
     open_app(page, base_url)
     t = page.inner_text("#eikyo")
     assert "在留カード" in t and "在留卡" in t and "窓口で確かめて" in t
+
+
+def test_eikyo_japanese_view(page, base_url):
+    # 2026-12-16 追加：中国語を学んだことがない日本人から見ると
+    open_app(page, base_url)
+    t = page.inner_text("#eikyo")
+    assert "JIS X 0208" in t and "受取人名" in t and "4-7" in t and "5-3" in t
+    assert page.locator("#eikyo li.pred").count() == 4  # 予想｜预计 の印（CSS で表示）
