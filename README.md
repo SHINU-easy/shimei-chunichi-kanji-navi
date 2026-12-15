@@ -31,7 +31,8 @@
 
 - `data/chars.json`・`data/kana.json` は、上野振宇が手元で管理している「日中漢字データ」から、公開してよい項目だけを書き出したものです（作り方は非公開の手元のスクリプト）。
 - 《通用规范汉字表》（2013年、附件1「规范字与繁体字、异体字对照表」を含む）、《通用规范汉字笔顺规范》GF 0023-2020
-- Unicode Unihan Database 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）
+- 常用漢字表（平成22年内閣告示第2号）：常用漢字の音訓を照合（2026-12-15、2136字すべて一致）
+- Unicode Unihan Database・EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）
 - OpenCC — Apache License 2.0（`LICENSE-OpenCC-Apache-2.0.txt`・`NOTICE-OpenCC.txt`）
 - 片仮名表記は『中国語音節表記ガイドライン［平凡社版］』（2011年8月1日公開、池田巧 監修、https://cn.heibonsha.co.jp/）の（α）メディア向け表記に準拠しています。
 
