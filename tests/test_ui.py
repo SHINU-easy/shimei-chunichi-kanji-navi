@@ -265,3 +265,13 @@ def test_name_card(page, base_url):
     for s in [ "Zhāng Yùlián", "ZHANG YULIAN", "チャン　ユーリエン", "チョウ"]:
         assert s in t, s
     assert page.evaluate("localStorage.length") == 0
+
+
+def test_identity_and_motivation(page, base_url):
+    # 2026-12-16：中国語のままにすることを肯定する節と、アプリを作った理由
+    open_app(page, base_url)
+    t = page.inner_text("#eikyo")
+    assert "アイデンティティ" in t and "身份认同" in t and "第8条" in t and "6-3" in t
+    r = page.inner_text("#riyuu")
+    assert "危機感" in r and "上野振宇" in r and "开发本应用的原因" in r
+    assert page.locator("a[href='#riyuu']").count() == 1

@@ -6,7 +6,7 @@
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLS = {'0': '', '1': '', '2': 'jp', '3': 'mix', '4': 'mix'}
+CLS = {'0': '', '1': '', '2': 'jp', '3': 'mix', '4': 'mix', '5': 'id', '6': ''}
 
 
 def build(md):
