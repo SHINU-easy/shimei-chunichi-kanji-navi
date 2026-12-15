@@ -247,3 +247,21 @@ def test_eikyo_japanese_view(page, base_url):
     t = page.inner_text("#eikyo")
     assert "JIS X 0208" in t and "受取人名" in t and "4-7" in t and "5-3" in t
     assert page.locator("#eikyo li.pred").count() == 4  # 予想｜预计 の印（CSS で表示）
+
+
+def test_name_card(page, base_url):
+    # 名前カード（2026-12-16 上野先生「足す」）：印刷するだけで保存しない
+    page.add_init_script("window.__printed = 0; window.print = () => { window.__printed++; };")
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    page.fill("#kana-cn", "チャン　ユーリエン")  # 書き直した片仮名がカードに入る
+    page.dispatch_event("#kana-cn", "input")
+    page.click("#print-card")
+    assert page.evaluate("window.__printed") == 1
+    t = page.inner_text("#card")
+    t2 = t.replace("　", "")
+    for s in ["张玉莲", "張玉蓮"]:
+        assert s in t2, s
+    for s in [ "Zhāng Yùlián", "ZHANG YULIAN", "チャン　ユーリエン", "チョウ"]:
+        assert s in t, s
+    assert page.evaluate("localStorage.length") == 0

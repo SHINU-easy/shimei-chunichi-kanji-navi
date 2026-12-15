@@ -108,6 +108,22 @@ async function say(lang, text, laneId) {
   msg.querySelector('.say-anyway').addEventListener('click', () => { allowOnline[lang] = true; msg.innerHTML = ''; go(); });
 }
 
+// 名前カード（2026-12-16）：今の画面の書き方をカードにして印刷する。印刷が終わったら消す（保存しない）
+function printCard(st, fanName, sS, gS) {
+  const card = $('card');
+  const simp = l => l.map(e => e.simp || e.raw).join('');
+  const jpOk = [...st.sur, ...st.giv].every(e => e.jp);
+  const row = (ja, zh, v, cls = '') => `<div class="c-row ${cls}"><span class="c-k">${ja}<br><span lang="zh-CN">${zh}</span></span><span class="c-v">${v}</span></div>`;
+  card.innerHTML = `<div class="c-name" lang="zh-CN">${esc(simp(st.sur))}　${esc(simp(st.giv))}</div>
+    ${row('繁体字', '繁体字', `<span lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</span>`)}
+    ${row('ピンイン', '拼音', esc(pinyinStandard(sS, gS, { double: st.double })), 'roman')}
+    ${row('ローマ字（旅券）', '护照', esc(pinyinPassport(sS, gS, { double: st.double })), 'roman')}
+    ${row('片仮名', '片假名', esc($('kana-cn').value), 'kana')}
+    ${jpOk ? row('日本の字・読み', '日本字形・读音', `${esc(st.sur.map(e => e.jp.c).join(''))}　${esc(st.giv.map(e => e.jp.c).join(''))}（${esc($('kana-jp').value)}）`) : ''}`;
+  window.addEventListener('afterprint', () => { card.innerHTML = ''; }, { once: true });
+  window.print();
+}
+
 function renderResult() {
   const st = state();
   const box = $('result');
@@ -157,7 +173,10 @@ function renderResult() {
     </dl>
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
     <p class="say-msg" role="status"></p>
-  </div>`;
+  </div>
+  <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
+    <span class="hint" style="color:var(--sub)">${bi('今の書き方を、窓口や銀行で見せるカードにします（保存はしません）。', '把当前的写法做成可在窗口、银行出示的卡片（不保存）。')}</span></p>`;
+  $('print-card').addEventListener('click', () => printCard(st, fanName, sS, gS));
   $('say-zh').addEventListener('click', () => say('zh-CN', ttsChineseText([...st.sur, ...st.giv].map(e => [e.simp || e.raw, e.py]), data), 'lane-cn'));
   $('say-kana-cn').addEventListener('click', () => say('ja-JP', $('kana-cn').value, 'lane-cn'));
   $('say-jp').addEventListener('click', () => say('ja-JP', $('kana-jp').value, 'lane-jp'));
