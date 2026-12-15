@@ -415,9 +415,11 @@ def test_zh_tw_toggle(page, base_url):
     assert "姓名中日漢字導航" in page.inner_text("h1") and "氏名の中日漢字ナビ" in page.inner_text("h1")
     assert "zh=tw" in page.evaluate("location.search")
     assert page.get_attribute("#zh-tw", "aria-pressed") == "true"
+    assert "姓名中日漢字導航" in page.title()
     page.click("#zh-cn")
     assert "姓名中日汉字导航" in page.inner_text("h1")
     assert "zh=tw" not in page.evaluate("location.search")
+    assert "姓名中日汉字导航" in page.title()
 
 
 def test_zh_tw_param_name(page, base_url):

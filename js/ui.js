@@ -34,8 +34,10 @@ function twLongest(t) {
   return out;
 }
 const twRun = r => ZH_TW[r] ?? r.replace(/(“[^”]{1,2}”)|[^“”]+/g, (m, q) => q || (ZH_TW[m] ?? twLongest(m)));
+let twTitle = '';                  // 繁體にする前のタブの名前
 const twDone = [];                 // [文字のノード, もとの文] 簡体に戻すため
 function twApply(root) {
+  if (!twTitle) { twTitle = document.title; document.title = twTitle.replace(RUN, twRun); } // タブの名前も
   for (let i = twDone.length - 1; i >= 0; i--) if (!twDone[i][0].isConnected) twDone.splice(i, 1); // 消えた文は忘れる
   const els = [...(root.matches && root.matches('[lang="zh-CN"]') ? [root] : []), ...root.querySelectorAll('[lang="zh-CN"]')];
   for (const el of els) {
@@ -53,6 +55,7 @@ function twApply(root) {
   }
 }
 function twRevert() {
+  if (twTitle) { document.title = twTitle; twTitle = ''; }
   for (const [n, t] of twDone) if (n.isConnected) n.data = t;
   twDone.length = 0;
   document.querySelectorAll('[data-zhcn]').forEach(el => { el.lang = 'zh-CN'; delete el.dataset.zhcn; });
