@@ -137,3 +137,22 @@ def test_surname_reading_warning_in_lane(page, base_url):
 def test_zairyu_reason_shown(page, base_url):
     open_app(page, base_url, "?k=婷")
     assert "JIS X 0213" in page.inner_text("#chars")
+
+
+def test_footer_bilingual(page, base_url):
+    open_app(page, base_url)
+    n = page.evaluate("[...document.querySelectorAll('footer p')].filter(p => !p.querySelector('[lang=zh-CN]')).length")
+    assert n == 0
+
+
+def test_notes_bilingual(page, base_url):
+    open_app(page, base_url)
+    fill(page, "范", "")
+    t = page.inner_text("#chars")
+    assert "範にしない" in t and "不要写成“範”" in t
+
+
+def test_radical_input(page, base_url):
+    open_app(page, base_url)
+    fill(page, "⾦", "")
+    assert "Jīn" in page.inner_text("#result")

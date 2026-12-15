@@ -87,6 +87,7 @@ a{color:var(--ai)}
 
 footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--sub)}
 footer p{margin:.45em 0;max-width:62em}
+footer [lang=zh-CN]{display:block}
 
 @media (max-width:760px){
   form{grid-template-columns:1fr}
@@ -126,10 +127,13 @@ footer p{margin:.45em 0;max-width:62em}
 <footer>
   <p>在留カードの字は、このアプリの<strong>推定</strong>で、出入国在留管理庁の公式の結果ではありません。正式な字は<a href="https://www.seiji-isa.moj.go.jp/" target="_blank" rel="noopener">正字検索システム</a>で確かめてください。
     <span lang="zh-CN">在留卡上的字形是本应用的推测，并非出入国在留管理厅的正式结果。正式字形请用“正字检索系统”确认。</span></p>
-  <p>戸籍に使える字は、常用漢字と人名用漢字（法務省）にあるかどうかで示しています。帰化の手続きで使える字は、手続きの窓口で確かめてください。</p>
+  <p>戸籍に使える字は、常用漢字と人名用漢字（法務省）にあるかどうかで示しています。帰化の手続きで使える字は、手続きの窓口で確かめてください。
+    <span lang="zh-CN">能否用于日本户籍，是根据该字是否在常用汉字、人名用汉字（法务省）中来判断的。归化手续中可以使用的字，请向办理窗口确认。</span></p>
   <p id="kana-source"></p>
-  <p>漢字のデータ：《通用规范汉字表》（2013年、附件1「规范字与繁体字、异体字对照表」を含む）、《通用规范汉字笔顺规范》GF 0023-2020、Unicode Unihan Database 18.0（Unicode License v3）、OpenCC（Apache License 2.0）をもとに上野振宇が整理・加工したものです。</p>
-  <p>© 上野振宇（Shin'u UENO）　学校教育・自身の学習には自由に使えます。商用利用のときは上野振宇へご一報ください。</p>
+  <p>漢字のデータ：《通用规范汉字表》（2013年、附件1「规范字与繁体字、异体字对照表」を含む）、《通用规范汉字笔顺规范》GF 0023-2020、常用漢字表（平成22年内閣告示第2号）、Unicode Unihan Database・EquivalentUnifiedIdeograph 18.0（Unicode License v3）、OpenCC（Apache License 2.0）をもとに上野振宇が整理・加工したものです。
+    <span lang="zh-CN">汉字数据由上野振宇根据以上资料整理、加工而成。</span></p>
+  <p>© 上野振宇（Shin'u UENO）　学校教育・自身の学習には自由に使えます。商用利用のときは上野振宇へご一報ください。
+    <span lang="zh-CN">学校教育和个人学习可以自由使用。用于商业目的时，请事先告知上野振宇。</span></p>
 </footer>
 </div>
 <script type="module" src="js/ui.js"></script>

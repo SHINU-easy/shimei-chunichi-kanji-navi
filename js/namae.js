@@ -55,21 +55,28 @@ export function pinyinPassport(sur, giv, opt = {}) {
   return [part(sur), part(giv)].filter(Boolean).join(' ');
 }
 
-/** 1字を簡体字に直す。表にない字は simp:null */
+// @radicals-start（tools/make_radicals.py が作る。Unicode EquivalentUnifiedIdeograph 18.0、348字）
+const RADICALS = new Map(Array.from('⺁厂⺂乛⺃乚⺄乙⺅亻⺆冂⺇𠘨⺈刀⺉刂⺊卜⺋㔾⺌小⺍小⺎兀⺏尣⺐尢⺑𡯂⺒巳⺓幺⺔彑⺕𫜹⺖忄⺗心⺘扌⺙攵⺛旡⺜日⺝月⺞歺⺟母⺠民⺡氵⺢氺⺣灬⺤爫⺥爫⺦丬⺧牛⺨犭⺩王⺪𤴔⺫目⺬示⺭礻⺮𥫗⺯糹⺰纟⺱罓⺲罒⺳㓁⺴冗⺵𦉫⺶羊⺷𦍌⺸𦍋⺹耂⺺肀⺻聿⺼肉⺽𦥑⺾艹⺿艹⻀艹⻁虎⻂衤⻃覀⻄西⻅见⻆角⻇𧢲⻈讠⻉贝⻊𧾷⻋车⻌辶⻍辶⻎辶⻏邑⻐钅⻑長⻒镸⻓长⻔门⻕𨸏⻖阝⻗雨⻘青⻙韦⻚页⻛风⻜飞⻝食⻞𩙿⻟飠⻠饣⻡𩠐⻢马⻣骨⻤鬼⻥鱼⻦鸟⻧卤⻨麦⻩黄⻪黾⻫斉⻬齐⻭歯⻮齿⻯竜⻰龙⻱龜⻲亀⻳龟⼀一⼁丨⼂丶⼃丿⼄乙⼅亅⼆二⼇亠⼈人⼉儿⼊入⼋八⼌冂⼍冖⼎冫⼏几⼐凵⼑刀⼒力⼓勹⼔匕⼕匚⼖匸⼗十⼘卜⼙卩⼚厂⼛厶⼜又⼝口⼞囗⼟土⼠士⼡夂⼢夊⼣夕⼤大⼥女⼦子⼧宀⼨寸⼩小⼪尢⼫尸⼬屮⼭山⼮巛⼯工⼰己⼱巾⼲干⼳幺⼴广⼵廴⼶廾⼷弋⼸弓⼹彐⼺彡⼻彳⼼心⼽戈⼾戶⼿手⽀支⽁攴⽂文⽃斗⽄斤⽅方⽆无⽇日⽈曰⽉月⽊木⽋欠⽌止⽍歹⽎殳⽏毋⽐比⽑毛⽒氏⽓气⽔水⽕火⽖爪⽗父⽘爻⽙爿⽚片⽛牙⽜牛⽝犬⽞玄⽟玉⽠瓜⽡瓦⽢甘⽣生⽤用⽥田⽦疋⽧疒⽨癶⽩白⽪皮⽫皿⽬目⽭矛⽮矢⽯石⽰示⽱禸⽲禾⽳穴⽴立⽵竹⽶米⽷糸⽸缶⽹网⽺羊⽻羽⽼老⽽而⽾耒⽿耳⾀聿⾁肉⾂臣⾃自⾄至⾅臼⾆舌⾇舛⾈舟⾉艮⾊色⾋艸⾌虍⾍虫⾎血⾏行⾐衣⾑襾⾒見⾓角⾔言⾕谷⾖豆⾗豕⾘豸⾙貝⾚赤⾛走⾜足⾝身⾞車⾟辛⾠辰⾡辵⾢邑⾣酉⾤釆⾥里⾦金⾧長⾨門⾩阜⾪隶⾫隹⾬雨⾭靑⾮非⾯面⾰革⾱韋⾲韭⾳音⾴頁⾵風⾶飛⾷食⾸首⾹香⾺馬⾻骨⾼高⾽髟⾾鬥⾿鬯⿀鬲⿁鬼⿂魚⿃鳥⿄鹵⿅鹿⿆麥⿇麻⿈黃⿉黍⿊黑⿋黹⿌黽⿍鼎⿎鼓⿏鼠⿐鼻⿑齊⿒齒⿓龍⿔龜⿕龠㇆𠃌㇏乀㇐一㇑丨㇒丿㇓丿㇔丶㇕𠃍㇖乛㇗𠃊㇘𠃎㇙𠄌㇚亅㇛𡿨㇜𠃋㇝乀㇞𠃑㇟乚㇠乙㇡𠄎').reduce((a, c, i, arr) => (i % 2 ? a : a.concat([[c, arr[i + 1]]])), []));
+// @radicals-end
+
+const VS_RE = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu;
+
+/** 1字を簡体字に直す。表にない字は simp:null。
+ *  部首の記号（⾦など）は統合漢字に、異体字セレクターは外してから引く。from は入力したままの字 */
 export function normalizeInput(ch, data) {
-  const c = String(ch).normalize('NFC').replace(/[\s　]/g, '');
-  if (!c) return { simp: null, from: null };
-  if (data.chars[c]) return { simp: c, from: null };
-  if (data.from[c]) return { simp: data.from[c], from: c };
-  const base = c.replace(/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, ''); // 異体字セレクターを外して引く
-  if (base !== c && data.chars[base]) return { simp: base, from: c };
-  if (base !== c && data.from[base]) return { simp: data.from[base], from: c };
-  return { simp: null, from: c };
+  const typed = String(ch).normalize('NFC').replace(/[\s\u3000]/g, '');
+  if (!typed) return { simp: null, from: null };
+  if (data.chars[typed]) return { simp: typed, from: null };
+  if (data.from[typed]) return { simp: data.from[typed], from: typed };
+  const base = Array.from(typed.replace(VS_RE, '')).map(x => RADICALS.get(x) || x).join('');
+  if (base !== typed && data.chars[base]) return { simp: base, from: typed };
+  if (base !== typed && data.from[base]) return { simp: data.from[base], from: typed };
+  return { simp: null, from: typed };
 }
 
-export const SURNAME_READING_NOTE = '姓の読みは本人に確かめる｜姓的读音请向本人确认';
+export const SURNAME_READING_NOTE = { ja: '姓の読みは本人に確かめる', zh: '请向本人确认姓的读音' };
 
-/** 字の情報を画面用にまとめる。role は "surname"（姓）か "given"（名） */
+/** 字の情報を画面用にまとめる。role は "surname"（姓）か "given"（名）。notes は {ja, zh} の配列 */
 export function charView(simp, data, role) {
   const r = data.chars[simp];
   if (!r) return null;
@@ -86,12 +93,13 @@ export function charView(simp, data, role) {
       return { c, k, on: base ? base.on : [], kun: base ? base.kun : [] };
     });
     koseki = jp.some(j => j.k);
-    if (r.surname.why) notes.push(r.surname.why);
+    if (r.surname.why) notes.push({ ja: r.surname.why, zh: r.surname.why_zh || '' });
   }
   // 姓の字形補正の説明は姓だけの注意なので、名のときは出さない
-  if (r.note && !notes.includes(r.note) && !(role !== 'surname' && r.surname && r.note === r.surname.why)) notes.push(r.note);
+  if (r.note && !notes.some(n => n.ja === r.note) && !(role !== 'surname' && r.surname && r.note === r.surname.why))
+    notes.push({ ja: r.note, zh: r.note_zh || '' });
   if (role === 'surname' && r.py.length > 1) notes.push(SURNAME_READING_NOTE);
-  if (r.name_ok) notes.push(r.name_ok);
+  if (r.name_ok) notes.push({ ja: '《通用规范汉字表》附件1の注（姓名に使える字）', zh: r.name_ok });
   return { simp, readings: r.py, jp, koseki, zairyu: r.zairyu, zairyuWhy: r.zairyu_why,
            fan: r.fan, tilde: r.tilde, yi: r.yi, notes };
 }

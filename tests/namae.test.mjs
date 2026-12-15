@@ -25,13 +25,13 @@ test('日本の字の入力', () => assert.deepEqual(normalizeInput('竜', data)
 test('簡体字の入力', () => assert.deepEqual(normalizeInput('张', data), {simp:'张', from:null}));
 test('全角空白・ローマ字', () => { assert.equal(normalizeInput('　', data).simp, null); assert.equal(normalizeInput('a', data).simp, null); });
 test('表にない字', () => assert.deepEqual(normalizeInput('𠀋', data), {simp:null, from:'𠀋'}));
-test('姓の多音字', () => assert.ok(charView('单', data, 'surname').notes.some(n => n.includes('姓の読みは本人に確かめる'))));
-test('名の多音字には姓の注意を出さない', () => assert.ok(!charView('单', data, 'given').notes.some(n => n.includes('姓の読み'))));
+test('姓の多音字', () => assert.ok(charView('单', data, 'surname').notes.some(n => n.ja.includes('姓の読みは本人に確かめる'))));
+test('名の多音字には姓の注意を出さない', () => assert.ok(!charView('单', data, 'given').notes.some(n => n.ja.includes('姓の読み'))));
 test('姓の范は範にしない', () => { const v = charView('范', data, 'surname');
-  assert.deepEqual(v.jp.map(j => j.c), ['范']); assert.equal(v.koseki, false); assert.ok(v.notes.some(n => n.includes('帰化'))); });
+  assert.deepEqual(v.jp.map(j => j.c), ['范']); assert.equal(v.koseki, false); assert.ok(v.notes.some(n => n.ja.includes('帰化'))); });
 test('名の范は範も候補', () => assert.deepEqual(charView('范', data, 'given').jp.map(j => j.c), ['範']));
 test('姓の万は万と萬', () => assert.deepEqual(charView('万', data, 'surname').jp.map(j => [j.c, j.k]), [['万','常用'],['萬','人名用']]));
-test('附件1の注（姓名に使える）', () => assert.ok(charView('巨', data, 'given').notes.some(n => n.includes('可用于姓氏人名'))));
+test('附件1の注（姓名に使える）', () => assert.ok(charView('巨', data, 'given').notes.some(n => n.zh.includes('可用于姓氏人名'))));
 
 import { splitChars, readingToKatakana } from '../js/namae.js';
 test('splitChars（サロゲート・異体字セレクター・空白）', () => {
@@ -43,8 +43,18 @@ test('readingToKatakana（訓の送り仮名の区切りを外す）', () => {
 
 // 全体レビューの指摘（2026-12-15）
 test('名のときは姓だけの注意を出さない', () => {
-  assert.ok(!charView('范', data, 'given').notes.some(n => n.includes('帰化')));
-  assert.ok(charView('范', data, 'surname').notes.some(n => n.includes('帰化'))); });
+  assert.ok(!charView('范', data, 'given').notes.some(n => n.ja.includes('帰化')));
+  assert.ok(charView('范', data, 'surname').notes.some(n => n.ja.includes('帰化'))); });
 test('括弧付きの読み', () => assert.equal(readingToKatakana('（ゾ）'), 'ゾ'));
 test('異体字セレクター付きの入力', () => assert.deepEqual(normalizeInput('葛\u{E0100}', data), {simp:'葛', from:'葛\u{E0100}'}));
 test('姓の曾は曽と曾（2026-12-15 上野先生選択）', () => assert.deepEqual(charView('曾', data, 'surname').jp.map(j => [j.c, j.k]), [['曽','常用'],['曾','人名用']]));
+test('部首の記号（康熙部首・CJK部首補助）を統合漢字に直す', () => {
+  assert.deepEqual(normalizeInput('⾦', data), {simp:'金', from:'⾦'});   // ⾦→金
+  assert.deepEqual(normalizeInput('⼈', data), {simp:'人', from:'⼈'});   // ⼈→人
+  assert.equal(splitChars('⾦⽟').length, 2); });
+
+test('注意は日中の両方（2026-12-15 上野先生「採用」）', () => {
+  const v = charView('范', data, 'surname');
+  assert.ok(v.notes.some(n => n.ja.includes('帰化') && n.zh.includes('归化')));
+  assert.ok(charView('单', data, 'surname').notes.some(n => n.zh === '请向本人确认姓的读音'));
+  assert.ok(charView('巨', data, 'given').notes.some(n => n.zh.includes('可用于姓氏人名'))); });

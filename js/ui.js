@@ -164,7 +164,7 @@ function charBlock(e, heading) {
       <ul class="marks">${jpMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
     </div>
-    ${v.notes.length ? `<ul class="notes" style="grid-column:1/-1">${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    ${v.notes.length ? `<ul class="notes" style="grid-column:1/-1">${v.notes.map(n => `<li>${esc(n.ja)}${n.zh ? `<span class="zh" lang="zh-CN">${esc(n.zh)}</span>` : ''}</li>`).join('')}</ul>` : ''}
   </article>`;
 }
 
@@ -215,7 +215,7 @@ function singleFromUrl() {
 (async function main() {
   const d = await load();
   data = d.chars; kana = d.kana;
-  $('kana-source').textContent = kana.source;
+  $('kana-source').innerHTML = `${esc(kana.source)}<span lang="zh-CN">片假名写法依据《中国語音節表記ガイドライン［平凡社版］》（α）媒体用写法。</span>`;
   renderAll.single = singleFromUrl();
   const onName = ev => { if (ev.isComposing) return; edited.cn = edited.jp = false; renderAll(); };
   $('sur').addEventListener('input', onName);

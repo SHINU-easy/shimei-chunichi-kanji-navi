@@ -53,3 +53,5 @@ python3 tools/build_single.py    # 1ファイル版を作り直す
 2. できた2つのファイルをこのリポジトリの `data/` に写す
 3. `python3 tools/build_single.py` で1ファイル版を作り直す
 4. `node --test` と `python3 -m pytest tests` が通ることを確かめてからコミットする（`tests/test_single.py` は1ファイル版が今の data を含むかも確かめる）
+
+部首の記号（⾦ など、PDF からの貼り付けで入ることがある）は、Unicode の EquivalentUnifiedIdeograph（`tools/src/`、Unicode License v3）で統合漢字に直してから引きます。対応は `python3 tools/make_radicals.py` で `js/namae.js` に書き込みます。
