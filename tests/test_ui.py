@@ -310,3 +310,14 @@ def test_zukan_link(page, base_url):
     hrefs = page.eval_on_selector_all("#chars a", "as => as.map(a => decodeURIComponent(a.href))")
     assert "https://shinu-easy.github.io/nicchu-kanji-zukan/?k=张" in hrefs
     assert "https://shinu-easy.github.io/nicchu-kanji-zukan/?k=莲" in hrefs
+
+
+def test_guide_pdf_link(page, base_url):
+    # 教員向けの手引き（PDF）へのリンク（2026-12-16）
+    import os
+    open_app(page, base_url)
+    href = page.get_attribute("a#guide-pdf", "href")
+    rel = "docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf"
+    assert href == "https://shinu-easy.github.io/shimei-chunichi-kanji-navi/" + rel  # 1ファイル版からも開けるように
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assert os.path.getsize(os.path.join(root, rel)) > 100000
