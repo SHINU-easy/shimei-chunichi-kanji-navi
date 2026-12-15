@@ -47,3 +47,4 @@ test('名のときは姓だけの注意を出さない', () => {
   assert.ok(charView('范', data, 'surname').notes.some(n => n.includes('帰化'))); });
 test('括弧付きの読み', () => assert.equal(readingToKatakana('（ゾ）'), 'ゾ'));
 test('異体字セレクター付きの入力', () => assert.deepEqual(normalizeInput('葛\u{E0100}', data), {simp:'葛', from:'葛\u{E0100}'}));
+test('姓の曾は曽と曾（2026-12-15 上野先生選択）', () => assert.deepEqual(charView('曾', data, 'surname').jp.map(j => [j.c, j.k]), [['曽','常用'],['曾','人名用']]));
