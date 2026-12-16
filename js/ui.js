@@ -9,7 +9,7 @@ const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const ZUKAN_URL = 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k='; // 漢字の日中ちがい図鑑（2026-12-16 公開）
 const HAN = /\p{Script=Han}/u;
 
-let data, kana;
+let data, kana, sanko = {}; // sanko：戸籍に使えない字の参考の読み（Unihan。確認前。2026-12-16）
 const sel = new Map();           // 字ごとの選択（読み・日本の字・日本の読み）。メモリの中だけ
 const edited = { cn: false, jp: false };
 const $ = id => document.getElementById(id);
@@ -81,12 +81,18 @@ function setTw(on) {
 async function load() {
   if (window.__NAMAE_DATA__) return window.__NAMAE_DATA__;
   // @fetch-start（1ファイル版では tools/build_single.py がこの部分を外す）
-  const [c, k] = await Promise.all(['data/chars.json', 'data/kana.json'].map(u => fetch(u).then(r => r.json())));
-  return { chars: c, kana: k };
+  const [c, k, s] = await Promise.all(['data/chars.json', 'data/kana.json', 'data/sanko_yomi.json'].map(u => fetch(u).then(r => r.json())));
+  return { chars: c, kana: k, sanko: s };
   // @fetch-end
 }
 
 const capSyl = p => p.charAt(0).toUpperCase() + p.slice(1);
+const uniq = l => l.filter((x, j, a) => a.indexOf(x) === j);
+// 戸籍に使えない字の参考の読み（2026-12-16 上野先生選択：先生の確認が終わるまで、Unihan の読みを「参考」として出す）
+function sankoOf(simp) {
+  const r = simp && sanko[simp];
+  return r ? { c: r.c, rds: uniq([...r.on, ...r.kun].map(readingToKatakana)) } : null;
+}
 
 function readEntries(role, text) {
   const all = splitChars(text);
@@ -113,9 +119,10 @@ function readEntries(role, text) {
       const jpIdx = s.jp ?? (typedJp >= 0 ? typedJp : 0);
       const jp = view && view.jp.length ? view.jp[Math.min(jpIdx, view.jp.length - 1)] : null;
       const zr = view ? (n.from && view.zairyu.includes(n.from) ? n.from : (view.zairyu[0] || n.simp)) : raw;
-      const rds = jp ? [...jp.on, ...jp.kun].map(readingToKatakana).filter((x, j, a) => a.indexOf(x) === j) : [];
+      const sk = !jp ? sankoOf(n.simp) : null; // 戸籍に使えない字：Unihan の参考の読み（確認前）
+      const rds = jp ? uniq([...jp.on, ...jp.kun].map(readingToKatakana)) : sk ? sk.rds : [];
       const rd = rds.length ? rds[Math.min(s.rd || 0, rds.length - 1)] : '';
-      return { key, role, raw, simp: n.simp, from: n.from, view, py, jp, rds, rd, zr, fans, fan, compound: !!cpd };
+      return { key, role, raw, simp: n.simp, from: n.from, view, py, jp, sk, rds, rd, zr, fans, fan, compound: !!cpd };
     }),
   };
 }
@@ -291,7 +298,10 @@ function renderResult() {
   const zairyu = l => l.map(e => e.zr).join('');
   const allKoseki = [...st.sur, ...st.giv].every(e => e.jp && e.jp.k);
   const cnPlate = l => plate(l, e => [(tw ? e.fan : e.simp) || e.raw, e.py]);
-  const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.zr, '', 'nojp']);
+  const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.zr, e.rd, 'nojp']);
+  const anySk = [...st.sur, ...st.giv].some(e => e.sk);
+  const anyQ = [...st.sur, ...st.giv].some(e => !e.jp && !e.sk);
+  const jpChars = l => l.map(e => e.jp ? esc(e.jp.c) : e.sk ? `<span class="nojp-c">${esc(e.zr)}</span>` : '？').join('');
 
   box.innerHTML = `
   <div class="lane" id="lane-cn" lang="zh-CN">
@@ -317,13 +327,17 @@ function renderResult() {
     <h2>② 日本の漢字で<small lang="zh-CN">改用日本汉字：日本字形＋日语读音</small></h2>
     <div class="plate">${jpPlate(st.sur)}${jpPlate(st.giv)}</div>
     <dl class="rows">
-      <dt>日本の字<span class="zh" lang="zh-CN">日本字形</span></dt><dd>${esc(st.sur.map(e => e.jp ? e.jp.c : '？').join(''))}　${esc(st.giv.map(e => e.jp ? e.jp.c : '？').join(''))}</dd>
+      <dt>日本の字<span class="zh" lang="zh-CN">日本字形</span></dt><dd>${jpChars(st.sur)}　${jpChars(st.giv)}</dd>
       <dt><label for="kana-jp">読み（書き直せます）<span class="zh" lang="zh-CN">日语读音（可修改）</span></label></dt><dd><input id="kana-jp" type="text"><button type="button" class="say" id="say-jp">${bi('日本語で聞く', '听日语')}</button></dd>
       <dt>ローマ字（パスポートの書き方）<span class="zh" lang="zh-CN">罗马字（日本护照的写法）</span></dt><dd class="roman" id="romaji-jp"></dd>
       <dt>戸籍<span class="zh" lang="zh-CN">日本户籍</span></dt><dd><ul class="marks">${allKoseki
         ? `<li class="ok">${bi('すべて戸籍に使える字', '全部可用于户籍')}</li>`
-        : `<li class="no">${bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
+        : `<li class="no">${anyQ && anySk ? bi('戸籍に使えない字があります（赤い字と？の字）', '有不可用于户籍的字（红色的字和标“？”的字）')
+          : anySk ? bi('戸籍に使えない字があります（赤い字）', '有不可用于户籍的字（红色的字）')
+          : bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
     </dl>
+    ${anySk ? `<p class="hint sanko-note">${bi('赤い字は、日本の常用漢字・人名用漢字にない字です。読みは参考です（Unicode の漢字データ Unihan にある音読み・訓読み。まだ確かめていない読みです）。この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。',
+      '红色的字不在日本常用汉字、人名用汉字中。读音仅供参考（来自 Unicode 汉字数据库 Unihan 的音读、训读，尚未核实）。这个字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。')}</p>` : ''}
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
     <p class="mix-note" id="romaji-note" role="status"></p>
     <p class="mix-note" id="mix-jp" role="status"></p>
@@ -342,17 +356,21 @@ function renderResult() {
   const mixItems = [...st.sur, ...st.giv].map(e => ({
     c: (e.jp && e.jp.c) || e.simp || e.raw, zc: (tw ? e.fan : e.simp) || e.raw,
     cn: e.py ? [toKatakana(e.py, kana).kana] : [],
-    jp: e.view ? e.view.jp.flatMap(j => [...j.on, ...j.kun, ...j.kun.map(k => k.split('-')[0])]).map(readingToKatakana) : [],
+    jp: e.view ? [...e.view.jp.flatMap(j => [...j.on, ...j.kun, ...j.kun.map(k => k.split('-')[0])]).map(readingToKatakana), ...(e.sk ? e.sk.rds : [])] : [],
   }));
   const mix = (inp, out) => { $(out).innerHTML = mixNote(mixedReading(inp.value, mixItems), mixItems); };
   kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); });
   const rj = () => {
     const r = kanaToRomaji(kj.value);
     $('romaji-jp').textContent = r;
-    $('romaji-note').innerHTML = romajiNAmbiguous(kj.value)
+    const notKoseki = r && !allKoseki
+      ? bi('戸籍に使えない字があるので、このままでは日本のパスポートの名前になりません（日本のパスポートは日本国籍の人のものです）。帰化して、同じ読みの別の字にしたときの参考です。',
+           '因为有不可用于户籍的字，这个名字不能直接成为日本护照上的姓名（日本护照是日本国籍的人才有的）。这是归化后改用读音相同的其他字时的参考。')
+      : '';
+    $('romaji-note').innerHTML = (notKoseki ? `<span class="sanko-note">${notKoseki}</span>` : '') + (romajiNAmbiguous(kj.value)
       ? `<b>ローマ字の読まれ方に気をつけてください</b>：「ん」のあとに母音や「や・ゆ・よ」が続く読みは、パスポートのヘボン式では区切りなしで <span class="roman">${esc(r)}</span> と書くため、別の読み方もできてしまいます（例：シンウ→SHINU は「シヌ（死ぬ）」とも読める）。ローマ字にしたとき、どう読まれるかも確かめてください。`
         + `<span class="zh" lang="zh-CN"><b>请注意罗马字的读法</b>：“ん”后面接元音或“や、ゆ、よ”时，日本护照的黑本式罗马字不加隔音符号，直接写成 <span class="roman">${esc(r)}</span>，可能被读成别的音（例：シンウ写作 SHINU，也可以读成“死ぬ”〔死〕）。请确认写成罗马字后会被怎样读。</span>`
-      : '';
+      : '');
   };
   kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); });
   rj(); mix(kc, 'mix-cn'); mix(kj, 'mix-jp');
@@ -407,7 +425,10 @@ function charBlock(e, heading) {
     <div class="col">
       <h3>${bi('② 日本の漢字で', '改用日本汉字')}</h3>
       ${e.jp ? `<div class="field"><label>${bi('日本の字', '日本字形')}</label>${jpField}</div>
-      <div class="field"><label>${bi('日本の読み（音・訓）', '日语读音（音读・训读）')}</label>${rdField || '—'}</div>` : ''}
+      <div class="field"><label>${bi('日本の読み（音・訓）', '日语读音（音读・训读）')}</label>${rdField || '—'}</div>`
+      : e.sk ? `<div class="field"><label>${bi('日本での字形', '日本的字形')}</label><span class="nojp-c">${esc(e.zr)}</span></div>
+      <div class="field"><label>${bi('日本の読み（参考）', '日语读音（参考）')}</label>${rdField}</div>
+      <p class="forms"><small>${bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。')}${e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : ''}</small></p>` : ''}
       <ul class="marks">${jpMark}${mergedMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
     </div>
@@ -452,7 +473,9 @@ function singleFromUrl() {
   const e = { key: `k:${c}`, role: 'given', raw: c, simp: n.simp, from: n.from, view: n.simp ? charView(n.simp, data, 'given') : null };
   e.py = e.view ? e.view.readings[0] : '';
   e.jp = e.view && e.view.jp[0] || null;
-  e.rds = e.jp ? [...e.jp.on, ...e.jp.kun].map(readingToKatakana) : [];
+  e.zr = e.view ? (n.from && e.view.zairyu.includes(n.from) ? n.from : (e.view.zairyu[0] || n.simp)) : c;
+  e.sk = !e.jp ? sankoOf(n.simp) : null;
+  e.rds = e.jp ? [...e.jp.on, ...e.jp.kun].map(readingToKatakana) : e.sk ? e.sk.rds : [];
   e.rd = e.rds[0] || '';
   const sv = n.simp && charView(n.simp, data, 'surname');
   const extra = sv && data.chars[n.simp].surname ? charBlock({ ...e, key: `ks:${c}`, role: 'surname', view: sv,
@@ -482,7 +505,7 @@ function setupFolds() {
 
 (async function main() {
   const d = await load();
-  data = d.chars; kana = d.kana;
+  data = d.chars; kana = d.kana; sanko = (d.sanko && d.sanko.chars) || {};
   $('kana-source').innerHTML = `${esc(kana.source)}<span lang="zh-CN">片假名写法依据《中国語音節表記ガイドライン［平凡社版］》（α）媒体用写法。</span>`;
   renderAll.single = singleFromUrl();
   const onName = ev => { if (ev.isComposing) return; edited.cn = edited.jp = false; renderAll(); };

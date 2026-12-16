@@ -115,6 +115,12 @@
   常用汉字可以链接到“汉字笔顺练习”（kanji-hanzi-drill）。
 - 字ごとに、[漢字の日中ちがい図鑑](https://shinu-easy.github.io/nicchu-kanji-zukan/)（形・読み・画数・筆順・意味のちがい）へリンクします。\
   每个字都可以链接到“[中日汉字异同图鉴](https://shinu-easy.github.io/nicchu-kanji-zukan/)”（字形、读音、笔画数、笔顺和意思的不同）。
+- 日本の常用漢字・人名用漢字にない字も、②に日本での字形を赤で出し、読みを「参考」として出します（Unicode の Unihan の音読み・訓読み。まだ確かめていない読みです）。\
+  不在日本常用汉字、人名用汉字中的字，也会在②中用红色显示日本的字形，并把读音作为“参考”显示（来自 Unicode Unihan 的音读、训读，尚未核实）。
+- その字のままでは戸籍に使えないこと、帰化するときは別の字を選ぶ必要があること、読みは残して同じ読みの字に代える方法があることも、いっしょに示します。\
+  同时说明：这个字不能直接用于户籍，归化时需要另选一个字，也可以保留读音换成读音相同的字。
+- Unihan にも読みがない字は「？」のままです。\
+  Unihan 中也没有读音的字，仍显示为“？”。
 - 1字だけの情報は `?k=字`（例：`?k=范`）または `#字` で開けます。\
   只查一个字：`?k=字`（如 `?k=范`）或 `#字`。
 
@@ -146,6 +152,8 @@
 
 ## データと出典｜数据与资料来源
 
+- `data/sanko_yomi.json` は、日本の常用漢字・人名用漢字にない字の参考の読みです。Unicode Unihan Database 18.0 の kJapanese をそのまま写したもので（並びも Unihan のまま）、上野振宇が確かめた読みではありません。確かめた読みは、順に `data/chars.json` に入れていきます。\
+  `data/sanko_yomi.json` 是不在日本常用汉字、人名用汉字中的字的参考读音。直接抄录自 Unicode Unihan Database 18.0 的 kJapanese（顺序也与 Unihan 相同），并非上野振宇核实过的读音。核实后的读音会陆续放进 `data/chars.json`。
 - `data/chars.json`・`data/kana.json` は、上野振宇が手元（Obsidian）で管理している「日中漢字データ」から、公開してよい項目だけを書き出したものです。\
   `data/chars.json`、`data/kana.json` 是从上野振宇在本地（Obsidian）管理的“日中汉字数据”中，只导出可以公开的项目而成的。
 - 作り方のスクリプトと元の表は手元にあり、このリポジトリには入れていません。\
@@ -156,8 +164,8 @@
   常用汉字表（平成22年内阁告示第2号）：已核对常用汉字的音训（2026-12-15，2136字全部一致）。
 - 姓の読みは、汉典（zdic.net）、教育部《重編國語辭典修訂本》のデータ（g0v/moedict-data）、新華字典をもとにしたデータ（pwxcoo/chinese-xinhua）などで確かめました（読みの事実だけを使い、語釈は写していません）。\
   姓的读音对照了汉典（zdic.net）、教育部《重编国语辞典修订本》的数据（g0v/moedict-data）、基于新华字典的数据（pwxcoo/chinese-xinhua）等（只使用读音事实，没有抄录释义）。
-- Unicode Unihan Database・EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）。\
-  Unicode Unihan Database、EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）。
+- Unicode Unihan Database（kJapanese ほか）・EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）。\
+  Unicode Unihan Database（kJapanese 等）、EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）。
 - OpenCC — Apache License 2.0（`LICENSE-OpenCC-Apache-2.0.txt`・`NOTICE-OpenCC.txt`）。\
   OpenCC — Apache License 2.0（`LICENSE-OpenCC-Apache-2.0.txt`、`NOTICE-OpenCC.txt`）。
 - 複姓の読みは CC-CEDICT（2023-11-07版、CC BY-SA 4.0）でも照らしました（読みの事実だけを使い、データは入れていません）。\
@@ -192,6 +200,9 @@ python3 tools/update_data.py --src <日中漢字データのフォルダー> [--
    任何一步失败都会停止，不会提交。没有变化时，什么也不做。
 5. 作者「上野振宇」・共同作者 Claude でコミットし、`--push` があれば GitHub に送ります。\
    以作者“上野振宇”、共同作者 Claude 提交；加上 `--push` 时推送到 GitHub。
+
+参考の読み（`data/sanko_yomi.json`）は、日中漢字データの `スクリプト/yomi/export_sanko_yomi.py <Unihan 18.0 のフォルダー> data/sanko_yomi.json` で作り直します。\
+参考读音（`data/sanko_yomi.json`）用日中汉字数据中的 `スクリプト/yomi/export_sanko_yomi.py <Unihan 18.0 的文件夹> data/sanko_yomi.json` 重新生成。
 
 部首の記号（⾦ など、PDF からの貼り付けで入ることがある）は、Unicode の EquivalentUnifiedIdeograph（`tools/src/`、Unicode License v3）で統合漢字に直してから引きます。\
 部首符号（如 ⾦，从 PDF 粘贴时可能混入）会先用 Unicode 的 EquivalentUnifiedIdeograph（`tools/src/`，Unicode License v3）转换为统一汉字再查询。

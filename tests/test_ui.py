@@ -532,3 +532,18 @@ def test_sections_fold(page, base_url):
     assert page.locator("details.fold[open]").count() == 0
     page.click("a[href='#riyuu']")                           # 「作った理由」へのリンクで開く
     assert page.is_visible("#riyuu p >> nth=0")
+
+
+def test_sanko_yomi(page, base_url):
+    # 戸籍に使えない字も、Unihan の参考の読みを出す（2026-12-16 上野先生選択。確認前の「参考」）
+    open_app(page, base_url)
+    fill(page, "邓", "瑜")
+    assert page.input_value("#kana-jp") == "トウ　ユ"
+    assert page.inner_text("#romaji-jp") == "TO YU"
+    t = page.inner_text("#lane-jp")
+    assert "鄧" in t and "？" not in t and "読みは参考です" in t and "帰化して、同じ読みの別の字" in t
+    assert page.locator("#lane-jp .nojp-c").count() == 2
+    # Unihan に読みのない字（“垮”）は、これまでどおり「？」
+    fill(page, "王", "垮")
+    assert "？" in page.inner_text("#lane-jp")
+    assert "赤い字と？の字" not in page.inner_text("#lane-jp")  # 王は戸籍に使える字なので赤い字はない

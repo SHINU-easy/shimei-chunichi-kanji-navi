@@ -21,7 +21,8 @@ def build_single(src_dir: str, out_path: str) -> int:
     assert n1 == 2 and n2 == 1, (n1, n2)  # 書き方が変わったら止める（namae.js と zh_tw.js の2つ）
     zh_tw = re.sub(r"^export ", "", read("js", "zh_tw.js"), flags=re.M)
     assert "</script" not in namae + ui + zh_tw
-    data = '{"chars":%s,"kana":%s}' % (read("data", "chars.json").strip(), read("data", "kana.json").strip())
+    data = '{"chars":%s,"kana":%s,"sanko":%s}' % (read("data", "chars.json").strip(), read("data", "kana.json").strip(),
+                                               read("data", "sanko_yomi.json").strip())
     data = data.replace("</", "<\\/")
     tag = '<script type="module" src="js/ui.js"></script>'
     assert html.count(tag) == 1
