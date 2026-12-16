@@ -562,3 +562,7 @@ def test_yomi_adopted(page, base_url):
     fill(page, "王", "甩")  # ふだんの読みなし
     assert page.input_value("#kana-jp") == "オウ　？"
     assert "ふだんの読みなし" in page.locator("#chars select.rd-pick").last.inner_text()
+    assert page.inner_text("#romaji-jp") == "" and "読みが決まっていない字" in page.inner_text("#romaji-note")
+    page.fill("#kana-jp", "オウ　シュツ")
+    page.dispatch_event("#kana-jp", "input")
+    assert page.inner_text("#romaji-jp") == "O SHUTSU"

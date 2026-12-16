@@ -377,6 +377,12 @@ function renderResult() {
   const mix = (inp, out) => { $(out).innerHTML = mixNote(mixedReading(inp.value, mixItems), mixItems); };
   kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); });
   const rj = () => {
+    // 読みが決まっていない字（？）があるときは、ローマ字を出さずに読みを決めるよう促す（2026-12-16 上野先生選択）
+    if (/[?？]/.test(kj.value)) {
+      $('romaji-jp').textContent = '';
+      $('romaji-note').innerHTML = `<span class="sanko-note">${bi('読みが決まっていない字（？）があります。上の読みの欄に書くと、ローマ字になります。', '有尚未确定读音的字（？）。在上面的读音栏中填写后，会显示罗马字。')}</span>`;
+      return;
+    }
     const r = kanaToRomaji(kj.value);
     $('romaji-jp').textContent = r;
     const notKoseki = r && !allKoseki
