@@ -88,11 +88,22 @@ async function load() {
 
 const capSyl = p => p.charAt(0).toUpperCase() + p.slice(1);
 const uniq = l => l.filter((x, j, a) => a.indexOf(x) === j);
-// 戸籍に使えない字の参考の読み（2026-12-16 上野先生選択：先生の確認が終わるまで、Unihan の読みを「参考」として出す）
+// 戸籍に使えない字の日本語の読み（2026-12-16）
+// - 先生が採用した字（chars.json の yomi）：ふだんの読みを先に、Unihan のそれ以外の読みを「（参考）」として後ろに。ふだんの読みがない字は空（？）から
+// - まだ確認していない字（sanko_yomi.json）：Unihan の読みをすべて「参考」として出す（2026-12-16 上野先生選択）
 function sankoOf(simp) {
+  const y = simp && data.chars[simp] && data.chars[simp].yomi;
+  if (y) {
+    const usual = uniq([...y.on, ...y.kun].map(readingToKatakana));
+    const ref = uniq(y.ref.map(readingToKatakana)).filter(r => !usual.includes(r));
+    const rds = usual.length ? [...usual, ...ref] : ['', ...ref];
+    return { ok: true, rds, refStart: usual.length || 1 };
+  }
   const r = simp && sanko[simp];
-  return r ? { c: r.c, rds: uniq([...r.on, ...r.kun].map(readingToKatakana)) } : null;
+  return r ? { ok: false, c: r.c, rds: uniq([...r.on, ...r.kun].map(readingToKatakana)), refStart: 0 } : null;
 }
+const rdLabel = (e, r, i) => r === '' ? '—（ふだんの読みなし｜无常用读音）'
+  : e.sk && e.sk.ok && i >= e.sk.refStart ? `${r}（参考）` : r;
 
 function readEntries(role, text) {
   const all = splitChars(text);
@@ -300,6 +311,7 @@ function renderResult() {
   const cnPlate = l => plate(l, e => [(tw ? e.fan : e.simp) || e.raw, e.py]);
   const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.zr, e.rd, 'nojp']);
   const anySk = [...st.sur, ...st.giv].some(e => e.sk);
+  const anyUnchecked = [...st.sur, ...st.giv].some(e => e.sk && !e.sk.ok);
   const anyQ = [...st.sur, ...st.giv].some(e => !e.jp && !e.sk);
   const jpChars = l => l.map(e => e.jp ? esc(e.jp.c) : e.sk ? `<span class="nojp-c">${esc(e.zr)}</span>` : '？').join('');
 
@@ -336,8 +348,12 @@ function renderResult() {
           : anySk ? bi('戸籍に使えない字があります（赤い字）', '有不可用于户籍的字（红色的字）')
           : bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
     </dl>
-    ${anySk ? `<p class="hint sanko-note">${bi('赤い字は、日本の常用漢字・人名用漢字にない字です。読みは参考です（Unicode の漢字データ Unihan にある音読み・訓読み。まだ確かめていない読みです）。この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。',
-      '红色的字不在日本常用汉字、人名用汉字中。读音仅供参考（来自 Unicode 汉字数据库 Unihan 的音读、训读，尚未核实）。这个字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。')}</p>` : ''}
+    ${anySk ? `<p class="hint sanko-note">${bi('赤い字は、日本の常用漢字・人名用漢字にない字です。'
+        + (anyUnchecked ? 'その読みは参考です（Unicode の漢字データ Unihan にある音読み・訓読み。まだ確かめていない読みです）。' : '')
+        + 'この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。',
+      '红色的字不在日本常用汉字、人名用汉字中。'
+        + (anyUnchecked ? '其读音仅供参考（来自 Unicode 汉字数据库 Unihan 的音读、训读，尚未核实）。' : '')
+        + '这个字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。')}</p>` : ''}
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
     <p class="mix-note" id="romaji-note" role="status"></p>
     <p class="mix-note" id="mix-jp" role="status"></p>
@@ -398,7 +414,7 @@ function charBlock(e, heading) {
     ? `<select class="jp-pick" data-key="${esc(e.key)}" aria-label="日本の字｜日本字形">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}${j.m ? '・別の字' : ''}）</option>`).join('')}</select>`
     : (v.jp[0] ? `<span>${esc(v.jp[0].c)}</span>` : '');
   const rdField = e.rds.length > 1
-    ? `<select class="rd-pick" data-key="${esc(e.key)}" aria-label="日本の読み｜日语读音">${e.rds.map((r, i) => `<option value="${i}"${r === e.rd ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`
+    ? `<select class="rd-pick" data-key="${esc(e.key)}" aria-label="日本の読み｜日语读音">${e.rds.map((r, i) => `<option value="${i}"${r === e.rd ? ' selected' : ''}>${esc(rdLabel(e, r, i))}</option>`).join('')}</select>`
     : `<span>${esc(e.rd)}</span>`;
   const mergedMark = e.jp && e.jp.m
     ? `<li class="info">${bi('簡体字では同じ字になる別の字', '简化后合并为同一个字的另一个字')}</li>` : '';
@@ -427,8 +443,11 @@ function charBlock(e, heading) {
       ${e.jp ? `<div class="field"><label>${bi('日本の字', '日本字形')}</label>${jpField}</div>
       <div class="field"><label>${bi('日本の読み（音・訓）', '日语读音（音读・训读）')}</label>${rdField || '—'}</div>`
       : e.sk ? `<div class="field"><label>${bi('日本での字形', '日本的字形')}</label><span class="nojp-c">${esc(e.zr)}</span></div>
-      <div class="field"><label>${bi('日本の読み（参考）', '日语读音（参考）')}</label>${rdField}</div>
-      <p class="forms"><small>${bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。')}${e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : ''}</small></p>` : ''}
+      <div class="field"><label>${e.sk.ok ? bi('日本の読み（音・訓）', '日语读音（音读・训读）') : bi('日本の読み（参考）', '日语读音（参考）')}</label>${rdField}</div>
+      <p class="forms"><small>${e.sk.ok
+        ? (e.sk.rds[0] === '' ? bi('日本でふつうに使う読みはありません。「（参考）」は Unihan（Unicode の漢字データ）にある読みです。', '在日本没有常用的读音。标“（参考）”的是 Unihan（Unicode 汉字数据库）中的读音。')
+          : e.sk.rds.length > e.sk.refStart ? bi('「（参考）」は、ふだんは使わない読みです（Unihan にある読み）。', '标“（参考）”的是平时不用的读音（Unihan 中的读音）。') : '')
+        : bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。') + (e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')}</small></p>` : ''}
       <ul class="marks">${jpMark}${mergedMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
     </div>

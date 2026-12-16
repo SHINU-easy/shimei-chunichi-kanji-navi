@@ -547,3 +547,18 @@ def test_sanko_yomi(page, base_url):
     fill(page, "王", "垮")
     assert "？" in page.inner_text("#lane-jp")
     assert "赤い字と？の字" not in page.inner_text("#lane-jp")  # 王は戸籍に使える字なので赤い字はない
+
+
+def test_yomi_adopted(page, base_url):
+    # 先生が採用した読み（2026-12-16 第1回）：ふだんの読みを先に、ほかは「（参考）」。「まだ確かめていない」は出さない
+    open_app(page, base_url)
+    fill(page, "王", "沐")
+    assert page.input_value("#kana-jp") == "オウ　モク"
+    t = page.inner_text("#lane-jp")
+    assert "まだ確かめていない" not in t and "赤い字" in t
+    fill(page, "王", "你")
+    opts = page.locator("#chars select.rd-pick").last.inner_text()
+    assert "ニ" in opts and "ジ（参考）" in opts
+    fill(page, "王", "甩")  # ふだんの読みなし
+    assert page.input_value("#kana-jp") == "オウ　？"
+    assert "ふだんの読みなし" in page.locator("#chars select.rd-pick").last.inner_text()
