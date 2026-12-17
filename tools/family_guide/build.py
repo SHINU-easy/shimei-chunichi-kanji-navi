@@ -16,7 +16,12 @@ def has_ja(t):
     """ひらがながあれば日本語。中国語の文の中で“しんう”のように引いた日本語は数えない（2026-12-16）"""
     return bool(HIRA.search(QUOTE.sub('', t)))
 
-WIDGETS = {'image1.png': 'w1.svg', 'image7.png': 'w2.svg', 'image8.png': 'w3.svg', 'image9.png': 'w4.svg'}
+# 図と写真は、ファイル名（Doc の並びで変わる）ではなく alt の書き出しで見分ける（2026-12-17）
+WIDGETS = {'两种写法': 'w1.svg', '不能注假名': 'w2.svg', '对方的负担': 'w3.svg', '说出自己的名字': 'w4.svg'}
+SHOTS = {'输入姓和名': 'form.png', '逐字确认': 'char.png', '①改用日本汉字': 'lanes.png', '选择不同写法': 'eikyo.png',
+         '姓名卡': 'card.png', '应用的二维码': 'qr_app.png'}   # 繁體字版の写真とQRコード（media_tw/ のファイル名）
+def role(alt, table):
+    return next((v for k, v in table.items() if alt.startswith(k)), None)
 
 # --- traditional conversion -------------------------------------------------
 cc = OpenCC('s2twp')
@@ -179,11 +184,12 @@ def build(tc):
 
     # images: widgets -> inline SVG, captions, QR codes
     for img in soup.find_all('img'):
-        name = pathlib.Path(img['src']).name
+        alt = img.get('alt', '').strip()
         img.attrs.pop('style', None)
         holder = img.parent
-        if name in WIDGETS:
-            svg = tag_svg((HERE / WIDGETS[name]).read_text(encoding='utf-8'), tc)
+        w = role(alt, WIDGETS)
+        if w:
+            svg = tag_svg((HERE / w).read_text(encoding='utf-8'), tc)
             fig = soup.new_tag('figure', attrs={'class': 'widget'})
             fig.append(BeautifulSoup(svg, 'html.parser'))
             cap = holder.find_next_sibling('p')
@@ -192,12 +198,17 @@ def build(tc):
             holder.replace_with(fig)
         else:
             src = HERE / img['src']
-            if tc and (HERE / 'media_tw' / name).exists():   # 繁體字版は、繁體で表示した画面の見本とQRコード
-                src = HERE / 'media_tw' / name
+            shot = role(alt, SHOTS)
+            if tc and shot and (HERE / 'media_tw' / shot).exists():   # 繁體字版は、繁體で表示した画面の見本とQRコード
+                src = HERE / 'media_tw' / shot
             img['src'] = str(src.resolve())
-            if name in ('image10.png', 'image11.png'):
+            if '二维码' in alt:
                 img['class'] = 'qr'
-            elif name == 'image6.png':   # 名前カードは実物に近い大きさで
+                prev = holder.find_previous_sibling()
+                if prev is not None and prev.name == 'p' and not prev.find('img'):   # 説明の文とQRコードを同じページに（2026-12-17）
+                    box = soup.new_tag('div', attrs={'style': 'break-inside:avoid'})
+                    prev.insert_before(box); box.append(prev.extract()); box.append(holder.extract())
+            elif shot == 'card.png':   # 名前カードは実物に近い大きさで
                 img['class'] = 'card'
                 holder['class'] = 'shot'
             else:
