@@ -114,8 +114,12 @@ dl.rows input{font:1.12rem/1.3 var(--ja);padding:.25em .45em;width:100%;border:1
 .forms .f{font-family:var(--zh-serif);font-size:1.15rem}
 .forms small{color:var(--sub)}
 a{color:var(--ai)}
-.links{font-size:.88rem;margin:6px 0 0}
-.links .lk{display:block;margin:.25em 0}  /* リンクは1つずつ行を分ける（2026-12-17） */
+.links{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.88rem}  /* リンクはアイコン付きのボタンで1つずつ（2026-12-17） */
+.ic-link{display:flex;align-items:center;gap:.6em;padding:.4em .7em;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-decoration:none;line-height:1.35}
+.ic-link:hover{border-color:var(--ai);background:var(--ai-soft)}
+.ic-link .ic{flex:none;width:1.5em;height:1.5em;color:var(--ai)}
+.ic-link .ext{flex:none;width:1em;height:1em;color:var(--sub);margin-left:auto}
+.ic-link .t .zl{color:var(--sub)}
 .say{margin-left:.6em;font:.82rem var(--ja);padding:.2em .7em;border:1px solid var(--ai);color:var(--ai);background:#fff;border-radius:999px;cursor:pointer;vertical-align:middle}
 .say:hover{background:var(--ai-soft)}
 .say-msg{font-size:.86rem;color:var(--yama);margin:.5em 0 0}

@@ -8,6 +8,15 @@ import { ZH_TW } from './zh_tw.js';
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 // 漢字辞典オンライン（日本の漢字の読み・意味・筆順など）。漢字1字の「と一致する」検索で、その字のページに移る（2026-12-17 上野先生指示）
 const JITENON_URL = c => `https://kanji.jitenon.jp/cat/search?getdata=${c.codePointAt(0).toString(16).toUpperCase()}&search=match&how=%E6%BC%A2%E5%AD%97`;
+// 字ごとのリンクのアイコン（筆：筆順、本：漢字辞典、2つの枠：日中ちがい図鑑）と、外のページへの印
+const IC = {
+  drill: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5 4 20zM13.5 7l3.5 3.5"/>',
+  jitenon: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6M9 11h6"/>',
+  zukan: '<path d="M3 5h7.5v14H3zM13.5 5H21v14h-7.5zM5.5 9h2.5M16 9h2.5"/>',
+};
+const svgIc = (d, cls) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const EXT = '<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
+const icLink = (kind, href, ja, cn) => `<a class="ic-link ${kind}" href="${href}" target="_blank" rel="noopener">${svgIc(IC[kind], 'ic')}<span class="t">${bi(ja, cn)}</span>${svgIc(EXT, 'ext')}</a>`;
 const ZUKAN_URL = 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k='; // 漢字の日中ちがい図鑑（2026-12-16 公開）
 const HAN = /\p{Script=Han}/u;
 
@@ -454,11 +463,12 @@ function charBlock(e, heading) {
     : e.jp.k ? `<li class="ok">${bi(`戸籍に使える（${e.jp.k === '常用' ? '常用漢字' : '人名用漢字'}）`, `可用于户籍（${e.jp.k === '常用' ? '常用汉字' : '人名用汉字'}）`)}</li>`
              : e.role === 'surname' ? `<li class="no">${bi('名には使えない字', '不可用于名字')}</li>${surOk}`
              : `<li class="no">${bi('戸籍に使えない字', '不可用于户籍')}</li>`;
+  // 字ごとのリンクはアイコン付きのボタン（2026-12-17 上野先生指示）
   const links = [];
-  if (e.jp && e.jp.k === '常用') links.push(`<a href="${DRILL_URL}${encodeURIComponent(e.jp.c)}" target="_blank" rel="noopener">${bi(`「${esc(e.jp.c)}」の筆順を見る`, '看笔顺')}</a>`);
+  if (e.jp && e.jp.k === '常用') links.push(icLink('drill', `${DRILL_URL}${encodeURIComponent(e.jp.c)}`, `「${esc(e.jp.c)}」の筆順を見る`, '看笔顺'));
   const jpC = e.jp ? e.jp.c : e.zr;   // 日本の字（日本の字がないときは日本での字形）
-  if (jpC) links.push(`<a class="jitenon" href="${JITENON_URL(jpC)}" target="_blank" rel="noopener">${bi(`「${esc(jpC)}」を漢字辞典オンラインで見る`, `在“漢字辞典オンライン”查看“${esc(jpC)}”`)}</a>`);
-  if (ZUKAN_URL && e.simp) links.push(`<a href="${ZUKAN_URL}${encodeURIComponent(e.simp)}" target="_blank" rel="noopener">${bi('日本と中国の字のちがい（漢字の日中ちがい図鑑）', '中日字形异同（中日汉字异同图鉴）')}</a>`);
+  if (jpC) links.push(icLink('jitenon', JITENON_URL(jpC), `「${esc(jpC)}」を漢字辞典オンラインで見る`, `在“漢字辞典オンライン”查看“${esc(jpC)}”`));
+  if (ZUKAN_URL && e.simp) links.push(icLink('zukan', `${ZUKAN_URL}${encodeURIComponent(e.simp)}`, '日本と中国の字のちがい（漢字の日中ちがい図鑑）', '中日字形异同（中日汉字异同图鉴）'));
   return `<article class="char">
     <div><div class="big" lang="zh-CN">${esc(e.simp)}</div><span class="role">${heading || roleLabel}</span>
       ${e.from ? `<span class="from">${bi(`入力：${esc(e.from)}`, `输入：${esc(e.from)}`)}</span>` : ''}</div>
@@ -474,7 +484,7 @@ function charBlock(e, heading) {
           + (e.sk.c && e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')
         : bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。') + (e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')}</small></p>` : ''}
       <ul class="marks">${jpMark}${mergedMark}${kwMark}</ul>
-      ${links.length ? `<p class="links">${links.map(l => `<span class="lk">${l}</span>`).join('')}</p>` : ''}
+      ${links.length ? `<ul class="links">${links.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}
     </div>
     <div class="col">
       <h3>${bi('② 中国語のまま', '保留中文')}</h3>
