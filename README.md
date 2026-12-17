@@ -170,6 +170,8 @@
   常用汉字表（平成22年内阁告示第2号）：已核对常用汉字的音训（2026-12-15，2136字全部一致）。
 - 姓の読みは、汉典（zdic.net）、教育部《重編國語辭典修訂本》のデータ（g0v/moedict-data）、新華字典をもとにしたデータ（pwxcoo/chinese-xinhua）などで確かめました（読みの事実だけを使い、語釈は写していません）。\
   姓的读音对照了汉典（zdic.net）、教育部《重编国语辞典修订本》的数据（g0v/moedict-data）、基于新华字典的数据（pwxcoo/chinese-xinhua）等（只使用读音事实，没有抄录释义）。
+- MJ文字情報一覧表 Ver.006.02（文字情報技術促進協議会。IPA の著作物、CC BY-SA 2.1 JP）：在留カードの字の推定を確かめるのに使いました（2026-12-17）。一覧表の中身はデータに取り込んでいません。簡体字そのものが入管正字の姬・栒・琡の3字は、この確認によって在留カードの字にしました。\
+  MJ文字信息一览表 Ver.006.02（文字情报技术促进协议会。IPA 的著作物，CC BY-SA 2.1 JP）：用于核对在留卡汉字的推定（2026-12-17）。没有把一览表的内容放入数据。简体字本身就是入管正字的姬、栒、琡3个字，根据这次核对定为在留卡上的字。
 - Unicode Unihan Database（kJapanese ほか）・EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）。\
   Unicode Unihan Database（kJapanese 等）、EquivalentUnifiedIdeograph 18.0 — Unicode License v3（`LICENSE-Unicode.txt`）。
 - OpenCC — Apache License 2.0（`LICENSE-OpenCC-Apache-2.0.txt`・`NOTICE-OpenCC.txt`）。\
