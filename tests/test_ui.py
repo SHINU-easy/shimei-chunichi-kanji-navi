@@ -609,3 +609,11 @@ def test_surname_seishiki_moji(page, base_url):
     fill(page, "王", "垮")
     lane = page.inner_text("#lane-jp")
     assert "戸籍に使えない字があります" in lane and "名の字は、この字のままでは" in lane
+
+
+def test_tsusho_henko(page, base_url):
+    # 通称の変更は原則として認められない（総務省 平成25年11月15日総行外第18号。2026-12-17）
+    open_app(page, base_url)
+    page.click("#fold-all-open")
+    t = page.inner_text("#eikyo")
+    assert "いわゆる変更）は、原則として認められません" in t and "原则上不被认可" in t
