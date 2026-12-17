@@ -617,3 +617,11 @@ def test_tsusho_henko(page, base_url):
     page.click("#fold-all-open")
     t = page.inner_text("#eikyo")
     assert "いわゆる変更）は、原則として認められません" in t and "原则上不被认可" in t
+
+
+def test_chars_first(page, base_url):
+    # 「字ごとに確かめる」を名前全体の①②より先に出す（2026-12-17 上野先生指示）
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    assert page.evaluate("document.getElementById('chars').compareDocumentPosition(document.getElementById('result')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0
+    assert page.inner_text("#chars").startswith("字ごとに確かめる")
