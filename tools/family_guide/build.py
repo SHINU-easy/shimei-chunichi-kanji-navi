@@ -45,8 +45,21 @@ def to_tc(s):
     return s
 
 # --- language tagging -------------------------------------------------------
+BOOK = re.compile(r'(『(?:[^『』]|『[^』]*』)*』[^｜（]*(?:（[^）]*(?:編|著|監修|編著)）)?)')
+
 def segments(text, line_ja):
-    """Split one text node into (lang, text) pieces. 'ja' or 'zh'."""
+    """Split one text node into (lang, text) pieces; 日本の書名『…』（…著）は日本語のまま（2026-12-17）."""
+    out = []
+    for lang, piece in _segments(text, line_ja):
+        if lang == 'zh' and '『' in piece:
+            for i, part in enumerate(BOOK.split(piece)):
+                if part:
+                    out.append(('ja' if i % 2 else 'zh', part))
+        else:
+            out.append((lang, piece))
+    return out
+
+def _segments(text, line_ja):
     if '｜' not in text:
         return [('ja' if (has_ja(text) or line_ja) else 'zh', text)]
     parts = text.split('｜')
@@ -67,10 +80,13 @@ def lines_of(block):
     return lines
 
 def tag_block(soup, block, tc):
-    for line in lines_of(block):
+    lines = lines_of(block)
+    for li, line in enumerate(lines):
         full = ''.join(str(n) for n in line)
-        # a line is Japanese when it has hiragana outside of a "zh｜ja" pair
-        line_ja = has_ja(re.sub(r'｜[^）)]*', '', full))
+        # a line is Japanese when it has hiragana outside of a "zh｜ja" pair,
+        # or when it is the 2nd line of a "中文<br>日本語" block（かなのない日本語の行。2026-12-17）
+        line_ja = has_ja(re.sub(r'｜[^）)]*', '', full)) or (
+            len(lines) == 2 and li == 1 and '｜' not in full and not has_ja(''.join(str(n) for n in lines[0])))
         for node in line:
             text = str(node)
             if not text.strip():
