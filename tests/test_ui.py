@@ -644,3 +644,10 @@ def test_footer_credit_only(page, base_url):
     assert not page.is_visible("#kana-source")
     page.click("footer details.foot summary")
     assert page.is_visible("#kana-source")
+
+
+def test_kana_note_list(page, base_url):
+    # 片仮名の注意は箇条書き（2026-12-17 上野先生指示）
+    open_app(page, base_url)
+    fill(page, "欧阳", "")
+    assert page.locator("#lane-cn ul.kana-note > li").count() == 5

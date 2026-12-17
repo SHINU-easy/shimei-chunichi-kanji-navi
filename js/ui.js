@@ -368,7 +368,7 @@ function renderResult() {
     </dl>
     ${multi.length ? `<p class="hint" lang="ja">${(l => bi(`姓の読みを本人に確かめてください：${l}`, `请向本人确认姓的读音：${l}`))(multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、'))}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
-    <p class="hint kana-note" lang="ja" style="color:var(--sub)">片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。ただし、①の日本の読みと②の中国語の音を字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。但是，如果把①的日语读音和②的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。</span></p>
+    <ul class="hint kana-note" lang="ja" style="color:var(--sub)"><li>片仮名は本人の聞こえ方に合わせて書き直せます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。</span></li><li>ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。<span class="zh" lang="zh-CN">拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。</span></li><li>①の日本の読みと②の中国語の音を字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。<span class="zh" lang="zh-CN">如果把①的日语读音和②的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。</span></li><li>混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。<span class="zh" lang="zh-CN">如果要混合，请确认本人是在了解其中道理之后作出的选择。</span></li><li>決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">决定以后，在所有场合都使用同一种片假名。</span></li></ul>  <!-- 箇条書きに（2026-12-17 上野先生指示） -->
     <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
