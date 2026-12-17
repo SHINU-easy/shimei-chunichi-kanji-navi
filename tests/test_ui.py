@@ -30,7 +30,7 @@ def test_traditional_input(page, base_url):
 def test_not_in_table(page, base_url):
     open_app(page, base_url)
     fill(page, "王", "𠀋")
-    assert "表にない字｜表中没有此字" in page.inner_text("#chars")
+    assert "表にない字\n表中没有此字" in page.inner_text("#chars")
     page.fill("input.py-manual", "ding")
     assert "ディン" in page.input_value("#kana-cn")
 
@@ -59,9 +59,10 @@ def test_hash_param(page, base_url):
 
 def test_bilingual(page, base_url):
     open_app(page, base_url)
-    for sel in ["h1", "label[for=sur]", "label[for=giv]"]:
+    # 日中併記は上下に（2026-12-17）：｜で区切らず、中国語は日本語の下の行
+    for sel, zh in [("h1", "姓名中日汉字导航"), ("label[for=sur]", "姓"), ("label[for=giv]", "名字")]:
         t = page.inner_text(sel)
-        assert "｜" in t, (sel, t)
+        assert "｜" not in t and "\n" in t and zh in t.split("\n", 1)[1], (sel, t)
     assert "保存も送信もしません" in page.inner_text("header") and "不会被保存" in page.inner_text("header")
 
 
@@ -583,3 +584,15 @@ def test_kawari_ji(page, base_url):
     assert "同じ字の別の形“叡”（人名用漢字）を使えます" in t and "代わりの字" in t and "戸籍に使える（人名用漢字）" in t
     fill(page, "雕", "")
     assert "彫" in page.inner_text("#lane-jp")
+
+
+def test_hiragana(page, base_url):
+    # 読みは片仮名だけを書き直し、平仮名はそれを写すだけ（2026-12-17）
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    assert page.inner_text("#hira-jp").strip() == page.input_value("#kana-jp").translate(
+        {c: c - 0x60 for c in range(0x30A1, 0x30F7)})
+    assert page.inner_text("#hira-cn").startswith("じゃん")
+    page.fill("#kana-jp", "チョウ　ギョクレン")
+    assert page.inner_text("#hira-jp") == "ちょう　ぎょくれん"
+    assert page.eval_on_selector("#hira-jp", "e => e.tagName") == "DD"

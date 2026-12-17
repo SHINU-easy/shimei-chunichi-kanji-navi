@@ -15,7 +15,10 @@ const edited = { cn: false, jp: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zh = s => `<span lang="zh-CN">${s}</span>`;
-const bi = (ja, cn) => ja === cn ? ja : `${ja}｜${zh(cn)}`;
+// 日中併記は ｜ で横に並べず、日本語の下に中国語を置く（2026-12-17 上野先生指示）
+const bi = (ja, cn) => ja === cn ? ja : `<span class="bi">${ja}<span class="zl" lang="zh-CN">${cn}</span></span>`;
+// 片仮名→平仮名（読みの欄は片仮名だけを書き直し、平仮名はそれを写すだけ。2026-12-17）
+const toHira = s => String(s ?? '').replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 // 中国語の表示の切り替え（简体｜繁體、2026-12-16）。選んだ表示は保存しない（アドレスの ?zh=tw だけ）
 let tw = false;
@@ -207,7 +210,9 @@ function printCard(st, fanName, sS, gS) {
     ${row('ピンイン', '拼音', esc(pinyinStandard(sS, gS, { double: st.double })), 'roman')}
     ${row('ローマ字（旅券）', '护照', esc(pinyinPassport(sS, gS, { double: st.double })), 'roman')}
     ${row('片仮名', '片假名', esc($('kana-cn').value), 'kana')}
+    ${row('ひらがな', '平假名', esc(toHira($('kana-cn').value)), 'kana')}
     ${jpOk ? row('日本の字・読み', '日本字形・读音', `${esc(st.sur.map(e => e.jp.c).join(''))}　${esc(st.giv.map(e => e.jp.c).join(''))}（${esc($('kana-jp').value)}）`) : ''}
+    ${jpOk ? row('ひらがな（日本の読み）', '平假名（日语读音）', esc(toHira($('kana-jp').value)), 'kana') : ''}
     ${jpOk ? row('ローマ字（日本の読み）', '罗马字（日语读音）', esc(kanaToRomaji($('kana-jp').value)), 'roman') : ''}`;
   window.addEventListener('afterprint', () => { card.innerHTML = ''; }, { once: true });
   window.print();
@@ -231,7 +236,7 @@ const POS = { '姓': ['姓', '姓'], '名': ['名', '名'], '人名': ['フル�
 function imeRefresh(st) {
   const cur = imeCurrent(st);
   $('ime-preview').innerHTML = cur.rows.map(([y, w, p]) =>
-    `<li><span class="y">${esc(y)}</span> → <span lang="zh-CN">${esc(w)}</span>（${bi(...POS[p])}）</li>`).join('')
+    `<li><span class="y">${esc(y)}</span> → <span lang="zh-CN">${esc(w)}</span>${bi(`（${POS[p][0]}）`, `（${POS[p][1]}）`)}</li>`).join('')
     + (cur.bad.length ? `<li class="bad">${bi(`使えないよみ：${esc(cur.bad.join('、'))}（ひらがな・全角の英数字にしてください）`, `不能使用的读音：${esc(cur.bad.join('、'))}（请改为平假名或全角字母数字）`)}</li>` : '');
   $('ime-save').disabled = $('ime-add').disabled = !cur.rows.length;
   $('ime-save-all').disabled = $('ime-clear').disabled = !ime.batch.length;
@@ -322,6 +327,7 @@ function renderResult() {
     <dl class="rows">
       <dt>日本の字<span class="zh" lang="zh-CN">日本字形</span></dt><dd>${jpChars(st.sur)}　${jpChars(st.giv)}</dd>
       <dt><label for="kana-jp">読み（書き直せます）<span class="zh" lang="zh-CN">日语读音（可修改）</span></label></dt><dd><input id="kana-jp" type="text"><button type="button" class="say" id="say-jp">${bi('日本語で聞く', '听日语')}</button></dd>
+      <dt>ひらがな<span class="zh" lang="zh-CN">平假名</span></dt><dd class="hira" id="hira-jp"></dd>
       <dt>ローマ字（パスポートの書き方）<span class="zh" lang="zh-CN">罗马字（日本护照的写法）</span></dt><dd class="roman" id="romaji-jp"></dd>
       <dt>戸籍<span class="zh" lang="zh-CN">日本户籍</span></dt><dd><ul class="marks">${allKoseki
         ? `<li class="ok">${bi('すべて戸籍に使える字', '全部可用于户籍')}</li>`
@@ -342,7 +348,7 @@ function renderResult() {
   </div>
   <div class="lane" id="lane-cn" lang="zh-CN">
     <h2 lang="ja">② 中国語のまま<small lang="zh-CN">保留中文写法：简体字・繁体字＋片假名</small></h2>
-    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（${bi('台湾の辞書では', '台湾的辞典读')} ${esc(capSyl(st.compoundTw.join('')))}）` : ''}</p>` : ''}
+    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi(`複姓（百家姓）として読みます：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（台湾の辞書では ${esc(capSyl(st.compoundTw.join('')))}）` : ''}`, `按复姓（《百家姓》）读：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（台湾的辞典读 ${esc(capSyl(st.compoundTw.join('')))}）` : ''}`)}</p>` : ''}
     <div class="plate">${cnPlate(st.sur)}${cnPlate(st.giv)}</div>
     <dl class="rows" lang="ja">
       ${tw ? `<dt>簡体字では<span class="zh" lang="zh-CN">简体字写法</span></dt><dd lang="zh-CN" class="nm">${esc(simpName(st.sur))}　${esc(simpName(st.giv))}</dd>`
@@ -351,9 +357,10 @@ function renderResult() {
         <button type="button" class="say" id="say-zh">${bi('中国語で聞く', '听中文')}</button></dd>
       <dt>パスポート<span class="zh" lang="zh-CN">护照写法</span></dt><dd class="roman">${esc(pinyinPassport(sS, gS, { double: st.double }))}</dd>
       <dt><label for="kana-cn">片仮名（書き直せます）<span class="zh" lang="zh-CN">片假名（可修改）</span></label></dt><dd><input id="kana-cn" type="text"><button type="button" class="say" id="say-kana-cn">${bi('片仮名を聞く', '听片假名')}</button></dd>
+      <dt>ひらがな<span class="zh" lang="zh-CN">平假名</span></dt><dd class="hira" id="hira-cn"></dd>
       <dt>在留カードの字（推定）<span class="zh" lang="zh-CN">在留卡上的字（推测）</span></dt><dd lang="ja">${esc(zairyu(st.sur))}　${esc(zairyu(st.giv))}</dd>
     </dl>
-    ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
+    ${multi.length ? `<p class="hint" lang="ja">${(l => bi(`姓の読みを本人に確かめてください：${l}`, `请向本人确认姓的读音：${l}`))(multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、'))}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
     <p class="hint kana-note" lang="ja" style="color:var(--sub)">片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。ただし、①の日本の読みと②の中国語の音を字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。但是，如果把①的日语读音和②的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。</span></p>
     <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
@@ -375,7 +382,8 @@ function renderResult() {
     jp: e.view ? [...e.view.jp.flatMap(j => [...j.on, ...j.kun, ...j.kun.map(k => k.split('-')[0])]).map(readingToKatakana), ...(e.sk ? e.sk.rds : [])] : [],
   }));
   const mix = (inp, out) => { $(out).innerHTML = mixNote(mixedReading(inp.value, mixItems), mixItems); };
-  kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); });
+  const hira = () => { $('hira-jp').textContent = toHira(kj.value); $('hira-cn').textContent = toHira(kc.value); }; // 平仮名は片仮名を写すだけ
+  kc.addEventListener('input', () => { edited.cn = true; renderResult.lastCn = kc.value; mix(kc, 'mix-cn'); hira(); });
   const rj = () => {
     // 読みが決まっていない字（？）があるときは、ローマ字を出さずに読みを決めるよう促す（2026-12-16 上野先生選択。2026-12-17 文を「日本でふつうに使う読みがない字」に変えた）
     if (/[?？]/.test(kj.value)) {
@@ -394,8 +402,8 @@ function renderResult() {
         + `<span class="zh" lang="zh-CN"><b>请注意罗马字的读法</b>：“ん”后面接元音或“や、ゆ、よ”时，日本护照的黑本式罗马字不加隔音符号，直接写成 <span class="roman">${esc(r)}</span>，可能被读成别的音（例：シンウ写作 SHINU，也可以读成“死ぬ”〔死〕）。请确认写成罗马字后会被怎样读。</span>`
       : '');
   };
-  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); });
-  rj(); mix(kc, 'mix-cn'); mix(kj, 'mix-jp');
+  kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); hira(); });
+  rj(); mix(kc, 'mix-cn'); mix(kj, 'mix-jp'); hira();
   imeWire(st);
   return st;
 }
@@ -455,8 +463,8 @@ function charBlock(e, heading) {
       <div class="field"><label>${bi('読み', '读音')}</label>${pyField}</div>
       ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f nm" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
       ${e.fans && e.fans.length > 1 ? `<div class="field"><label>${bi('繁体字で書くとき', '写成繁体字时')}</label><select class="fan-pick" data-key="${esc(e.key)}" lang="zh-TW" aria-label="繁体字｜繁体字">${e.fans.map((f, i) => `<option value="${i}"${f === e.fan ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></div>` : ''}
-      ${v.yi.length ? `<p class="forms">${bi('異体字', '异体字')}：<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span></p>` : ''}
-      <ul class="marks"><li class="est">${bi('在留カード（推定）', '在留卡（推测）')}：${esc(v.zairyu.join('、') || e.simp)}</li></ul>
+      ${v.yi.length ? `<p class="forms">${(l => bi(`異体字：${l}`, `异体字：${l}`))(`<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span>`)}</p>` : ''}
+      <ul class="marks"><li class="est">${(l => bi(`在留カード（推定）：${l}`, `在留卡（推测）：${l}`))(esc(v.zairyu.join('、') || e.simp))}</li></ul>
       ${v.zairyuWhy ? `<p class="forms"><small>${esc(v.zairyuWhy)}</small></p>` : ''}
       ${e.from && data.alt && data.alt[e.from] ? `<p class="forms"><small>${bi(`入力の「${esc(e.from)}」は “${esc(data.alt[e.from].join('”“'))}” のこともあります`, `输入的“${esc(e.from)}”也可能是“${esc(data.alt[e.from].join('”“'))}”`)}</small></p>` : ''}
     </div>
