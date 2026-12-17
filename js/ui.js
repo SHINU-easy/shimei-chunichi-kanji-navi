@@ -97,7 +97,7 @@ function sankoOf(simp) {
     const usual = uniq([...y.on, ...y.kun].map(readingToKatakana));
     const ref = uniq(y.ref.map(readingToKatakana)).filter(r => !usual.includes(r));
     const rds = usual.length ? [...usual, ...ref] : ['', ...ref];
-    return { ok: true, rds, refStart: usual.length || 1 };
+    return { ok: true, rds, refStart: usual.length || 1, c: y.c };  // c：日本での字形と違う字で読みを引いた字（2026-12-17）
   }
   const r = simp && sanko[simp];
   return r ? { ok: false, c: r.c, rds: uniq([...r.on, ...r.kun].map(readingToKatakana)), refStart: 0 } : null;
@@ -441,8 +441,9 @@ function charBlock(e, heading) {
       : e.sk ? `<div class="field"><label>${bi('日本での字形', '日本的字形')}</label><span class="nojp-c">${esc(e.zr)}</span></div>
       <div class="field"><label>${e.sk.ok ? bi('日本の読み（音・訓）', '日语读音（音读・训读）') : bi('日本の読み（参考）', '日语读音（参考）')}</label>${rdField}</div>
       <p class="forms"><small>${e.sk.ok
-        ? (e.sk.rds[0] === '' ? bi('日本でふつうに使う読みはありません。「（参考）」は Unihan（Unicode の漢字データ）にある読みです。', '在日本没有常用的读音。标“（参考）”的是 Unihan（Unicode 汉字数据库）中的读音。')
+        ? (e.sk.rds[0] === '' ? (e.sk.rds.length > 1 ? bi('日本でふつうに使う読みはありません。「（参考）」は Unihan（Unicode の漢字データ）にある読みです。', '在日本没有常用的读音。标“（参考）”的是 Unihan（Unicode 汉字数据库）中的读音。') : bi('日本でふつうに使う読みはありません。', '在日本没有常用的读音。'))
           : e.sk.rds.length > e.sk.refStart ? bi('「（参考）」は、ふだんは使わない読みです（Unihan にある読み）。', '标“（参考）”的是平时不用的读音（Unihan 中的读音）。') : '')
+          + (e.sk.c && e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')
         : bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。') + (e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')}</small></p>` : ''}
       <ul class="marks">${jpMark}${mergedMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}

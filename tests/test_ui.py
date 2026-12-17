@@ -545,6 +545,10 @@ def test_sanko_yomi(page, base_url):
     html = page.content()  # 読みを選ぶ欄（select）の中身
     assert "ギュウ（参考）" in html and "ふだんの読みなし" in html
     assert page.locator("#lane-jp .nojp-c").count() == 2
+    # 日本での字形と違う字で読みを引いた字は、その字を出す（2026-12-17）
+    fill(page, "王", "巅")
+    assert page.input_value("#kana-jp") == "オウ　テン"
+    assert "“巓”の読み" in page.content()
     # Unihan にも読みのない字（“垮”）は「？」
     fill(page, "王", "垮")
     assert "？" in page.inner_text("#lane-jp")
