@@ -144,7 +144,7 @@ def build(tc):
     h1 = soup.find('h1')
     p = h1.find_next_sibling('p')                      # "Dec 16, 2026 · @…"
     p.clear(); p['class'] = 'byline'
-    p.append("2026年12月16日　上野振宇（Shin'u UENO）")
+    p.append("2026年12月17日　上野振宇（Shin'u UENO）")  # 2026-12-17 今のアプリに合わせて改訂
     toc_title = p.find_next_sibling('p')               # 目录｜目次
     nxt = toc_title.find_next_sibling()
     while nxt is not None and nxt.name == 'p' and nxt.find('a', href=re.compile('^#')) and len(nxt.get_text()) == len(nxt.find('a').get_text()):

@@ -8,6 +8,9 @@
 3. PDF を作る：`pip install opencc-python-reimplemented beautifulsoup4 playwright` のあと `python3 build.py && python3 print_pdf.py family_sc family_tc`
 4. `out/family_sc.pdf`・`out/family_tc.pdf` を `docs/` の2つの PDF と差し替える。
 
+画面の写真は `python3 shots.py` で撮ります（簡体字表示と繁体字表示。出力先は shots.py の OUT）。保護者向けの Doc に簡体字の写真を、`media_tw/` に繁体字の写真（image2＝入力欄、image3＝字ごとに確かめる、image4＝名前全体で、image5＝説明、image6＝名前カード）を入れます（2026-12-17）。\
+画面截图用 `python3 shots.py` 拍摄。
+
 繁体字版の画面の見本とアプリの QR コードは `media_tw/`（アプリを `?zh=tw` で開いて撮ったもの）を使い、アプリへのリンクに `?zh=tw` を付けます。\
 繁体字版用 `media_tw/` 中繁体显示的截图和带 `?zh=tw` 的二维码。
 
