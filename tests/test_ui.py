@@ -572,3 +572,14 @@ def test_yomi_adopted(page, base_url):
     page.fill("#kana-jp", "オウ　シュツ")
     page.dispatch_event("#kana-jp", "input")
     assert page.inner_text("#romaji-jp") == "O SHUTSU"
+
+
+def test_kawari_ji(page, base_url):
+    # 代わりの字（同じ字の別の形）：睿→叡、雕→彫（2026-12-17 上野先生「1A」）
+    open_app(page, base_url)
+    fill(page, "王", "睿")
+    assert "王\u3000叡" in page.inner_text("#lane-jp") and "すべて戸籍に使える字" in page.inner_text("#lane-jp")
+    t = page.inner_text("#chars")
+    assert "同じ字の別の形“叡”（人名用漢字）を使えます" in t and "代わりの字" in t and "戸籍に使える（人名用漢字）" in t
+    fill(page, "雕", "")
+    assert "彫" in page.inner_text("#lane-jp")

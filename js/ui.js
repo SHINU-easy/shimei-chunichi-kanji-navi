@@ -417,13 +417,15 @@ function charBlock(e, heading) {
     : `<span lang="zh-CN">${esc(e.py)}</span>`;
   const fan = v.tilde ? [e.simp, ...v.fan.filter(f => f !== e.simp)] : v.fan;
   const jpField = v.jp.length > 1
-    ? `<select class="jp-pick" data-key="${esc(e.key)}" aria-label="日本の字｜日本字形">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}${j.m ? '・別の字' : ''}）</option>`).join('')}</select>`
+    ? `<select class="jp-pick" data-key="${esc(e.key)}" aria-label="日本の字｜日本字形">${v.jp.map((j, i) => `<option value="${i}"${j === e.jp ? ' selected' : ''}>${esc(j.c)}（${esc(j.k || '戸籍に使えない')}${j.m ? '・別の字' : ''}${j.a ? '・代わりの字' : ''}）</option>`).join('')}</select>`
     : (v.jp[0] ? `<span>${esc(v.jp[0].c)}</span>` : '');
   const rdField = e.rds.length > 1
     ? `<select class="rd-pick" data-key="${esc(e.key)}" aria-label="日本の読み｜日语读音">${e.rds.map((r, i) => `<option value="${i}"${r === e.rd ? ' selected' : ''}>${esc(rdLabel(e, r, i))}</option>`).join('')}</select>`
     : `<span>${esc(e.rd)}</span>`;
   const mergedMark = e.jp && e.jp.m
     ? `<li class="info">${bi('簡体字では同じ字になる別の字', '简化后合并为同一个字的另一个字')}</li>` : '';
+  const kwMark = e.jp && e.jp.a
+    ? `<li class="info">${bi('代わりの字（同じ字の別の形）', '替代字（同一个字的另一种字形）')}</li>` : '';
   const jpMark = !e.jp
     ? `<li class="no">${bi('日本の常用漢字・人名用漢字にない字', '不在日本常用汉字、人名用汉字中')}</li>`
     : e.jp.k ? `<li class="ok">${bi(`戸籍に使える（${e.jp.k === '常用' ? '常用漢字' : '人名用漢字'}）`, `可用于户籍（${e.jp.k === '常用' ? '常用汉字' : '人名用汉字'}）`)}</li>`
@@ -445,7 +447,7 @@ function charBlock(e, heading) {
           : e.sk.rds.length > e.sk.refStart ? bi('「（参考）」は、ふだんは使わない読みです（Unihan にある読み）。', '标“（参考）”的是平时不用的读音（Unihan 中的读音）。') : '')
           + (e.sk.c && e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')
         : bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。') + (e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')}</small></p>` : ''}
-      <ul class="marks">${jpMark}${mergedMark}</ul>
+      <ul class="marks">${jpMark}${mergedMark}${kwMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
     </div>
     <div class="col">

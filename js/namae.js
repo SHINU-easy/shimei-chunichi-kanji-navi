@@ -95,6 +95,15 @@ export function charView(simp, data, role) {
     koseki = jp.some(j => j.k);
     if (r.surname.why) notes.push({ ja: r.surname.why, zh: r.surname.why_zh || '' });
   }
+  if (!jp.length && r.kw && r.kw.length && !(role === 'surname' && r.surname)) {
+    // 代わりの字（同じ字の別の形。2026-12-17 上野先生「1A」）：日本の戸籍に使えない簡体字（睿など）に、使える字（叡）を出す
+    jp = r.kw.map(j => ({ ...j, a: true }));
+    koseki = true;
+    const L = jp.map(j => `“${j.c}”（${j.k === '常用' ? '常用漢字' : '人名用漢字'}）`);
+    const Z = jp.map(j => `“${j.c}”（${j.k === '常用' ? '常用汉字' : '人名用汉字'}）`);
+    notes.push({ ja: `“${simp}”は日本の戸籍に使えませんが、同じ字の別の形${L.join('・')}を使えます`,
+                 zh: `“${simp}”不能用于日本户籍，但可以用同一个字的另一种字形${Z.join('、')}` });
+  }
   // 姓の字形補正の説明は姓だけの注意なので、名のときは出さない
   if (r.note && !notes.some(n => n.ja === r.note) && !(role !== 'surname' && r.surname && r.note === r.surname.why))
     notes.push({ ja: r.note, zh: r.note_zh || '' });
