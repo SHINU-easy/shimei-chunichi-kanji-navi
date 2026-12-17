@@ -535,17 +535,17 @@ def test_sections_fold(page, base_url):
 
 
 def test_sanko_yomi(page, base_url):
-    # 戸籍に使えない字も、Unihan の参考の読みを出す（2026-12-16 上野先生選択。確認前の「参考」）
+    # 戸籍に使えない字の読みは、2026-12-17 に全字を確かめ終わった（sanko_yomi.json は空）。
+    # “圾”は「ふだんの読みなし」で採用し、Unihan の読みは「（参考）」として選べる
     open_app(page, base_url)
-    # 名の字は、まだ確認していない字（sanko_yomi.json にある字）にする。
-    # 読みの案は第11回（2026-12-17）で全部の回を採用したので、先生の調べ待ちの字“圾”を使う（調べ待ちが終わったら替える）
     fill(page, "邓", "圾")
-    assert page.input_value("#kana-jp") == "トウ　ギュウ"
-    assert page.inner_text("#romaji-jp") == "TO GYU"
-    t = page.inner_text("#lane-jp")
-    assert "鄧" in t and "？" not in t and "読みは参考です" in t and "帰化して、同じ読みの別の字" in t
+    assert page.input_value("#kana-jp") == "トウ　？"
+    lane = page.locator("#lane-jp")
+    assert "鄧" in lane.inner_text()
+    html = page.content()  # 読みを選ぶ欄（select）の中身
+    assert "ギュウ（参考）" in html and "ふだんの読みなし" in html
     assert page.locator("#lane-jp .nojp-c").count() == 2
-    # Unihan に読みのない字（“垮”）は、これまでどおり「？」
+    # Unihan にも読みのない字（“垮”）は「？」
     fill(page, "王", "垮")
     assert "？" in page.inner_text("#lane-jp")
     assert "赤い字と？の字" not in page.inner_text("#lane-jp")  # 王は戸籍に使える字なので赤い字はない
