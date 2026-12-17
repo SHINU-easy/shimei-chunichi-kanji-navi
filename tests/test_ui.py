@@ -538,10 +538,10 @@ def test_sanko_yomi(page, base_url):
     # 戸籍に使えない字も、Unihan の参考の読みを出す（2026-12-16 上野先生選択。確認前の「参考」）
     open_app(page, base_url)
     # 名の字は、まだ確認していない字（sanko_yomi.json にある字）にする。
-    # 瑜は読みの案の第6回（2026-12-17）で採用されたので、序号の最後のほうの“褕”に替えた（第11回で採用したら、また替える）
-    fill(page, "邓", "褕")
-    assert page.input_value("#kana-jp") == "トウ　ユ"
-    assert page.inner_text("#romaji-jp") == "TO YU"
+    # 読みの案は第11回（2026-12-17）で全部の回を採用したので、先生の調べ待ちの字“圾”を使う（調べ待ちが終わったら替える）
+    fill(page, "邓", "圾")
+    assert page.input_value("#kana-jp") == "トウ　ギュウ"
+    assert page.inner_text("#romaji-jp") == "TO GYU"
     t = page.inner_text("#lane-jp")
     assert "鄧" in t and "？" not in t and "読みは参考です" in t and "帰化して、同じ読みの別の字" in t
     assert page.locator("#lane-jp .nojp-c").count() == 2
