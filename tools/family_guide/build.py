@@ -85,7 +85,7 @@ def tag_block(soup, block, tc):
         full = ''.join(str(n) for n in line)
         # a line is Japanese when it has hiragana outside of a "zh｜ja" pair,
         # or when it is the 2nd line of a "中文<br>日本語" block（かなのない日本語の行。2026-12-17）
-        line_ja = has_ja(re.sub(r'｜[^）)]*', '', full)) or (
+        line_ja = has_ja(re.sub(r'｜[^）)]*', '', full)) or full.lstrip().startswith('『') or (  # 日本の書名で始まる欄（書名にリンクあり。2026-12-17）
             len(lines) == 2 and li == 1 and '｜' not in full and not has_ja(''.join(str(n) for n in lines[0])))
         for node in line:
             text = str(node)
