@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # js/ui.js の RUN と同じにする
 RUN = re.compile('[　-〿㐀-鿿！-／：-＠［-｀｛-･“”‘’…—・]+')
 KANA = re.compile('[\u3041-\u3096\u30a1-\u30fa\u30fc]')  # ・（中点）は中国語にも使うので除く
-KEEP = re.compile(r'“[^”]{1,2}”|窗口|“打印姓名卡”|中国語音節表記')  # 例の字・窓口・ボタン名・日本の書名
+KEEP = re.compile(r'“[^”]{1,2}”|窗口|“打印姓名卡”|中国語音節表記|漢字辞典')  # 例の字・窓口・ボタン名・日本の書名
 AFTER = [('臺灣', '台灣'), ('二維碼', 'QR碼'), ('繼承語', '傳承語'), ('專案', '項目'), ('檔案', '文件')]
 cc = OpenCC('s2twp')
 
