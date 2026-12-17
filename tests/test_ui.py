@@ -528,7 +528,7 @@ def test_sections_fold(page, base_url):
     page.click("#eikyo details.fold >> nth=9 >> summary")   # 作者の考えを開く
     assert page.is_visible("#eikyo li.own >> nth=0")
     page.click("#fold-all-open")
-    assert page.locator("details.fold[open]").count() == n
+    assert page.locator("details.fold[open]").count() == n + 1  # 足もとの出典（2026-12-17）も開く
     page.click("#fold-all-close")
     assert page.locator("details.fold[open]").count() == 0
     page.click("a[href='#riyuu']")                           # 「作った理由」へのリンクで開く
@@ -635,3 +635,12 @@ def test_form_side_by_side_on_phone(page, base_url):
     a = page.locator("#sur").bounding_box()
     b = page.locator("#giv").bounding_box()
     assert abs(a["y"] - b["y"]) < 2 and b["x"] > a["x"] + a["width"]
+
+
+def test_footer_credit_only(page, base_url):
+    # 足もとはクレジットだけを見せ、出典などは開閉できる（2026-12-17 上野先生指示）
+    open_app(page, base_url)
+    assert page.is_visible("footer >> text=© 上野振宇")
+    assert not page.is_visible("#kana-source")
+    page.click("footer details.foot summary")
+    assert page.is_visible("#kana-source")
