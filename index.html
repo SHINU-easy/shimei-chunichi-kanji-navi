@@ -30,7 +30,18 @@ body{margin:0}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
 .zh{display:block;color:var(--sub);font-size:.88em;line-height:1.5}
 .zl{display:block;font-size:.92em}
-.whylink a{display:inline-block;margin:0 1.4em .45em 0;vertical-align:top}  /* 日中併記：日本語の下に中国語（2026-12-17） */
+.whylink a{display:inline-block;margin:0 1.4em .45em 0;vertical-align:top}
+/* 手引きはダウンロードのアイコンつきの項目に（2026-12-17 上野先生指示） */
+.guides{margin:.6em 0 0}
+.guides-h{font-size:.92rem;margin:0 0 .4em;font-weight:700}
+.guides-h .zl{font-weight:400;color:var(--sub)}
+.guide-list{display:flex;flex-wrap:wrap;gap:8px 10px;list-style:none;margin:0;padding:0}
+.guide-list a.dl{display:flex;align-items:center;gap:.6em;padding:.5em .8em;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-decoration:none;font-size:.92rem;line-height:1.35}
+.guide-list a.dl:hover{border-color:var(--ai);background:var(--ai-soft)}
+.guide-list .dl-ic{flex:none;width:1.6em;height:1.6em;color:var(--ai)}
+.guide-list .dl-t .zl{color:var(--sub)}
+.guide-list .dl-f{flex:none;font:600 .7rem var(--ja);color:#fff;background:var(--akane);border-radius:4px;padding:.15em .4em;margin-left:auto}
+@media (max-width:760px){.guide-list li{flex:1 1 100%}}  /* 日中併記：日本語の下に中国語（2026-12-17） */
 header h1 .zl{font-size:.7em;font-weight:400;color:var(--sub)}
 h2 .zl,h3 .zl{font-weight:400}
 #eikyo .adv .no::after,#eikyo .pred .no::after,#eikyo .own .no::after{white-space:pre;display:inline-block;vertical-align:top;line-height:1.3}
@@ -201,7 +212,9 @@ footer details.foot>summary>h3{font-size:.88rem;font-weight:600;margin:.3em 0;co
   <h1>氏名の中日漢字ナビ<span class="zl" lang="zh-CN">姓名中日汉字导航</span></h1>
   <p>日本で使う名前の書き方を、2つの道から考えます。日本の漢字に変えるか、中国語のまま書くか、本人が選べるように並べて見せます。
     <span class="zh" lang="zh-CN">从两种方式思考在日本使用的姓名写法：改用日本汉字，或保留中文写法。两种写法并排显示，由本人选择。</span></p>
-  <p class="whylink"><a href="#riyuu">このアプリを作った理由<span class="zl" lang="zh-CN">开发本应用的原因</span></a><a href="#eikyo">書き方の選び方で何が変わるか<span class="zl" lang="zh-CN">不同写法的影响</span></a><a id="guide-pdf" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download>教員向けの手引き（PDF）<span class="zl" lang="zh-CN">教师指南（PDF）</span></a><a id="guide-pdf-family" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download>児童・生徒と保護者向けの手引き（PDF）<span class="zl" lang="zh-CN">学生和家长用指南（简体字）（PDF）</span></a><a id="guide-pdf-family-tw" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download>同・繁体字版（PDF）<span class="zl" lang="zh-TW">學生和家長用指南（繁體字）（PDF）</span></a></p>
+  <p class="whylink"><a href="#riyuu">このアプリを作った理由<span class="zl" lang="zh-CN">开发本应用的原因</span></a><a href="#eikyo">書き方の選び方で何が変わるか<span class="zl" lang="zh-CN">不同写法的影响</span></a></p>
+  <div class="guides"><h2 class="guides-h">手引き（ダウンロード）<span class="zl" lang="zh-CN">使用指南（下载）</span></h2>
+  <ul class="guide-list"><li><a id="guide-pdf" class="dl" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download><svg class="dl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-t">教員向け<span class="zl" lang="zh-CN">教师用</span></span><span class="dl-f">PDF</span></a></li><li><a id="guide-pdf-family" class="dl" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download><svg class="dl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-t">児童・生徒と保護者向け<span class="zl" lang="zh-CN">学生和家长用指南（简体字）</span></span><span class="dl-f">PDF</span></a></li><li><a id="guide-pdf-family-tw" class="dl" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download><svg class="dl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-t">児童・生徒と保護者向け（繁体字）<span class="zl" lang="zh-TW">學生和家長用指南（繁體字）</span></span><span class="dl-f">PDF</span></a></li></ul></div>
   <p class="zhswitch" role="group" aria-label="中国語の字｜中文字体"><span>中国語の字：<span class="zl" lang="zh">中文：</span></span><button type="button" id="zh-cn" lang="zh-Hans" aria-pressed="true">简体</button><button type="button" id="zh-tw" lang="zh-Hant" aria-pressed="false">繁體</button></p>
   <p class="privacy"><span>入力した名前は保存も送信もしません。<span class="zh" lang="zh-CN">输入的姓名不会被保存，也不会被发送。</span></span></p>
 </header>

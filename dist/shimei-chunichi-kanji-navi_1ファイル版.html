@@ -30,7 +30,18 @@ body{margin:0}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
 .zh{display:block;color:var(--sub);font-size:.88em;line-height:1.5}
 .zl{display:block;font-size:.92em}
-.whylink a{display:inline-block;margin:0 1.4em .45em 0;vertical-align:top}  /* 日中併記：日本語の下に中国語（2026-12-17） */
+.whylink a{display:inline-block;margin:0 1.4em .45em 0;vertical-align:top}
+/* 手引きはダウンロードのアイコンつきの項目に（2026-12-17 上野先生指示） */
+.guides{margin:.6em 0 0}
+.guides-h{font-size:.92rem;margin:0 0 .4em;font-weight:700}
+.guides-h .zl{font-weight:400;color:var(--sub)}
+.guide-list{display:flex;flex-wrap:wrap;gap:8px 10px;list-style:none;margin:0;padding:0}
+.guide-list a.dl{display:flex;align-items:center;gap:.6em;padding:.5em .8em;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-decoration:none;font-size:.92rem;line-height:1.35}
+.guide-list a.dl:hover{border-color:var(--ai);background:var(--ai-soft)}
+.guide-list .dl-ic{flex:none;width:1.6em;height:1.6em;color:var(--ai)}
+.guide-list .dl-t .zl{color:var(--sub)}
+.guide-list .dl-f{flex:none;font:600 .7rem var(--ja);color:#fff;background:var(--akane);border-radius:4px;padding:.15em .4em;margin-left:auto}
+@media (max-width:760px){.guide-list li{flex:1 1 100%}}  /* 日中併記：日本語の下に中国語（2026-12-17） */
 header h1 .zl{font-size:.7em;font-weight:400;color:var(--sub)}
 h2 .zl,h3 .zl{font-weight:400}
 #eikyo .adv .no::after,#eikyo .pred .no::after,#eikyo .own .no::after{white-space:pre;display:inline-block;vertical-align:top;line-height:1.3}
@@ -201,7 +212,9 @@ footer details.foot>summary>h3{font-size:.88rem;font-weight:600;margin:.3em 0;co
   <h1>氏名の中日漢字ナビ<span class="zl" lang="zh-CN">姓名中日汉字导航</span></h1>
   <p>日本で使う名前の書き方を、2つの道から考えます。日本の漢字に変えるか、中国語のまま書くか、本人が選べるように並べて見せます。
     <span class="zh" lang="zh-CN">从两种方式思考在日本使用的姓名写法：改用日本汉字，或保留中文写法。两种写法并排显示，由本人选择。</span></p>
-  <p class="whylink"><a href="#riyuu">このアプリを作った理由<span class="zl" lang="zh-CN">开发本应用的原因</span></a><a href="#eikyo">書き方の選び方で何が変わるか<span class="zl" lang="zh-CN">不同写法的影响</span></a><a id="guide-pdf" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download>教員向けの手引き（PDF）<span class="zl" lang="zh-CN">教师指南（PDF）</span></a><a id="guide-pdf-family" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download>児童・生徒と保護者向けの手引き（PDF）<span class="zl" lang="zh-CN">学生和家长用指南（简体字）（PDF）</span></a><a id="guide-pdf-family-tw" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download>同・繁体字版（PDF）<span class="zl" lang="zh-TW">學生和家長用指南（繁體字）（PDF）</span></a></p>
+  <p class="whylink"><a href="#riyuu">このアプリを作った理由<span class="zl" lang="zh-CN">开发本应用的原因</span></a><a href="#eikyo">書き方の選び方で何が変わるか<span class="zl" lang="zh-CN">不同写法的影响</span></a></p>
+  <div class="guides"><h2 class="guides-h">手引き（ダウンロード）<span class="zl" lang="zh-CN">使用指南（下载）</span></h2>
+  <ul class="guide-list"><li><a id="guide-pdf" class="dl" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download><svg class="dl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-t">教員向け<span class="zl" lang="zh-CN">教师用</span></span><span class="dl-f">PDF</span></a></li><li><a id="guide-pdf-family" class="dl" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download><svg class="dl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-t">児童・生徒と保護者向け<span class="zl" lang="zh-CN">学生和家长用指南（简体字）</span></span><span class="dl-f">PDF</span></a></li><li><a id="guide-pdf-family-tw" class="dl" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download><svg class="dl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl-t">児童・生徒と保護者向け（繁体字）<span class="zl" lang="zh-TW">學生和家長用指南（繁體字）</span></span><span class="dl-f">PDF</span></a></li></ul></div>
   <p class="zhswitch" role="group" aria-label="中国語の字｜中文字体"><span>中国語の字：<span class="zl" lang="zh">中文：</span></span><button type="button" id="zh-cn" lang="zh-Hans" aria-pressed="true">简体</button><button type="button" id="zh-tw" lang="zh-Hant" aria-pressed="false">繁體</button></p>
   <p class="privacy"><span>入力した名前は保存も送信もしません。<span class="zh" lang="zh-CN">输入的姓名不会被保存，也不会被发送。</span></span></p>
 </header>
@@ -809,6 +822,7 @@ const ZH_TW = {
 "作者本人的家系中，也有四分之三源自中国。作者的祖母是“中国残留妇人”（战后留在中国的日本女性），作者两岁时随家人回到日本。姓“上野”继承自祖母家，名“振宇”是父母用中文起的名字，用日语读作“": "作者本人的家系中，也有四分之三源自中國。作者的祖母是“中國殘留婦人”（戰後留在中國的日本女性），作者兩歲時隨家人回到日本。姓“上野”繼承自祖母家，名“振宇”是父母用中文起的名字，用日語讀作“",
 "作者的话": "作者的話",
 "作者（上野振宇）对这种状况深感忧虑，于是制作了这个应用，作为本人、家人和教师一起思考的工具。作者希望，即使在没有中文专家的学校，有中国背景的孩子也能在比较汉字、片假名、罗马字和中文发音之后，选出适合自己的名字。": "作者（上野振宇）對這種狀況深感憂慮，於是製作了這個應用程式，作為本人、家人和教師一起思考的工具。作者希望，即使在沒有中文專家的學校，有中國背景的孩子也能在比較漢字、片假名、羅馬字和中文發音之後，選出適合自己的名字。",
+"使用指南（下载）": "使用指南（下載）",
 "使用繁体字地区的人，也可以保留繁体字的名字（本应用": "使用繁體字地區的人，也可以保留繁體字的名字（本應用程式",
 "便于直接使用（如果是户籍可用的字）": "便於直接使用（如果是戶籍可用的字）",
 "保存": "儲存",
@@ -851,7 +865,6 @@ const ZH_TW = {
 "台湾": "台灣",
 "台湾的辞典（教育部《重编国语辞典修订本》）读": "台灣的辭典（教育部《重編國語辭典修訂本》）讀",
 "合衆国日本国大使館「外国式氏名表記": "合眾國日本國大使館「外國式氏名錶記",
-"同・繁体字版（": "同・繁體字版（",
 "名前全体": "名前全體",
 "名字中的“杰”，在台湾、香港也有很多人写作“杰”。请以本人护照、身份证上的字为准。在留卡（正字检索）为“杰”。“杰”不在日本的常用汉字、人名用汉字中，办理归化手续时需要另选“傑”等字（归化用字的限制依据行政书士的解说，尚未核实一手资料）。": "名字中的“杰”，在台灣、香港也有很多人寫作“杰”。請以本人護照、身份證上的字為準。在留卡（正字檢索）為“杰”。“杰”不在日本的常用漢字、人名用漢字中，辦理歸化手續時需要另選“傑”等字（歸化用字的限制依據行政書士的解說，尚未核實一手資料）。",
 "名字是从家人那里继承来的，也代表着自己。来自中国、台湾等地的人，为了守护自己的身份认同（自我与根源），特意在日本保留中文的字和读音生活，是一个重要而正当的选择。": "名字是從家人那裡繼承來的，也代表著自己。來自中國、台灣等地的人，為了守護自己的身份認同（自我與根源），特意在日本保留中文的字和讀音生活，是一個重要而正當的選擇。",
@@ -940,7 +953,7 @@ const ZH_TW = {
 "学校・職場・銀行": "學校・職場・銀行",
 "学校・銀行": "學校・銀行",
 "学校教育和个人学习可以自由使用。用于商业目的时，请事先告知上野振宇。": "學校教育和個人學習可以自由使用。用於商業目的時，請事先告知上野振宇。",
-"学生和家长用指南（简体字）（": "學生和家長用指南（簡體字）（",
+"学生和家长用指南（简体字）": "學生和家長用指南（簡體字）",
 "学籍番号": "學籍番號",
 "学習": "學習",
 "家人和朋友在中国的叫法（中文发音）会与在日本的读法不同。最好在本人认可、并与家人商量后再决定。": "家人和朋友在中國的叫法（中文發音）會與在日本的讀法不同。最好在本人認可、並與家人商量後再決定。",
@@ -994,7 +1007,7 @@ const ZH_TW = {
 "改用日本汉字和日语读音": "改用日本漢字和日語讀音",
 "改用日本汉字，读音也用日语音读・训读": "改用日本漢字，讀音也用日語音讀・訓讀",
 "改用日本汉字：日本字形＋日语读音": "改用日本漢字：日本字形＋日語讀音",
-"教师指南（": "教師指南（",
+"教师用": "教師用",
 "教师用：在": "教師用：在",
 "整个名字": "整個名字",
 "文件只保存在本设备上，不会发送到任何地方。关闭页面后列表会消失。文件内容是学生的姓名，登记完成后请删除文件。操作步骤见教师指南的附录。": "文件只儲存在本裝置上，不會傳送到任何地方。關閉頁面後列表會消失。文件內容是學生的姓名，登記完成後請刪除文件。操作步驟見教師指南的附錄。",
@@ -1238,6 +1251,7 @@ const ZH_TW = {
 "（簡体字": "（簡體字",
 "（簡体字・繁体字＋中国語": "（簡體字・繁體字＋中國語",
 "（簡体字＋片仮名）」": "（簡體字＋片仮名）」",
+"（繁体字）": "（繁體字）",
 "（聚集、凑合）的意思只有部分重合。": "（聚集、湊合）的意思只有部分重合。",
 "（蕭）。请向本人确认。": "（蕭）。請向本人確認。",
 "（说明第": "（說明第",
