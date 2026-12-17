@@ -20,7 +20,7 @@ def cell(c, tag='td'):
 def cmp_table(body):
     rows = [[c.strip() for c in r.strip().strip('|').split(' | ')] for r in body.splitlines() if r.startswith('| ') and not r.startswith('|---')]
     head, rest = rows[0], rows[1:]
-    zh_head = {'観点': '方面', '① 中国語のまま': '① 保留中文写法', '② 日本の漢字と日本語の読み': '② 改用日本汉字和日语读音', '混ぜた読み': '混合读法'}
+    zh_head = {'観点': '方面', '② 中国語のまま': '② 保留中文写法', '① 日本の漢字と日本語の読み': '① 改用日本汉字和日语读音', '混ぜた読み': '混合读法'}
     th = ''.join(cell(f'{h} // {zh_head.get(h, "")}', 'th') for h in head)
     trs = ''.join('<tr>' + cell(r[0], 'th') + ''.join(cell(c) for c in r[1:]) + '</tr>' for r in rest)
     return f'<div class="cmp-wrap"><table class="cmp"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'

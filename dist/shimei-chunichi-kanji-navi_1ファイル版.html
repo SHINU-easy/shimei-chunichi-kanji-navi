@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>氏名の中日漢字ナビ｜姓名中日汉字导航</title>
-<meta name="description" content="来日した中国の人が、名前を「中国語のまま（簡体字＋片仮名）」と「日本の漢字（日本の字＋日本の読み）」の両方で考えるためのアプリ。日中併記。">
+<meta name="description" content="来日した中国の人が、名前を「日本の漢字（日本の字＋日本の読み）」と「中国語のまま（簡体字＋片仮名）」の両方で考えるためのアプリ。日中併記。">
 <style>
 :root{
   --paper:#F3F5F7; --sheet:#FFFFFF; --ink:#1D2433; --sub:#5B6475; --line:#D3D9E1;
@@ -177,8 +177,8 @@ footer [lang=zh-CN]{display:block}
 <div class="wrap">
 <header>
   <h1>氏名の中日漢字ナビ<span class="sep">｜</span><span lang="zh-CN">姓名中日汉字导航</span></h1>
-  <p>日本で使う名前の書き方を、2つの道から考えます。中国語のまま書くか、日本の漢字に変えるか、本人が選べるように並べて見せます。
-    <span class="zh" lang="zh-CN">从两种方式思考在日本使用的姓名写法：保留中文写法，或改用日本汉字。两种写法并排显示，由本人选择。</span></p>
+  <p>日本で使う名前の書き方を、2つの道から考えます。日本の漢字に変えるか、中国語のまま書くか、本人が選べるように並べて見せます。
+    <span class="zh" lang="zh-CN">从两种方式思考在日本使用的姓名写法：改用日本汉字，或保留中文写法。两种写法并排显示，由本人选择。</span></p>
   <p class="whylink"><a href="#riyuu">このアプリを作った理由｜<span lang="zh-CN">开发本应用的原因</span></a>　<a href="#eikyo">書き方の選び方で何が変わるか｜<span lang="zh-CN">不同写法的影响</span></a>　<a id="guide-pdf" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_活用の手引き_教員向け.pdf" download>教員向けの手引き（PDF）｜<span lang="zh-CN">教师指南（PDF）</span></a>　<a id="guide-pdf-family" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け.pdf" download><span lang="zh-CN">学生和家长用指南（简体字）（PDF）</span>｜児童・生徒と保護者向けの手引き（PDF）</a>　<a id="guide-pdf-family-tw" href="https://shinu-easy.github.io/shimei-chunichi-kanji-navi/docs/氏名の中日漢字ナビ_使い方の手引き_児童生徒と保護者向け_繁体字.pdf" download><span lang="zh-TW">學生和家長用指南（繁體字）（PDF）</span>｜同・繁体字版（PDF）</a></p>
   <p class="zhswitch" role="group" aria-label="中国語の字｜中文字体"><span>中国語の字｜<span lang="zh">中文</span>：</span><button type="button" id="zh-cn" lang="zh-Hans" aria-pressed="true">简体</button><button type="button" id="zh-tw" lang="zh-Hant" aria-pressed="false">繁體</button></p>
   <p class="privacy"><span>入力した名前は保存も送信もしません。<span class="zh" lang="zh-CN">输入的姓名不会被保存，也不会被发送。</span></span></p>
@@ -254,7 +254,7 @@ footer [lang=zh-CN]{display:block}
 <ul>
 <li><b class="no">5-1</b>名前は、家族から受け継ぎ、自分を表すものです。中国や台湾などから来た人が、自分のアイデンティティ（自分らしさやルーツ）を守るために、あえて中国語の字と読みのまま日本で暮らすことは、大切で、正当な選び方です。<span class="zh" lang="zh-CN">名字是从家人那里继承来的，也代表着自己。来自中国、台湾等地的人，为了守护自己的身份认同（自我与根源），特意在日本保留中文的字和读音生活，是一个重要而正当的选择。</span></li>
 <li><b class="no">5-2</b>日本も結んでいる「児童の権利に関する条約」の第8条は、子どもが、氏名を含む自分の身元に関することを、不法に干渉されずに保つ権利を尊重するとしています。<span class="zh" lang="zh-CN">日本也已缔结的《儿童权利公约》第8条规定，尊重儿童在不受非法干涉的情况下保持包括姓名在内的身份的权利。</span></li>
-<li><b class="no">5-3</b>繁体字を使う地域の人は、繁体字の名前のままにすることもできます（このアプリの①の「繁体字では」の行）。在留カードに書く漢字は日本の正字になります（0-1）。<span class="zh" lang="zh-CN">使用繁体字地区的人，也可以保留繁体字的名字（本应用①中的“繁体字写法”一行）。在留卡上加注的汉字是日本的“正字”（0-1）。</span></li>
+<li><b class="no">5-3</b>繁体字を使う地域の人は、繁体字の名前のままにすることもできます（このアプリの②の「繁体字では」の行）。在留カードに書く漢字は日本の正字になります（0-1）。<span class="zh" lang="zh-CN">使用繁体字地区的人，也可以保留繁体字的名字（本应用②中的“繁体字写法”一行）。在留卡上加注的汉字是日本的“正字”（0-1）。</span></li>
 <li class="adv"><b class="no">5-4</b>中国語のままにするときは、4のような困りごとを減らすために、使う片仮名を1つに決めて伝える、名前カードを見せる、周りの人に読み方を教える、などをするとよいでしょう。<span class="zh" lang="zh-CN">保留中文写法时，为了减少第4部分那样的麻烦，最好先定下一种片假名并告诉别人、出示姓名卡、教周围的人怎么读等。</span></li>
 <li class="adv"><b class="no">5-5</b>先生や周りの人へ：本人に聞かないまま日本の読み（音読み）で呼んだり、字を日本の字に直したりせず、本人が望む読み方・書き方をたずねて、そのとおりに呼び、書きましょう。<span class="zh" lang="zh-CN">致老师和周围的人：请不要在没有询问本人的情况下用日语读音（音读）称呼，或把字改成日本字形；请询问本人希望的读法和写法，并照此称呼、书写。</span></li>
 <li class="adv"><b class="no">5-6</b>どの書き方にも、良い点と困る点があります（8）。決めるのは本人（と家族）ですが、違いを分かったうえで決めることが大切です。周りの大人は、違いを説明し、本人が分かって選んだかを確かめたうえで、その選び方を尊重しましょう。<span class="zh" lang="zh-CN">每种写法都有好处，也有不便之处（8）。做决定的是本人（和家人），但重要的是在了解其中的不同之后再决定。周围的大人应该说明其中的不同，确认本人是在了解之后作出的选择，再尊重这个选择。</span></li>
@@ -271,13 +271,13 @@ footer [lang=zh-CN]{display:block}
 <ul>
 <li class="own"><b class="no">7-1</b>本人と両親が違いを分かったうえで選んだのなら、①でも②でも、①と②の混ざった読みでも、どれを選んでもよいと考えます。大切なのは、何を選ぶかより、分かって選んだかどうかです。<span class="zh" lang="zh-CN">只要本人和父母在了解其中的不同之后作出选择，无论是①、②，还是①和②混合的读法，选哪一种都可以。重要的不是选择了什么，而是是否在了解之后作出选择。</span></li>
 <li class="own"><b class="no">7-2</b>そのうえで、日本で長く暮らし、進学や就職をし、帰化も考えるなら、日本の漢字と日本語の読みに合わせた名前（2）が、生活の困りごとがいちばん少なく、作者は最もよいと考えます。日本の人が読めて打て、書類とそろえやすく、帰化のときもそのまま使いやすいからです（2-3）。<span class="zh" lang="zh-CN">在此基础上，如果要在日本长期生活、升学或就业，也考虑归化，改用日本汉字和日语读音的名字（2）在生活中遇到的麻烦最少，作者认为是最好的选择。因为日本人能读、能打字，容易与各种文件统一，归化时也便于直接使用（2-3）。</span></li>
-<li class="own"><b class="no">7-3</b>①の中国語の音と②の日本の読みを字ごとに混ぜた読み（例：“毛泽东”をマオ・タク・ドン）は、中国語の話者にも日本語の話者にも自然には読めず、誰からも読めない名前になりやすいものです。帰化して戸籍に載るときに認められない可能性もあります（3-3）。これを選ぶときは特に、本人と両親がその仕組みと困る点を分かっていることが大切です。<span class="zh" lang="zh-CN">把①的中文发音和②的日语读音一个字一个字地混合的读法（例：把“毛泽东”读成“マオ・タク・ドン”），说中文的人和说日语的人都无法自然地读出，容易成为谁都读不出来的名字。归化后记入户籍时，也有可能不被认可（3-3）。选择这种读法时，尤其需要本人和父母了解其中的道理和不便之处。</span></li>
-<li class="own"><b class="no">7-4</b>作者自身も②の形の名前で、ローマ字の読まれ方（2-5）もあって、少年期に出自に悩みました。今ではそれも消化でき、生徒からも親しみを込めて「振宇先生」と呼ばれ、唯一無二の名前、話のネタとして前向きに受け止めています。名前の受け止め方は、由来と読みを本人が分かっているかで変わります。どの書き方でも、漢字・片仮名・ローマ字・中国語の音のすべてで、どう読まれ、どう書かれるかを確かめてください。<span class="zh" lang="zh-CN">作者本人的名字也是②的形式，由于罗马字的读法（2-5）等原因，少年时曾为自己的出身而苦恼。现在作者已经坦然面对，学生们也亲切地称作者为“振宇老师”，作者把它当作独一无二的名字和话题，积极地接受了它。如何看待自己的名字，取决于本人是否了解名字的由来和读法。无论选择哪种写法，都请确认它在汉字、片假名、罗马字和中文发音中分别会被怎样读、怎样写。</span></li>
+<li class="own"><b class="no">7-3</b>①の日本の読みと②の中国語の音を字ごとに混ぜた読み（例：“毛泽东”をマオ・タク・ドン）は、中国語の話者にも日本語の話者にも自然には読めず、誰からも読めない名前になりやすいものです。帰化して戸籍に載るときに認められない可能性もあります（3-3）。これを選ぶときは特に、本人と両親がその仕組みと困る点を分かっていることが大切です。<span class="zh" lang="zh-CN">把①的日语读音和②的中文发音一个字一个字地混合的读法（例：把“毛泽东”读成“マオ・タク・ドン”），说中文的人和说日语的人都无法自然地读出，容易成为谁都读不出来的名字。归化后记入户籍时，也有可能不被认可（3-3）。选择这种读法时，尤其需要本人和父母了解其中的道理和不便之处。</span></li>
+<li class="own"><b class="no">7-4</b>作者自身も①の形の名前で、ローマ字の読まれ方（2-5）もあって、少年期に出自に悩みました。今ではそれも消化でき、生徒からも親しみを込めて「振宇先生」と呼ばれ、唯一無二の名前、話のネタとして前向きに受け止めています。名前の受け止め方は、由来と読みを本人が分かっているかで変わります。どの書き方でも、漢字・片仮名・ローマ字・中国語の音のすべてで、どう読まれ、どう書かれるかを確かめてください。<span class="zh" lang="zh-CN">作者本人的名字也是①的形式，由于罗马字的读法（2-5）等原因，少年时曾为自己的出身而苦恼。现在作者已经坦然面对，学生们也亲切地称作者为“振宇老师”，作者把它当作独一无二的名字和话题，积极地接受了它。如何看待自己的名字，取决于本人是否了解名字的由来和读法。无论选择哪种写法，都请确认它在汉字、片假名、罗马字和中文发音中分别会被怎样读、怎样写。</span></li>
 <li class="own"><b class="no">7-5</b>先生へ：「本人の希望だから」で決めて終わりにせず、このアプリで①と②を見せ、音声で聞き比べてもらい、本人が分かって選んだかを確かめてください。中国語を知らなくても、このアプリで説明できます。<span class="zh" lang="zh-CN">致老师：请不要因为“这是本人的希望”就草草决定了事。请用这个应用给本人看①和②，让本人听一听、比一比，确认本人是在了解之后作出的选择。即使不懂中文，也可以用这个应用来说明。</span></li>
 </ul>
 </details>
 <details class="fold"><summary><h3 class="">3つの書き方の比較｜<span lang="zh-CN">三种写法的比较</span></h3></summary>
-<div class="cmp-wrap"><table class="cmp"><thead><tr><th>観点<span class="zh" lang="zh-CN">方面</span></th><th>① 中国語のまま<span class="zh" lang="zh-CN">① 保留中文写法</span></th><th>② 日本の漢字と日本語の読み<span class="zh" lang="zh-CN">② 改用日本汉字和日语读音</span></th><th>混ぜた読み<span class="zh" lang="zh-CN">混合读法</span></th></tr></thead><tbody><tr><th>誰が読めるか<span class="zh" lang="zh-CN">谁能读</span></th><td>中国語を話す人と家族は読める。日本の人の多くは、簡体字も読み方も分からない（4-3・4-4）<span class="zh" lang="zh-CN">说中文的人和家人能读。很多日本人既不认识简体字，也不知道读法</span></td><td>日本の人が読める。中国の家族や友だちの呼び方とは別になる（2-4）<span class="zh" lang="zh-CN">日本人能读。与在中国的家人、朋友的叫法不同</span></td><td>中国語の話者にも日本語の話者にも、自然には読めない（7-3）<span class="zh" lang="zh-CN">说中文的人和说日语的人都无法自然地读出</span></td></tr><tr><th>パソコン・スマホで打てるか<span class="zh" lang="zh-CN">能否用电脑、手机打字</span></th><td>日本の多くのシステムで打てない簡体字がある（4-1）<span class="zh" lang="zh-CN">有些简体字在日本很多系统中打不出来</span></td><td>常用漢字・人名用漢字なら打てる<span class="zh" lang="zh-CN">如果是常用汉字、人名用汉字就能打出来</span></td><td>字は①か②による。読みは毎回の説明が要る<span class="zh" lang="zh-CN">字取决于①或②，读法每次都需要说明</span></td></tr><tr><th>学校・銀行などの片仮名<span class="zh" lang="zh-CN">学校、银行等处的片假名</span></th><td>中国語の音の片仮名を自分でそろえる必要がある（1-3・4-4）<span class="zh" lang="zh-CN">需要自己统一按中文发音的片假名</span></td><td>日本語の読みなので、相手も書きやすい<span class="zh" lang="zh-CN">是日语读音，对方也容易写</span></td><td>書類ごとにばらばらになりやすい（3-2）<span class="zh" lang="zh-CN">容易在不同文件上不一致</span></td></tr><tr><th>ローマ字<span class="zh" lang="zh-CN">罗马字</span></th><td>在留カードはパスポートと同じローマ字（中国の旅券ならピンイン）<span class="zh" lang="zh-CN">在留卡与护照的罗马字相同（中国护照为拼音）</span></td><td>帰化後のパスポートはヘボン式（例：チョウ→CHO）。「ん」のあとの母音に注意（2-5）<span class="zh" lang="zh-CN">归化后的护照用黑本式（例：チョウ→CHO）。注意“ん”后面的元音</span></td><td>帰化後は届け出た読みのヘボン式になる<span class="zh" lang="zh-CN">归化后用申报的读音的黑本式</span></td></tr><tr><th>帰化するとき<span class="zh" lang="zh-CN">归化时</span></th><td>簡体字などは使えないとされ、字を直す必要がある。中国語の音の振り仮名が認められるかは法務局で確かめる（1-4）<span class="zh" lang="zh-CN">据说简体字等不能使用，需要改字。按中文发音的注音能否被认可，请向法务局确认</span></td><td>そのまま使いやすい（戸籍に使える字なら。2-3）<span class="zh" lang="zh-CN">便于直接使用（如果是户籍可用的字）</span></td><td>「一般に認められている読み方」でないとして、認められない可能性がある（3-3）<span class="zh" lang="zh-CN">有可能因不是“普遍认可的读法”而不被认可</span></td></tr><tr><th>家族とのつながり・アイデンティティ<span class="zh" lang="zh-CN">与家人的联系、身份认同</span></th><td>家族と同じ字・同じ音を保てる（5-1）<span class="zh" lang="zh-CN">可以保持与家人相同的字和读音</span></td><td>日本での名前と、中国での呼び方の2つを持つことになる。悩みがなくなるとは限らない（7-4）<span class="zh" lang="zh-CN">会有在日本的名字和在中国的叫法两个名字。烦恼不一定会消失</span></td><td>本人が由来を説明しにくい（作者の考え）<span class="zh" lang="zh-CN">本人难以说明名字的由来（作者的看法）</span></td></tr></tbody></table></div>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th>観点<span class="zh" lang="zh-CN">方面</span></th><th>① 日本の漢字と日本語の読み<span class="zh" lang="zh-CN">① 改用日本汉字和日语读音</span></th><th>② 中国語のまま<span class="zh" lang="zh-CN">② 保留中文写法</span></th><th>混ぜた読み<span class="zh" lang="zh-CN">混合读法</span></th></tr></thead><tbody><tr><th>誰が読めるか<span class="zh" lang="zh-CN">谁能读</span></th><td>日本の人が読める。中国の家族や友だちの呼び方とは別になる（2-4）<span class="zh" lang="zh-CN">日本人能读。与在中国的家人、朋友的叫法不同</span></td><td>中国語を話す人と家族は読める。日本の人の多くは、簡体字も読み方も分からない（4-3・4-4）<span class="zh" lang="zh-CN">说中文的人和家人能读。很多日本人既不认识简体字，也不知道读法</span></td><td>中国語の話者にも日本語の話者にも、自然には読めない（7-3）<span class="zh" lang="zh-CN">说中文的人和说日语的人都无法自然地读出</span></td></tr><tr><th>パソコン・スマホで打てるか<span class="zh" lang="zh-CN">能否用电脑、手机打字</span></th><td>常用漢字・人名用漢字なら打てる<span class="zh" lang="zh-CN">如果是常用汉字、人名用汉字就能打出来</span></td><td>日本の多くのシステムで打てない簡体字がある（4-1）<span class="zh" lang="zh-CN">有些简体字在日本很多系统中打不出来</span></td><td>字は①か②による。読みは毎回の説明が要る<span class="zh" lang="zh-CN">字取决于①或②，读法每次都需要说明</span></td></tr><tr><th>学校・銀行などの片仮名<span class="zh" lang="zh-CN">学校、银行等处的片假名</span></th><td>日本語の読みなので、相手も書きやすい<span class="zh" lang="zh-CN">是日语读音，对方也容易写</span></td><td>中国語の音の片仮名を自分でそろえる必要がある（1-3・4-4）<span class="zh" lang="zh-CN">需要自己统一按中文发音的片假名</span></td><td>書類ごとにばらばらになりやすい（3-2）<span class="zh" lang="zh-CN">容易在不同文件上不一致</span></td></tr><tr><th>ローマ字<span class="zh" lang="zh-CN">罗马字</span></th><td>帰化後のパスポートはヘボン式（例：チョウ→CHO）。「ん」のあとの母音に注意（2-5）<span class="zh" lang="zh-CN">归化后的护照用黑本式（例：チョウ→CHO）。注意“ん”后面的元音</span></td><td>在留カードはパスポートと同じローマ字（中国の旅券ならピンイン）<span class="zh" lang="zh-CN">在留卡与护照的罗马字相同（中国护照为拼音）</span></td><td>帰化後は届け出た読みのヘボン式になる<span class="zh" lang="zh-CN">归化后用申报的读音的黑本式</span></td></tr><tr><th>帰化するとき<span class="zh" lang="zh-CN">归化时</span></th><td>そのまま使いやすい（戸籍に使える字なら。2-3）<span class="zh" lang="zh-CN">便于直接使用（如果是户籍可用的字）</span></td><td>簡体字などは使えないとされ、字を直す必要がある。中国語の音の振り仮名が認められるかは法務局で確かめる（1-4）<span class="zh" lang="zh-CN">据说简体字等不能使用，需要改字。按中文发音的注音能否被认可，请向法务局确认</span></td><td>「一般に認められている読み方」でないとして、認められない可能性がある（3-3）<span class="zh" lang="zh-CN">有可能因不是“普遍认可的读法”而不被认可</span></td></tr><tr><th>家族とのつながり・アイデンティティ<span class="zh" lang="zh-CN">与家人的联系、身份认同</span></th><td>日本での名前と、中国での呼び方の2つを持つことになる。悩みがなくなるとは限らない（7-4）<span class="zh" lang="zh-CN">会有在日本的名字和在中国的叫法两个名字。烦恼不一定会消失</span></td><td>家族と同じ字・同じ音を保てる（5-1）<span class="zh" lang="zh-CN">可以保持与家人相同的字和读音</span></td><td>本人が由来を説明しにくい（作者の考え）<span class="zh" lang="zh-CN">本人难以说明名字的由来（作者的看法）</span></td></tr></tbody></table></div>
 </details>
 <details class="fold"><summary><h3 class="src-h">出典｜<span lang="zh-CN">资料来源</span></h3></summary><p class="src">2026-12-16 確認：<a href="https://www.moj.go.jp/isa/applications/faq/kanji.html" target="_blank" rel="noopener">出入国在留管理庁「在留カードの漢字氏名表記について」</a>、<a href="https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00019.html" target="_blank" rel="noopener">出入国在留管理庁「在留カード漢字氏名表記申出」</a>、<a href="https://www.soumu.go.jp/main_content/001012947.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名及び旧氏の振り仮名に係る質疑応答について（通知）」令和7年3月25日</a>、<a href="https://www.soumu.go.jp/main_content/000908879.pdf" target="_blank" rel="noopener">総務省「氏名の振り仮名法制化に伴う住民記録・印鑑登録・戸籍附票システム標準仕様書の検討」令和5年10月25日</a>、<a href="https://www.soumu.go.jp/main_content/000142508.pdf" target="_blank" rel="noopener">総務省（外国人住民の通称の説明資料）</a>、<a href="https://www.smbc.co.jp/direct/help_furikomi/14.html" target="_blank" rel="noopener">三井住友銀行「受取人名の入力方法と入力例」</a>、<a href="https://www.mhlw.go.jp/hourei/doc/tsuchi/T250528T0031.pdf" target="_blank" rel="noopener">厚生労働省（氏名の振り仮名と口座名義についての通知、令和7年5月）</a>、<a href="https://www.mofa.go.jp/mofaj/gaiko/jido/zenbun.html" target="_blank" rel="noopener">外務省「児童の権利に関する条約」全文（第8条）</a>、<a href="https://houmukyoku.moj.go.jp/yamagata/content/001437779.pdf" target="_blank" rel="noopener">法務局「帰化許可申請書」（山形地方法務局の様式）</a>、<a href="https://houmukyoku.moj.go.jp/maebashi/content/001472427.pdf" target="_blank" rel="noopener">法務局「帰化後の氏名及び振り仮名の変更申出書」（前橋地方法務局）</a>、<a href="https://www.moj.go.jp/content/001413974.pdf" target="_blank" rel="noopener">法務省民事局「戸籍に氏名の振り仮名が記載されるまで」</a>、<a href="https://www.pref.kochi.lg.jp/doc/2018011900057/file_contents/20250522_2.pdf" target="_blank" rel="noopener">高知県（法務省民事局の資料。新戸籍法13条2項）</a>、<a href="https://www.us.emb-japan.go.jp/itpr_ja/name-hyouki.html" target="_blank" rel="noopener">在アメリカ合衆国日本国大使館「外国式氏名表記について」</a>、<a href="https://www.pref.kanagawa.jp/docs/h6d/passport/hihepburn.html" target="_blank" rel="noopener">神奈川県「ヘボン式ローマ字と異なる場合（非ヘボン式ローマ字）」</a>、<a href="https://www.ezairyu.mofa.go.jp/passport/hebon.html" target="_blank" rel="noopener">外務省（在留届電子届出システム）「ヘボン式ローマ字綴方表」</a></p></details>
 </section>
@@ -291,10 +291,10 @@ footer [lang=zh-CN]{display:block}
 <span class="zh" lang="zh-CN">作者（上野振宇）对这种状况深感忧虑，于是制作了这个应用，作为本人、家人和教师一起思考的工具。作者希望，即使在没有中文专家的学校，有中国背景的孩子也能在比较汉字、片假名、罗马字和中文发音之后，选出适合自己的名字。</span></p>
 </details>
 <details class="fold"><summary><h3 class="author-h">作者のことば｜<span lang="zh-CN">作者的话</span></h3></summary>
-<p>作者自身も、家系の4分の3が中国にルーツを持っています。祖母は中国残留婦人で、作者は2歳のときに家族と日本に引き揚げてきました。姓の「上野」は祖母の家系から受け継ぎ、名の「振宇」は、両親が中国語で付けてくれた漢字を、日本語で「しんう」と読んだものです（このアプリの②の形）。ところが、両親も思っていなかったことに、「しんう」はローマ字では SHINU と書くため、「死ぬ」とも読めてしまいます。少年のころは、このことも一つの原因になって自分の出自に悩み、アイデンティティの危機に陥りました。今ではそれも消化でき、生徒からも親しみを込めて「振宇先生」と呼んでもらえます。同姓同名が一人もいない唯一無二の名前であること、名前を覚えてもらう話のネタになることも含めて、自分の名前を前向きに受け止めています。
-<span class="zh" lang="zh-CN">作者本人的家系中，也有四分之三源自中国。作者的祖母是“中国残留妇人”（战后留在中国的日本女性），作者两岁时随家人回到日本。姓“上野”继承自祖母家，名“振宇”是父母用中文起的名字，用日语读作“しんう”（即本应用中②的形式）。然而，连父母也没有想到，“しんう”写成罗马字是 SHINU，也可以读成日语的“死ぬ”（死）。少年时，这也成了原因之一，作者曾为自己的出身而苦恼，陷入了身份认同的危机。现在，作者已经能够坦然面对，学生们也亲切地称作者为“振宇老师”。没有同名同姓、独一无二的名字，可以成为让别人记住自己名字的话题——作者把这些都当作自己名字的优点，积极地接受了它。</span></p>
-<p>この経験から、作者は次のように考えています。名前の受け止め方は、本人が由来と読みを分かっているかどうかで大きく変わります。だからこそ、本人と両親が違いを分かったうえで選んだのなら、中国語のまま（①）でも、日本の漢字と日本語の読み（②）でも、①と②の混ざった読みでも、どれを選んでもよいと考えます。そのうえで、日本で長く暮らしていくなら、生活の困りごとがいちばん少ないのは②です（説明の7・8）。名前は、子どもが自分では選べないまま引き受けるものです。だからこそ、周りの大人が先まで見通して違いを説明し、本人が由来と読みを説明でき、引き受けられる名前を選べるよう手伝ってください。
-<span class="zh" lang="zh-CN">基于这样的经历，作者认为：一个人如何看待自己的名字，很大程度上取决于本人是否了解名字的由来和读法。正因为如此，只要本人和父母在了解其中的不同之后作出选择，无论是保留中文写法（①）、改用日本汉字和日语读音（②），还是①和②混合的读法，选哪一种都可以。在此基础上，如果要在日本长期生活下去，在生活中遇到的麻烦最少的是②（说明第7、8部分）。名字是孩子在无法自己选择的情况下承受下来的。正因为如此，希望周围的大人能够看得长远一些，说明其中的不同，帮助孩子选择一个自己能够说明由来和读法、能够坦然接受的名字。</span></p>
+<p>作者自身も、家系の4分の3が中国にルーツを持っています。祖母は中国残留婦人で、作者は2歳のときに家族と日本に引き揚げてきました。姓の「上野」は祖母の家系から受け継ぎ、名の「振宇」は、両親が中国語で付けてくれた漢字を、日本語で「しんう」と読んだものです（このアプリの①の形）。ところが、両親も思っていなかったことに、「しんう」はローマ字では SHINU と書くため、「死ぬ」とも読めてしまいます。少年のころは、このことも一つの原因になって自分の出自に悩み、アイデンティティの危機に陥りました。今ではそれも消化でき、生徒からも親しみを込めて「振宇先生」と呼んでもらえます。同姓同名が一人もいない唯一無二の名前であること、名前を覚えてもらう話のネタになることも含めて、自分の名前を前向きに受け止めています。
+<span class="zh" lang="zh-CN">作者本人的家系中，也有四分之三源自中国。作者的祖母是“中国残留妇人”（战后留在中国的日本女性），作者两岁时随家人回到日本。姓“上野”继承自祖母家，名“振宇”是父母用中文起的名字，用日语读作“しんう”（即本应用中①的形式）。然而，连父母也没有想到，“しんう”写成罗马字是 SHINU，也可以读成日语的“死ぬ”（死）。少年时，这也成了原因之一，作者曾为自己的出身而苦恼，陷入了身份认同的危机。现在，作者已经能够坦然面对，学生们也亲切地称作者为“振宇老师”。没有同名同姓、独一无二的名字，可以成为让别人记住自己名字的话题——作者把这些都当作自己名字的优点，积极地接受了它。</span></p>
+<p>この経験から、作者は次のように考えています。名前の受け止め方は、本人が由来と読みを分かっているかどうかで大きく変わります。だからこそ、本人と両親が違いを分かったうえで選んだのなら、日本の漢字と日本語の読み（①）でも、中国語のまま（②）でも、①と②の混ざった読みでも、どれを選んでもよいと考えます。そのうえで、日本で長く暮らしていくなら、生活の困りごとがいちばん少ないのは①です（説明の7・8）。名前は、子どもが自分では選べないまま引き受けるものです。だからこそ、周りの大人が先まで見通して違いを説明し、本人が由来と読みを説明でき、引き受けられる名前を選べるよう手伝ってください。
+<span class="zh" lang="zh-CN">基于这样的经历，作者认为：一个人如何看待自己的名字，很大程度上取决于本人是否了解名字的由来和读法。正因为如此，只要本人和父母在了解其中的不同之后作出选择，无论是改用日本汉字和日语读音（①）、保留中文写法（②），还是①和②混合的读法，选哪一种都可以。在此基础上，如果要在日本长期生活下去，在生活中遇到的麻烦最少的是①（说明第7、8部分）。名字是孩子在无法自己选择的情况下承受下来的。正因为如此，希望周围的大人能够看得长远一些，说明其中的不同，帮助孩子选择一个自己能够说明由来和读法、能够坦然接受的名字。</span></p>
 </details>
 </section>
 <footer>
@@ -596,8 +596,8 @@ function imeFileBytes(rows) {
   return out;
 }
 
-/** ①中国語の音と②日本の読みが字ごとに混ざった読みか（2026-12-16）。
- *  items：字ごとに { c, cn: [①の片仮名], jp: [②の読み（片仮名）] }。
+/** ①日本の読みと②中国語の音が字ごとに混ざった読みか（2026-12-16）。
+ *  items：字ごとに { c, cn: [②の片仮名], jp: [①の読み（片仮名）] }。
  *  ①だけ・②だけで読める、またはどちらでも分けられないときは null。混ざっているときは [{ c, kana, src: 'cn'|'jp' }] */
 function mixedReading(text, items) {
   const norm = s => String(s ?? '').normalize('NFKC').replace(/[\s　・]/g, '')
@@ -714,7 +714,7 @@ const ZH_TW = {
 "中国残留妇人": "中國殘留婦人",
 "中国残留婦人": "中國殘留婦人",
 "中国語": "中國語",
-"中文发音和": "中文發音和",
+"中文发音": "中文發音",
 "中文发音）": "中文發音）",
 "中日字形异同（中日汉字异同图鉴）": "中日字形異同（中日漢字異同圖鑑）",
 "中的“繁体字写法”一行）。在留卡上加注的汉字是日本的“正字”（": "中的“繁體字寫法”一行）。在留卡上加註的漢字是日本的“正字”（",
@@ -722,7 +722,7 @@ const ZH_TW = {
 "也不加隔音符号，所以可能被读成别的音（例：": "也不加隔音符號，所以可能被讀成別的音（例：",
 "予想｜预计": "予想｜預計",
 "人名用汉字": "人名用漢字",
-"从两种方式思考在日本使用的姓名写法：保留中文写法，或改用日本汉字。两种写法并排显示，由本人选择。": "從兩種方式思考在日本使用的姓名寫法：保留中文寫法，或改用日本漢字。兩種寫法並排顯示，由本人選擇。",
+"从两种方式思考在日本使用的姓名写法：改用日本汉字，或保留中文写法。两种写法并排显示，由本人选择。": "從兩種方式思考在日本使用的姓名寫法：改用日本漢字，或保留中文寫法。兩種寫法並排顯示，由本人選擇。",
 "从文本文件登记": "從文字文件登記",
 "代・給料・奨学金": "代・給料・奨學金",
 "以下是根据": "以下是根據",
@@ -805,7 +805,7 @@ const ZH_TW = {
 "在繁体字中一般写作": "在繁體字中一般寫作",
 "在繁体字中也是同一字形": "在繁體字中也是同一字形",
 "在繁体字中写作": "在繁體字中寫作",
-"基于这样的经历，作者认为：一个人如何看待自己的名字，很大程度上取决于本人是否了解名字的由来和读法。正因为如此，只要本人和父母在了解其中的不同之后作出选择，无论是保留中文写法（": "基於這樣的經歷，作者認為：一個人如何看待自己的名字，很大程度上取決於本人是否瞭解名字的由來和讀法。正因為如此，只要本人和父母在瞭解其中的不同之後作出選擇，無論是保留中文寫法（",
+"基于这样的经历，作者认为：一个人如何看待自己的名字，很大程度上取决于本人是否了解名字的由来和读法。正因为如此，只要本人和父母在了解其中的不同之后作出选择，无论是改用日本汉字和日语读音（": "基於這樣的經歷，作者認為：一個人如何看待自己的名字，很大程度上取決於本人是否瞭解名字的由來和讀法。正因為如此，只要本人和父母在瞭解其中的不同之後作出選擇，無論是改用日本漢字和日語讀音（",
 "声調": "聲調",
 "复制": "複製",
 "外務省（在留届電子届出": "外務省（在留屆電子屆出",
@@ -913,6 +913,7 @@ const ZH_TW = {
 "日本的“稜”是禾字旁（“棱”是木字旁），两个字都有“棱角”的意思。": "日本的“稜”是禾字旁（“棱”是木字旁），兩個字都有“棱角”的意思。",
 "日语": "日語",
 "日语读音": "日語讀音",
+"日语读音和": "日語讀音和",
 "日语读音（例：": "日語讀音（例：",
 "日语读音（例：“張”读": "日語讀音（例：“張”讀",
 "日语读音（参考）": "日語讀音（參考）",
@@ -989,15 +990,15 @@ const ZH_TW = {
 "画面用": "畫面用",
 "画面（入力": "畫面（入力",
 "異体字": "異體字",
-"的中文发音和": "的中文發音和",
+"的中文发音一个字一个字地混合的读法（例：把": "的中文發音一個字一個字地混合的讀法（例：把",
+"的中文发音一个字一个字地混合的读法（例：把“毛泽东”读成“": "的中文發音一個字一個字地混合的讀法（例：把“毛澤東”讀成“",
+"的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成": "的中文發音一個字一個字地混合，就會變成既不是中文也不是日語的讀法（例：把毛澤東讀成",
+"的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“": "的中文發音一個字一個字地混合，就會變成既不是中文也不是日語的讀法（例：把毛澤東讀成“",
 "的家族。在留卡（正字检索）第一顺位为": "的家族。在留卡（正字檢索）第一順位為",
 "的形式）。然而，连父母也没有想到，": "的形式）。然而，連父母也沒有想到，",
 "的形式）。然而，连父母也没有想到，“": "的形式）。然而，連父母也沒有想到，“",
 "的形式，由于罗马字的读法（": "的形式，由於羅馬字的讀法（",
-"的日语读音一个字一个字地混合的读法（例：把": "的日語讀音一個字一個字地混合的讀法（例：把",
-"的日语读音一个字一个字地混合的读法（例：把“毛泽东”读成“": "的日語讀音一個字一個字地混合的讀法（例：把“毛澤東”讀成“",
-"的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成": "的日語讀音一個字一個字地混合，就會變成既不是中文也不是日語的讀法（例：把毛澤東讀成",
-"的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“": "的日語讀音一個字一個字地混合，就會變成既不是中文也不是日語的讀法（例：把毛澤東讀成“",
+"的日语读音和": "的日語讀音和",
 "的是平时不用的读音（": "的是平時不用的讀音（",
 "的汉字": "的漢字",
 "的汉字可以用设定的": "的漢字可以用設定的",
@@ -1111,7 +1112,7 @@ const ZH_TW = {
 "（閻）的俗字。正字检索第一顺位为": "（閻）的俗字。正字檢索第一順位為",
 "）　学校教育・自身": "）　學校教育・自身",
 "）、《通用规范汉字笔顺规范》": "）、《通用規範漢字筆順規範》",
-"）、改用日本汉字和日语读音（": "）、改用日本漢字和日語讀音（",
+"）、保留中文写法（": "）、保留中文寫法（",
 "）。中国語": "）。中國語",
 "）。之后的护照会用这个读音的黑本式罗马字（例：": "）。之後的護照會用這個讀音的黑本式羅馬字（例：",
 "）。做决定的是本人（和家人），但重要的是在了解其中的不同之后再决定。周围的大人应该说明其中的不同，确认本人是在了解之后作出的选择，再尊重这个选择。": "）。做決定的是本人（和家人），但重要的是在瞭解其中的不同之後再決定。周圍的大人應該說明其中的不同，確認本人是在瞭解之後作出的選擇，再尊重這個選擇。",
@@ -1385,7 +1386,7 @@ function printCard(st, fanName, sS, gS) {
 // IME の登録用ファイル（2026-12-16）：端末に保存するだけ。一覧はメモリの中だけで、閉じると消える
 const ime = { mode: 'jp', id: '', batch: [] };
 function imeCurrent(st) {
-  const word = l => l.map(e => (tw ? e.fan : e.simp) || e.raw).join(''); // ①の字（繁體のときは繁体字）
+  const word = l => l.map(e => (tw ? e.fan : e.simp) || e.raw).join(''); // ②の字（繁體のときは繁体字）
   const text = ime.mode === 'id' ? ime.id : ($(ime.mode === 'cn' ? 'kana-cn' : 'kana-jp') || {}).value;
   return imeRows(word(st.sur), word(st.giv), text, { id: ime.mode === 'id' });
 }
@@ -1411,10 +1412,10 @@ function imePanel() {
   const r = (v, ja, cn) => `<label><input type="radio" name="ime-mode" id="ime-mode-${v}" value="${v}"${ime.mode === v ? ' checked' : ''}> ${bi(ja, cn)}</label>`;
   return `<section class="ime" id="ime" lang="ja">
     <h3>${bi('先生用：Windows の日本語入力（IME）に名前を登録するファイル', '教师用：在 Windows 日语输入法（IME）中登记姓名的文件')}</h3>
-    <p class="note">${bi('①の字を、決めた「よみ」で変換できるようにするファイルです。Microsoft IME のユーザー辞書ツールの「ツール」→「テキスト ファイルからの登録」で読み込みます。', '这是让①的汉字可以用设定的“读音”输入的文件。在 Microsoft IME 用户词典工具中选择“工具”→“从文本文件登记”导入。')}</p>
-    <div class="ime-modes">${r('jp', 'よみ：② 日本の読み', '读音：② 日语读音')}${r('cn', 'よみ：① 片仮名（中国語の音）', '读音：① 片假名（中文发音）')}${r('id', 'よみ：学籍番号など', '读音：学号等')}
+    <p class="note">${bi('②の字を、決めた「よみ」で変換できるようにするファイルです。Microsoft IME のユーザー辞書ツールの「ツール」→「テキスト ファイルからの登録」で読み込みます。', '这是让②的汉字可以用设定的“读音”输入的文件。在 Microsoft IME 用户词典工具中选择“工具”→“从文本文件登记”导入。')}</p>
+    <div class="ime-modes">${r('jp', 'よみ：① 日本の読み', '读音：① 日语读音')}${r('cn', 'よみ：② 片仮名（中国語の音）', '读音：② 片假名（中文发音）')}${r('id', 'よみ：学籍番号など', '读音：学号等')}
       <input id="ime-id" type="text" inputmode="numeric" autocomplete="off" aria-label="学籍番号など｜学号等" value="${esc(ime.id)}"></div>
-    <p class="card-row"><button type="button" id="ime-copy">${bi('①の字をコピーする', '复制①的汉字')}</button>
+    <p class="card-row"><button type="button" id="ime-copy">${bi('②の字をコピーする', '复制②的汉字')}</button>
       <span class="note" id="ime-msg" role="status"></span></p>
     <ul id="ime-preview"></ul>
     <p class="card-row"><button type="button" id="ime-save">${bi('この名前のファイルを保存する', '保存这个姓名的文件')}</button>
@@ -1453,10 +1454,10 @@ function imeWire(st) {
 // ①と②が字ごとに混ざった読みの知らせ（2026-12-16）。中国語にも日本語にもない読みになるので、本人が分かって選んだか確かめてもらう
 function mixNote(parts, items) {
   if (!parts) return '';
-  const ja = parts.map(p => `${esc(p.c)}＝${esc(p.kana)}${p.src === 'cn' ? '（①中国語の音）' : '（②日本の読み）'}`).join('、');
-  const cn = parts.map((p, i) => `<span class="nm">${esc(items[i].zc)}</span>＝${esc(p.kana)}${p.src === 'cn' ? '<span>（①中文发音）</span>' : '<span>（②日语读音）</span>'}`).join('、');
-  return `<b>この読みは、①中国語の音と②日本の読みが混ざっています</b>：${ja}。中国語の話者にも日本語の話者にも、自然な読みになりません。どの字がどちらの読みかを本人に説明し、分かったうえでこの読みを選ぶのか、確かめてください。`
-    + `<span class="zh" lang="zh-CN"><b>这个读法混合了①中文发音和②日语读音</b>：${cn}。对说中文的人和说日语的人来说，都不是自然的读法。请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。</span>`;
+  const ja = parts.map(p => `${esc(p.c)}＝${esc(p.kana)}${p.src === 'cn' ? '（②中国語の音）' : '（①日本の読み）'}`).join('、');
+  const cn = parts.map((p, i) => `<span class="nm">${esc(items[i].zc)}</span>＝${esc(p.kana)}${p.src === 'cn' ? '<span>（②中文发音）</span>' : '<span>（①日语读音）</span>'}`).join('、');
+  return `<b>この読みは、①日本の読みと②中国語の音が混ざっています</b>：${ja}。中国語の話者にも日本語の話者にも、自然な読みになりません。どの字がどちらの読みかを本人に説明し、分かったうえでこの読みを選ぶのか、確かめてください。`
+    + `<span class="zh" lang="zh-CN"><b>这个读法混合了①日语读音和②中文发音</b>：${cn}。对说中文的人和说日语的人来说，都不是自然的读法。请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。</span>`;
 }
 
 function renderResult() {
@@ -1485,27 +1486,8 @@ function renderResult() {
   const jpChars = l => l.map(e => e.jp ? esc(e.jp.c) : e.sk ? `<span class="nojp-c">${esc(e.zr)}</span>` : '？').join('');
 
   box.innerHTML = `
-  <div class="lane" id="lane-cn" lang="zh-CN">
-    <h2 lang="ja">① 中国語のまま<small lang="zh-CN">保留中文写法：简体字・繁体字＋片假名</small></h2>
-    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（${bi('台湾の辞書では', '台湾的辞典读')} ${esc(capSyl(st.compoundTw.join('')))}）` : ''}</p>` : ''}
-    <div class="plate">${cnPlate(st.sur)}${cnPlate(st.giv)}</div>
-    <dl class="rows" lang="ja">
-      ${tw ? `<dt>簡体字では<span class="zh" lang="zh-CN">简体字写法</span></dt><dd lang="zh-CN" class="nm">${esc(simpName(st.sur))}　${esc(simpName(st.giv))}</dd>`
-        : `<dt>繁体字では<span class="zh" lang="zh-CN">繁体字写法</span></dt><dd lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</dd>`}
-      <dt>ピンイン<span class="zh" lang="zh-CN">汉语拼音</span></dt><dd class="roman">${esc(pinyinStandard(sS, gS, { double: st.double }))}
-        <button type="button" class="say" id="say-zh">${bi('中国語で聞く', '听中文')}</button></dd>
-      <dt>パスポート<span class="zh" lang="zh-CN">护照写法</span></dt><dd class="roman">${esc(pinyinPassport(sS, gS, { double: st.double }))}</dd>
-      <dt><label for="kana-cn">片仮名（書き直せます）<span class="zh" lang="zh-CN">片假名（可修改）</span></label></dt><dd><input id="kana-cn" type="text"><button type="button" class="say" id="say-kana-cn">${bi('片仮名を聞く', '听片假名')}</button></dd>
-      <dt>在留カードの字（推定）<span class="zh" lang="zh-CN">在留卡上的字（推测）</span></dt><dd lang="ja">${esc(zairyu(st.sur))}　${esc(zairyu(st.giv))}</dd>
-    </dl>
-    ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
-    ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
-    <p class="hint kana-note" lang="ja" style="color:var(--sub)">片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。ただし、①の中国語の音と②の日本の読みを字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。但是，如果把①的中文发音和②的日语读音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。</span></p>
-    <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
-    <p class="say-msg" lang="ja" role="status"></p>
-  </div>
   <div class="lane" id="lane-jp" lang="ja">
-    <h2>② 日本の漢字で<small lang="zh-CN">改用日本汉字：日本字形＋日语读音</small></h2>
+    <h2>① 日本の漢字で<small lang="zh-CN">改用日本汉字：日本字形＋日语读音</small></h2>
     <div class="plate">${jpPlate(st.sur)}${jpPlate(st.giv)}</div>
     <dl class="rows">
       <dt>日本の字<span class="zh" lang="zh-CN">日本字形</span></dt><dd>${jpChars(st.sur)}　${jpChars(st.giv)}</dd>
@@ -1527,6 +1509,25 @@ function renderResult() {
     <p class="mix-note" id="romaji-note" role="status"></p>
     <p class="mix-note" id="mix-jp" role="status"></p>
     <p class="say-msg" role="status"></p>
+  </div>
+  <div class="lane" id="lane-cn" lang="zh-CN">
+    <h2 lang="ja">② 中国語のまま<small lang="zh-CN">保留中文写法：简体字・繁体字＋片假名</small></h2>
+    ${st.compound ? `<p class="hint" lang="ja" style="color:var(--ai)">${bi('複姓（百家姓）として読みます', '按复姓（《百家姓》）读')}：${esc(st.sur.map(e => e.simp).join(''))}${st.compoundTw ? `（${bi('台湾の辞書では', '台湾的辞典读')} ${esc(capSyl(st.compoundTw.join('')))}）` : ''}</p>` : ''}
+    <div class="plate">${cnPlate(st.sur)}${cnPlate(st.giv)}</div>
+    <dl class="rows" lang="ja">
+      ${tw ? `<dt>簡体字では<span class="zh" lang="zh-CN">简体字写法</span></dt><dd lang="zh-CN" class="nm">${esc(simpName(st.sur))}　${esc(simpName(st.giv))}</dd>`
+        : `<dt>繁体字では<span class="zh" lang="zh-CN">繁体字写法</span></dt><dd lang="zh-TW">${esc(fanName(st.sur))}　${esc(fanName(st.giv))}</dd>`}
+      <dt>ピンイン<span class="zh" lang="zh-CN">汉语拼音</span></dt><dd class="roman">${esc(pinyinStandard(sS, gS, { double: st.double }))}
+        <button type="button" class="say" id="say-zh">${bi('中国語で聞く', '听中文')}</button></dd>
+      <dt>パスポート<span class="zh" lang="zh-CN">护照写法</span></dt><dd class="roman">${esc(pinyinPassport(sS, gS, { double: st.double }))}</dd>
+      <dt><label for="kana-cn">片仮名（書き直せます）<span class="zh" lang="zh-CN">片假名（可修改）</span></label></dt><dd><input id="kana-cn" type="text"><button type="button" class="say" id="say-kana-cn">${bi('片仮名を聞く', '听片假名')}</button></dd>
+      <dt>在留カードの字（推定）<span class="zh" lang="zh-CN">在留卡上的字（推测）</span></dt><dd lang="ja">${esc(zairyu(st.sur))}　${esc(zairyu(st.giv))}</dd>
+    </dl>
+    ${multi.length ? `<p class="hint" lang="ja">${bi('姓の読みを本人に確かめてください', '请向本人确认姓的读音')}：${multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、')}</p>` : ''}
+    ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
+    <p class="hint kana-note" lang="ja" style="color:var(--sub)">片仮名は本人の聞こえ方に合わせて書き直せます。ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。ただし、①の日本の読みと②の中国語の音を字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。但是，如果把①的日语读音和②的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。如果要混合，请确认本人是在了解其中道理之后作出的选择。决定以后，在所有场合都使用同一种片假名。</span></p>
+    <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
+    <p class="say-msg" lang="ja" role="status"></p>
   </div>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
     <span class="hint" style="color:var(--sub)">${bi('今の書き方を、窓口や銀行で見せるカードにします（保存はしません）。', '把当前的写法做成可在窗口、银行出示的卡片（不保存）。')}</span></p>
@@ -1604,17 +1605,7 @@ function charBlock(e, heading) {
     <div><div class="big" lang="zh-CN">${esc(e.simp)}</div><span class="role">${heading || roleLabel}</span>
       ${e.from ? `<span class="from">${bi(`入力：${esc(e.from)}`, `输入：${esc(e.from)}`)}</span>` : ''}</div>
     <div class="col">
-      <h3>${bi('① 中国語のまま', '保留中文')}</h3>
-      <div class="field"><label>${bi('読み', '读音')}</label>${pyField}</div>
-      ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f nm" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
-      ${e.fans && e.fans.length > 1 ? `<div class="field"><label>${bi('繁体字で書くとき', '写成繁体字时')}</label><select class="fan-pick" data-key="${esc(e.key)}" lang="zh-TW" aria-label="繁体字｜繁体字">${e.fans.map((f, i) => `<option value="${i}"${f === e.fan ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></div>` : ''}
-      ${v.yi.length ? `<p class="forms">${bi('異体字', '异体字')}：<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span></p>` : ''}
-      <ul class="marks"><li class="est">${bi('在留カード（推定）', '在留卡（推测）')}：${esc(v.zairyu.join('、') || e.simp)}</li></ul>
-      ${v.zairyuWhy ? `<p class="forms"><small>${esc(v.zairyuWhy)}</small></p>` : ''}
-      ${e.from && data.alt && data.alt[e.from] ? `<p class="forms"><small>${bi(`入力の「${esc(e.from)}」は “${esc(data.alt[e.from].join('”“'))}” のこともあります`, `输入的“${esc(e.from)}”也可能是“${esc(data.alt[e.from].join('”“'))}”`)}</small></p>` : ''}
-    </div>
-    <div class="col">
-      <h3>${bi('② 日本の漢字で', '改用日本汉字')}</h3>
+      <h3>${bi('① 日本の漢字で', '改用日本汉字')}</h3>
       ${e.jp ? `<div class="field"><label>${bi('日本の字', '日本字形')}</label>${jpField}</div>
       <div class="field"><label>${bi('日本の読み（音・訓）', '日语读音（音读・训读）')}</label>${rdField || '—'}</div>`
       : e.sk ? `<div class="field"><label>${bi('日本での字形', '日本的字形')}</label><span class="nojp-c">${esc(e.zr)}</span></div>
@@ -1625,6 +1616,16 @@ function charBlock(e, heading) {
         : bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。') + (e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')}</small></p>` : ''}
       <ul class="marks">${jpMark}${mergedMark}</ul>
       ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
+    </div>
+    <div class="col">
+      <h3>${bi('② 中国語のまま', '保留中文')}</h3>
+      <div class="field"><label>${bi('読み', '读音')}</label>${pyField}</div>
+      ${fan.length ? `<p class="forms">${bi('繁体字', '繁体字')}：<span class="f nm" lang="zh-CN">${esc(fan.join('、'))}</span>${v.tilde ? `<br><small>${bi(`“${esc(e.simp)}”は繁体字でも同じ形`, `“${esc(e.simp)}”在繁体字中也是同一字形`)}</small>` : ''}</p>` : ''}
+      ${e.fans && e.fans.length > 1 ? `<div class="field"><label>${bi('繁体字で書くとき', '写成繁体字时')}</label><select class="fan-pick" data-key="${esc(e.key)}" lang="zh-TW" aria-label="繁体字｜繁体字">${e.fans.map((f, i) => `<option value="${i}"${f === e.fan ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></div>` : ''}
+      ${v.yi.length ? `<p class="forms">${bi('異体字', '异体字')}：<span class="f" lang="zh-CN">${esc(v.yi.join('、'))}</span></p>` : ''}
+      <ul class="marks"><li class="est">${bi('在留カード（推定）', '在留卡（推测）')}：${esc(v.zairyu.join('、') || e.simp)}</li></ul>
+      ${v.zairyuWhy ? `<p class="forms"><small>${esc(v.zairyuWhy)}</small></p>` : ''}
+      ${e.from && data.alt && data.alt[e.from] ? `<p class="forms"><small>${bi(`入力の「${esc(e.from)}」は “${esc(data.alt[e.from].join('”“'))}” のこともあります`, `输入的“${esc(e.from)}”也可能是“${esc(data.alt[e.from].join('”“'))}”`)}</small></p>` : ''}
     </div>
     ${v.notes.length ? `<ul class="notes" style="grid-column:1/-1">${v.notes.map(n => `<li>${esc(n.ja)}${n.zh ? `<span class="zh" lang="zh-CN">${esc(n.zh)}</span>` : ''}</li>`).join('')}</ul>` : ''}
   </article>`;

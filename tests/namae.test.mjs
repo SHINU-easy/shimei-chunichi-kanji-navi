@@ -151,13 +151,13 @@ test('imeFileBytes：UTF-16LE・BOM・タブ・CRLF', () => {
   const text = new TextDecoder('utf-16le').decode(b.slice(2));
   assert.equal(text, 'ちょう\t张\t姓\r\n'); });
 
-// ①中国語の音と②日本の読みが字ごとに混ざっているか（2026-12-16）
+// ①日本の読みと②中国語の音が字ごとに混ざっているか（2026-12-16）
 import { mixedReading } from '../js/namae.js';
 const mz = [{ c: '毛', cn: ['マオ'], jp: ['モウ'] }, { c: '沢', cn: ['ゾー'], jp: ['タク', 'サワ'] }, { c: '東', cn: ['ドン'], jp: ['トウ', 'ヒガシ'] }];
 test('混ざった読み：マオタクドン', () => assert.deepEqual(mixedReading('マオ　たく　ドン', mz).map(p => [p.c, p.kana, p.src]),
   [['毛', 'マオ', 'cn'], ['沢', 'タク', 'jp'], ['東', 'ドン', 'cn']]));
 test('混ざっていない：①だけ・②だけ', () => { assert.equal(mixedReading('マオゾードン', mz), null); assert.equal(mixedReading('モウ タクトウ', mz), null); });
-test('①の清音・長音なしも①と見る', () => assert.equal(mixedReading('マオゾトン', mz), null));
+test('②の清音・長音なしも②と見る', () => assert.equal(mixedReading('マオゾトン', mz), null));
 test('どちらでも分けられない読みは知らせない', () => assert.equal(mixedReading('ジョージ', mz), null));
 test('①と②で同じ音の字は、どちらにも数える', () =>
   assert.equal(mixedReading('アンタク', [{ c: '安', cn: ['アン'], jp: ['アン'] }, { c: '沢', cn: ['ゾー'], jp: ['タク'] }]), null));

@@ -283,8 +283,8 @@ export function imeFileBytes(rows) {
   return out;
 }
 
-/** ①中国語の音と②日本の読みが字ごとに混ざった読みか（2026-12-16）。
- *  items：字ごとに { c, cn: [①の片仮名], jp: [②の読み（片仮名）] }。
+/** ①日本の読みと②中国語の音が字ごとに混ざった読みか（2026-12-16）。
+ *  items：字ごとに { c, cn: [②の片仮名], jp: [①の読み（片仮名）] }。
  *  ①だけ・②だけで読める、またはどちらでも分けられないときは null。混ざっているときは [{ c, kana, src: 'cn'|'jp' }] */
 export function mixedReading(text, items) {
   const norm = s => String(s ?? '').normalize('NFKC').replace(/[\s　・]/g, '')

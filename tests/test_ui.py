@@ -366,7 +366,7 @@ def test_ime_file_modes_and_batch(page, base_url):
 
 
 def test_ime_copy_word(browser, base_url):
-    # ①の字だけをコピーする（ふりがなのピンインが混ざらないように）
+    # ②の字だけをコピーする（ふりがなのピンインが混ざらないように）
     ctx = browser.new_context(viewport={"width": 1200, "height": 900})
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base_url.rstrip("/"))
     page = ctx.new_page()
@@ -481,18 +481,18 @@ def test_mixed_reading_warning(page, base_url):
     assert page.inner_text("#mix-cn").strip() == "" and page.inner_text("#mix-jp").strip() == ""
     page.fill("#kana-cn", "マオ　タクドン")
     t = page.inner_text("#mix-cn")
-    assert "混ざっています" in t and "沢＝タク（②日本の読み）" in t and "混合" in t
+    assert "混ざっています" in t and "沢＝タク（①日本の読み）" in t and "混合" in t
     page.fill("#kana-cn", "マオ　ゾードン")
     assert page.inner_text("#mix-cn").strip() == ""
     page.fill("#kana-jp", "マオ　タクトウ")
-    assert "毛＝マオ（①中国語の音）" in page.inner_text("#mix-jp")
+    assert "毛＝マオ（②中国語の音）" in page.inner_text("#mix-jp")
     page.click("#zh-tw")
     page.fill("#kana-jp", "マオ　タクトウ")
     assert "澤＝タク" in page.inner_text("#mix-jp") and "混合了" in page.inner_text("#mix-jp")
 
 
 def test_romaji_n_note(page, base_url):
-    # ②のローマ字：「ん」のあとに母音・ヤ行が続くと区切りがなく別の読みにもなる（例：シンウ→SHINU、2026-12-16）
+    # ①のローマ字：「ん」のあとに母音・ヤ行が続くと区切りがなく別の読みにもなる（例：シンウ→SHINU、2026-12-16）
     open_app(page, base_url)
     fill(page, "张", "玉莲")
     assert page.inner_text("#romaji-note").strip() == ""
@@ -504,7 +504,7 @@ def test_romaji_n_note(page, base_url):
 
 
 def test_eikyo_author_and_compare(page, base_url):
-    # 2026-12-16：作者の考え（②を条件付きで勧める）と3つの書き方の比較表、ローマ字の「ん」
+    # 2026-12-16：作者の考え（①を条件付きで勧める）と3つの書き方の比較表、ローマ字の「ん」
     open_app(page, base_url)
     t = page.text_content("#eikyo")
     assert "7-1" in t and "最もよいと考えます" in t and "作者认为" in t and "2-5" in t and "SHINU" in t
