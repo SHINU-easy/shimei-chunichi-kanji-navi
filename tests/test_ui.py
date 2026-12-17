@@ -528,7 +528,7 @@ def test_sections_fold(page, base_url):
     page.click("#eikyo details.fold >> nth=9 >> summary")   # 作者の考えを開く
     assert page.is_visible("#eikyo li.own >> nth=0")
     page.click("#fold-all-open")
-    assert page.locator("details.fold[open]").count() == n + 1  # 足もとの出典（2026-12-17）も開く
+    assert page.locator("details.fold[open]").count() == n + 2  # 足もとの出典・作者について（2026-12-17）も開く
     page.click("#fold-all-close")
     assert page.locator("details.fold[open]").count() == 0
     page.click("a[href='#riyuu']")                           # 「作った理由」へのリンクで開く
