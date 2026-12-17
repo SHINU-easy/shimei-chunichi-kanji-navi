@@ -661,3 +661,13 @@ def test_guides_download_items(page, base_url):
     for k in range(3):
         assert a.nth(k).get_attribute("download") is not None
         assert a.nth(k).locator("svg.dl-ic").count() == 1
+
+
+def test_jitenon_link(page, base_url):
+    # 日本の字に漢字辞典オンラインへのリンク（字の符号で「と一致する」検索。2026-12-17）
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    hrefs = page.eval_on_selector_all("#chars a.jitenon", "as => as.map(a => decodeURIComponent(a.href))")
+    assert "https://kanji.jitenon.jp/cat/search?getdata=5F35&search=match&how=漢字" in hrefs   # 張
+    assert "https://kanji.jitenon.jp/cat/search?getdata=7389&search=match&how=漢字" in hrefs   # 玉
+    assert "https://kanji.jitenon.jp/cat/search?getdata=84EE&search=match&how=漢字" in hrefs   # 蓮

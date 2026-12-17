@@ -6,6 +6,8 @@ import { toKatakana, nameKatakana, pinyinStandard, pinyinPassport, normalizeInpu
 import { ZH_TW } from './zh_tw.js';
 
 const DRILL_URL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
+// 漢字辞典オンライン（日本の漢字の読み・意味・筆順など）。漢字1字の「と一致する」検索で、その字のページに移る（2026-12-17 上野先生指示）
+const JITENON_URL = c => `https://kanji.jitenon.jp/cat/search?getdata=${c.codePointAt(0).toString(16).toUpperCase()}&search=match&how=%E6%BC%A2%E5%AD%97`;
 const ZUKAN_URL = 'https://shinu-easy.github.io/nicchu-kanji-zukan/?k='; // 漢字の日中ちがい図鑑（2026-12-16 公開）
 const HAN = /\p{Script=Han}/u;
 
@@ -454,6 +456,8 @@ function charBlock(e, heading) {
              : `<li class="no">${bi('戸籍に使えない字', '不可用于户籍')}</li>`;
   const links = [];
   if (e.jp && e.jp.k === '常用') links.push(`<a href="${DRILL_URL}${encodeURIComponent(e.jp.c)}" target="_blank" rel="noopener">${bi(`「${esc(e.jp.c)}」の筆順を見る`, '看笔顺')}</a>`);
+  const jpC = e.jp ? e.jp.c : e.zr;   // 日本の字（日本の字がないときは日本での字形）
+  if (jpC) links.push(`<a class="jitenon" href="${JITENON_URL(jpC)}" target="_blank" rel="noopener">${bi(`「${esc(jpC)}」を漢字辞典オンラインで見る`, `在“漢字辞典オンライン”查看“${esc(jpC)}”`)}</a>`);
   if (ZUKAN_URL && e.simp) links.push(`<a href="${ZUKAN_URL}${encodeURIComponent(e.simp)}" target="_blank" rel="noopener">${bi('日本と中国の字のちがい（漢字の日中ちがい図鑑）', '中日字形异同（中日汉字异同图鉴）')}</a>`);
   return `<article class="char">
     <div><div class="big" lang="zh-CN">${esc(e.simp)}</div><span class="role">${heading || roleLabel}</span>
