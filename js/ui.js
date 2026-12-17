@@ -470,7 +470,7 @@ function charBlock(e, heading) {
           + (e.sk.c && e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')
         : bi('読みは Unihan（Unicode の漢字データ）の音読み・訓読みで、まだ確かめていません。', '读音来自 Unihan（Unicode 汉字数据库）的音读、训读，尚未核实。') + (e.sk.c !== e.zr ? bi(`（“${esc(e.sk.c)}”の読み）`, `（“${esc(e.sk.c)}”的读音）`) : '')}</small></p>` : ''}
       <ul class="marks">${jpMark}${mergedMark}${kwMark}</ul>
-      ${links.length ? `<p class="links">${links.join('　')}</p>` : ''}
+      ${links.length ? `<p class="links">${links.map(l => `<span class="lk">${l}</span>`).join('')}</p>` : ''}
     </div>
     <div class="col">
       <h3>${bi('② 中国語のまま', '保留中文')}</h3>

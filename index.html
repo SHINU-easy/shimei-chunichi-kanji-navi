@@ -115,6 +115,7 @@ dl.rows input{font:1.12rem/1.3 var(--ja);padding:.25em .45em;width:100%;border:1
 .forms small{color:var(--sub)}
 a{color:var(--ai)}
 .links{font-size:.88rem;margin:6px 0 0}
+.links .lk{display:block;margin:.25em 0}  /* リンクは1つずつ行を分ける（2026-12-17） */
 .say{margin-left:.6em;font:.82rem var(--ja);padding:.2em .7em;border:1px solid var(--ai);color:var(--ai);background:#fff;border-radius:999px;cursor:pointer;vertical-align:middle}
 .say:hover{background:var(--ai-soft)}
 .say-msg{font-size:.86rem;color:var(--yama);margin:.5em 0 0}
@@ -189,6 +190,7 @@ footer details.foot>summary>h3{font-size:.88rem;font-weight:600;margin:.3em 0;co
 .ime-modes input[type=text]{width:9em;font-size:1rem;padding:.25em .45em}
 #ime-preview{margin:6px 0;padding-left:1.2em;font-size:.95rem}
 #ime-preview .bad{color:var(--akane)}
+#ime-preview li > .bi{display:inline-block;vertical-align:top;margin-left:.15em} #ime-preview li > .bi .zl{font-size:.85em;color:var(--sub)}  /* 品詞は右に小さく上下（2026-12-17） */
 .card-row{margin:12px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #print-card{font:600 .9rem var(--ja);padding:.45em 1em;border:1px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer}
 #card{display:none}
@@ -198,7 +200,7 @@ footer details.foot>summary>h3{font-size:.88rem;font-weight:600;margin:.3em 0;co
   #card,#card *{visibility:visible}
   #card{display:block;position:absolute;left:0;top:0;width:91mm;min-height:55mm;padding:4mm 5mm;border:1px dashed #666;font:8pt/1.35 var(--ja);color:#000}
   #card .c-name{font:16pt/1.2 var(--zh-serif);margin-bottom:2mm}
-  #card .c-row{display:grid;grid-template-columns:20mm 1fr;gap:2mm;margin:.6mm 0;align-items:baseline}
+  #card .c-row{display:grid;grid-template-columns:24mm 1fr;gap:2mm;margin:.6mm 0;align-items:baseline}  /* 「ひらがな（日本の読み）」が1行に入る幅（2026-12-17） */
   #card .c-k{font-size:6pt;color:#444;line-height:1.15}
   #card .c-v{font-size:9pt}
   #card .kana .c-v{font-size:11pt}
