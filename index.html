@@ -151,7 +151,9 @@ footer p{margin:.45em 0;max-width:62em}
 footer [lang=zh-CN]{display:block}
 
 @media (max-width:760px){
-  form{grid-template-columns:1fr}
+  form{grid-template-columns:1fr 1fr;gap:12px 12px;padding:14px 14px}  /* スマホでも姓と名は左右に（2026-12-17 上野先生指示） */
+  form .double{grid-column:1/-1;padding-bottom:0}
+  form input[type=text]{font-size:1.35rem;padding:.35em .45em}
   #result{grid-template-columns:1fr}
   .char{grid-template-columns:1fr}
   .char .big{margin-bottom:6px}

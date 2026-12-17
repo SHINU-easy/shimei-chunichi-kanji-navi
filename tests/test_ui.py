@@ -626,3 +626,12 @@ def test_chars_first(page, base_url):
     assert page.evaluate("document.getElementById('chars').compareDocumentPosition(document.getElementById('result')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0
     assert page.inner_text("#chars").startswith("字ごとに確かめる")
     assert page.inner_text("#result").startswith("名前全体で\n整个名字")
+
+
+def test_form_side_by_side_on_phone(page, base_url):
+    # スマホの幅でも姓と名の欄は左右に並べる（2026-12-17 上野先生指示）
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_app(page, base_url)
+    a = page.locator("#sur").bounding_box()
+    b = page.locator("#giv").bounding_box()
+    assert abs(a["y"] - b["y"]) < 2 and b["x"] > a["x"] + a["width"]
