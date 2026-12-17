@@ -521,11 +521,11 @@ def test_sections_fold(page, base_url):
     open_app(page, base_url)
     folds = page.locator("#eikyo details.fold, #riyuu details.fold")
     n = folds.count()
-    assert n == 12, n  # 説明9＋出典＋理由＋作者のことば
+    assert n == 14, n  # 説明9＋よくある誤解＋窓口（2026-12-17）＋出典＋理由＋作者のことば
     assert page.locator("details.fold[open]").count() == 0
     assert page.is_visible("#eikyo-h")                       # 見出しの h2 は見えたまま
     assert not page.is_visible("#eikyo li.own >> nth=0")    # 中身は隠れている
-    page.click("#eikyo details.fold >> nth=7 >> summary")   # 作者の考えを開く
+    page.click("#eikyo details.fold >> nth=9 >> summary")   # 作者の考えを開く
     assert page.is_visible("#eikyo li.own >> nth=0")
     page.click("#fold-all-open")
     assert page.locator("details.fold[open]").count() == n
@@ -596,3 +596,16 @@ def test_hiragana(page, base_url):
     page.fill("#kana-jp", "チョウ　ギョクレン")
     assert page.inner_text("#hira-jp") == "ちょう　ぎょくれん"
     assert page.eval_on_selector("#hira-jp", "e => e.tagName") == "DD"
+
+
+def test_surname_seishiki_moji(page, base_url):
+    # 帰化後の氏には「正しい日本文字」も使える（法務省「帰化許可申請のてびき」。2026-12-17）
+    open_app(page, base_url)
+    fill(page, "邓", "玉莲")
+    lane = page.inner_text("#lane-jp")
+    assert "名の字はすべて戸籍に使えます" in lane and "戸籍に使えない字があります" not in lane
+    assert "このままでは日本のパスポートの名前になりません" not in lane
+    assert "姓（氏）には「正しい日本文字」も使える" in page.inner_text("#chars")
+    fill(page, "王", "垮")
+    lane = page.inner_text("#lane-jp")
+    assert "戸籍に使えない字があります" in lane and "名の字は、この字のままでは" in lane

@@ -313,6 +313,8 @@ function renderResult() {
   const kanaJp = [jpPart(st.sur), jpPart(st.giv)].filter(Boolean).join('　');
   const zairyu = l => l.map(e => e.zr).join('');
   const allKoseki = [...st.sur, ...st.giv].every(e => e.jp && e.jp.k);
+  const bad = e => !(e.jp && e.jp.k);
+  const badGiv = st.giv.some(bad), badSur = st.sur.some(bad); // 名の字と姓の字を分ける（帰化後の氏は「正しい日本文字」も使える。2026-12-17）
   const cnPlate = l => plate(l, e => [(tw ? e.fan : e.simp) || e.raw, e.py]);
   const jpPlate = l => plate(l, e => e.jp ? [e.jp.c, e.rd] : [e.zr, e.rd, 'nojp']);
   const anySk = [...st.sur, ...st.giv].some(e => e.sk);
@@ -331,16 +333,19 @@ function renderResult() {
       <dt>ローマ字（パスポートの書き方）<span class="zh" lang="zh-CN">罗马字（日本护照的写法）</span></dt><dd class="roman" id="romaji-jp"></dd>
       <dt>戸籍<span class="zh" lang="zh-CN">日本户籍</span></dt><dd><ul class="marks">${allKoseki
         ? `<li class="ok">${bi('すべて戸籍に使える字', '全部可用于户籍')}</li>`
+        : !badGiv ? `<li class="est">${bi('名の字はすべて戸籍に使えます。姓（氏）に常用漢字・人名用漢字にない字があります。帰化後の氏には「正しい日本文字」も使えるので、法務局で確かめてください', '名字的字全部可用于户籍。姓（氏）中有不在常用汉字、人名用汉字中的字。归化后的姓还可以使用“正确的日本文字”，请向法务局确认')}</li>`
         : `<li class="no">${anyQ && anySk ? bi('戸籍に使えない字があります（赤い字と？の字）', '有不可用于户籍的字（红色的字和标“？”的字）')
           : anySk ? bi('戸籍に使えない字があります（赤い字）', '有不可用于户籍的字（红色的字）')
-          : bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>`}</ul></dd>
+          : bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>${badSur ? `<li class="est">${bi('姓（氏）の字は、帰化後の氏に「正しい日本文字」も使えるので、法務局で確かめてください', '姓（氏）的字，归化后的姓还可以使用“正确的日本文字”，请向法务局确认')}</li>` : ''}`}</ul></dd>
     </dl>
     ${anySk ? `<p class="hint sanko-note">${bi('赤い字は、日本の常用漢字・人名用漢字にない字です。'
         + (anyUnchecked ? 'その読みは参考です（Unicode の漢字データ Unihan にある音読み・訓読み。まだ確かめていない読みです）。' : '')
-        + 'この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。',
+        + (badGiv ? '名の字は、この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。' : '')
+        + (badSur ? '姓（氏）の字は、帰化後の氏に「正しい日本文字」も使えるので（法務省「帰化許可申請のてびき」）、日本の正字などが使えるかどうか法務局で確かめてください。' : ''),
       '红色的字不在日本常用汉字、人名用汉字中。'
         + (anyUnchecked ? '其读音仅供参考（来自 Unicode 汉字数据库 Unihan 的音读、训读，尚未核实）。' : '')
-        + '这个字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。')}</p>` : ''}
+        + (badGiv ? '名字的字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。' : '')
+        + (badSur ? '姓（氏）的字，归化后的姓还可以使用“正确的日本文字”（法务省《归化许可申请指南》），能否使用日本的“正字”等，请向法务局确认。' : ''))}</p>` : ''}
     <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
     <p class="mix-note" id="romaji-note" role="status"></p>
     <p class="mix-note" id="mix-jp" role="status"></p>
@@ -393,7 +398,7 @@ function renderResult() {
     }
     const r = kanaToRomaji(kj.value);
     $('romaji-jp').textContent = r;
-    const notKoseki = r && !allKoseki
+    const notKoseki = r && badGiv
       ? bi('戸籍に使えない字があるので、このままでは日本のパスポートの名前になりません（日本のパスポートは日本国籍の人のものです）。帰化して、同じ読みの別の字にしたときの参考です。',
            '因为有不可用于户籍的字，这个名字不能直接成为日本护照上的姓名（日本护照是日本国籍的人才有的）。这是归化后改用读音相同的其他字时的参考。')
       : '';
@@ -434,9 +439,13 @@ function charBlock(e, heading) {
     ? `<li class="info">${bi('簡体字では同じ字になる別の字', '简化后合并为同一个字的另一个字')}</li>` : '';
   const kwMark = e.jp && e.jp.a
     ? `<li class="info">${bi('代わりの字（同じ字の別の形）', '替代字（同一个字的另一种字形）')}</li>` : '';
+  // 帰化後の氏には「その他の正しい日本文字」も使える（法務省「帰化許可申請のてびき」。2026-12-17）ので、姓の字は「名には使えない」と書く
+  const surOk = e.role === 'surname'
+    ? `<li class="est">${bi('姓（氏）には「正しい日本文字」も使えるので、使えるかどうか法務局で確かめてください', '姓（氏）还可以使用“正确的日本文字”，能否使用请向法务局确认')}</li>` : '';
   const jpMark = !e.jp
-    ? `<li class="no">${bi('日本の常用漢字・人名用漢字にない字', '不在日本常用汉字、人名用汉字中')}</li>`
+    ? `<li class="no">${bi('日本の常用漢字・人名用漢字にない字', '不在日本常用汉字、人名用汉字中')}</li>${surOk}`
     : e.jp.k ? `<li class="ok">${bi(`戸籍に使える（${e.jp.k === '常用' ? '常用漢字' : '人名用漢字'}）`, `可用于户籍（${e.jp.k === '常用' ? '常用汉字' : '人名用汉字'}）`)}</li>`
+             : e.role === 'surname' ? `<li class="no">${bi('名には使えない字', '不可用于名字')}</li>${surOk}`
              : `<li class="no">${bi('戸籍に使えない字', '不可用于户籍')}</li>`;
   const links = [];
   if (e.jp && e.jp.k === '常用') links.push(`<a href="${DRILL_URL}${encodeURIComponent(e.jp.c)}" target="_blank" rel="noopener">${bi(`「${esc(e.jp.c)}」の筆順を見る`, '看笔顺')}</a>`);
