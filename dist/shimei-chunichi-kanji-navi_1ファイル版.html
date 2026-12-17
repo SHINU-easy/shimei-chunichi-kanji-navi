@@ -79,6 +79,7 @@ dl.rows input{font:1.12rem/1.3 var(--ja);padding:.25em .45em;width:100%;border:1
 #chars{margin-top:22px}  /* 字ごとに確かめる を先に（2026-12-17 上野先生指示） */
 #chars:empty{display:none}
 #chars > h2{font-size:1.05rem;margin:0 0 10px}
+#result > .res-h{grid-column:1/-1;font-size:1.05rem;margin:0 0 -8px}  /* 名前全体で（2026-12-17） */
 .char{display:grid;grid-template-columns:6.2rem 1fr 1fr;gap:0 20px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
 .char .big{font:3.4rem/1 var(--zh-serif);text-align:center}
 .char .role{display:block;text-align:center;font-size:.8rem;color:var(--sub);margin-top:8px;line-height:1.3}
@@ -844,6 +845,7 @@ const ZH_TW = {
 "台湾的辞典（教育部《重编国语辞典修订本》）读": "台灣的辭典（教育部《重編國語辭典修訂本》）讀",
 "合衆国日本国大使館「外国式氏名表記": "合眾國日本國大使館「外國式氏名錶記",
 "同・繁体字版（": "同・繁體字版（",
+"名前全体": "名前全體",
 "名字中的“杰”，在台湾、香港也有很多人写作“杰”。请以本人护照、身份证上的字为准。在留卡（正字检索）为“杰”。“杰”不在日本的常用汉字、人名用汉字中，办理归化手续时需要另选“傑”等字（归化用字的限制依据行政书士的解说，尚未核实一手资料）。": "名字中的“杰”，在台灣、香港也有很多人寫作“杰”。請以本人護照、身份證上的字為準。在留卡（正字檢索）為“杰”。“杰”不在日本的常用漢字、人名用漢字中，辦理歸化手續時需要另選“傑”等字（歸化用字的限制依據行政書士的解說，尚未核實一手資料）。",
 "名字是从家人那里继承来的，也代表着自己。来自中国、台湾等地的人，为了守护自己的身份认同（自我与根源），特意在日本保留中文的字和读音生活，是一个重要而正当的选择。": "名字是從家人那裡繼承來的，也代表著自己。來自中國、台灣等地的人，為了守護自己的身份認同（自我與根源），特意在日本保留中文的字和讀音生活，是一個重要而正當的選擇。",
 "名字的字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。": "名字的字不能直接用於戶籍，歸化時需要另選一個字。也可以保留讀音，換成讀音相同的常用漢字或人名用漢字。",
@@ -984,6 +986,7 @@ const ZH_TW = {
 "改用日本汉字：日本字形＋日语读音": "改用日本漢字：日本字形＋日語讀音",
 "教师指南（": "教師指南（",
 "教师用：在": "教師用：在",
+"整个名字": "整個名字",
 "文件只保存在本设备上，不会发送到任何地方。关闭页面后列表会消失。文件内容是学生的姓名，登记完成后请删除文件。操作步骤见教师指南的附录。": "文件只儲存在本裝置上，不會傳送到任何地方。關閉頁面後列表會消失。文件內容是學生的姓名，登記完成後請刪除文件。操作步驟見教師指南的附錄。",
 "方（中国語": "方（中國語",
 "无法复制。请选中下面的字复制。": "無法複製。請選中下面的字複製。",
@@ -1628,6 +1631,7 @@ function renderResult() {
   const jpChars = l => l.map(e => e.jp ? esc(e.jp.c) : e.sk ? `<span class="nojp-c">${esc(e.zr)}</span>` : '？').join('');
 
   box.innerHTML = `
+  <h2 class="res-h">${bi('名前全体で', '整个名字')}</h2>
   <div class="lane" id="lane-jp" lang="ja">
     <h2>① 日本の漢字で<small lang="zh-CN">改用日本汉字：日本字形＋日语读音</small></h2>
     <div class="plate">${jpPlate(st.sur)}${jpPlate(st.giv)}</div>

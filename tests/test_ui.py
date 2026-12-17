@@ -625,3 +625,4 @@ def test_chars_first(page, base_url):
     fill(page, "张", "玉莲")
     assert page.evaluate("document.getElementById('chars').compareDocumentPosition(document.getElementById('result')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0
     assert page.inner_text("#chars").startswith("字ごとに確かめる")
+    assert page.inner_text("#result").startswith("名前全体で\n整个名字")

@@ -323,6 +323,7 @@ function renderResult() {
   const jpChars = l => l.map(e => e.jp ? esc(e.jp.c) : e.sk ? `<span class="nojp-c">${esc(e.zr)}</span>` : '？').join('');
 
   box.innerHTML = `
+  <h2 class="res-h">${bi('名前全体で', '整个名字')}</h2>
   <div class="lane" id="lane-jp" lang="ja">
     <h2>① 日本の漢字で<small lang="zh-CN">改用日本汉字：日本字形＋日语读音</small></h2>
     <div class="plate">${jpPlate(st.sur)}${jpPlate(st.giv)}</div>
