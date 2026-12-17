@@ -17,6 +17,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const zh = s => `<span lang="zh-CN">${s}</span>`;
 // 日中併記は ｜ で横に並べず、日本語の下に中国語を置く（2026-12-17 上野先生指示）
 const bi = (ja, cn) => ja === cn ? ja : `<span class="bi">${ja}<span class="zl" lang="zh-CN">${cn}</span></span>`;
+// 日中併記の箇条書き（各項目の日本語の下に中国語。2026-12-17 上野先生指示）
+const biList = rows => `<ul class="blist">${rows.filter(Boolean).map(([ja, cn]) => `<li>${ja}<span class="zl" lang="zh-CN">${cn}</span></li>`).join('')}</ul>`;
 // 片仮名→平仮名（読みの欄は片仮名だけを書き直し、平仮名はそれを写すだけ。2026-12-17）
 const toHira = s => String(s ?? '').replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
@@ -291,8 +293,10 @@ function mixNote(parts, items) {
   if (!parts) return '';
   const ja = parts.map(p => `${esc(p.c)}＝${esc(p.kana)}${p.src === 'cn' ? '（②中国語の音）' : '（①日本の読み）'}`).join('、');
   const cn = parts.map((p, i) => `<span class="nm">${esc(items[i].zc)}</span>＝${esc(p.kana)}${p.src === 'cn' ? '<span>（②中文发音）</span>' : '<span>（①日语读音）</span>'}`).join('、');
-  return `<b>この読みは、①日本の読みと②中国語の音が混ざっています</b>：${ja}。中国語の話者にも日本語の話者にも、自然な読みになりません。どの字がどちらの読みかを本人に説明し、分かったうえでこの読みを選ぶのか、確かめてください。`
-    + `<span class="zh" lang="zh-CN"><b>这个读法混合了①日语读音和②中文发音</b>：${cn}。对说中文的人和说日语的人来说，都不是自然的读法。请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。</span>`;
+  return `<b>${bi('この読みは、①日本の読みと②中国語の音が混ざっています', '这个读法混合了①日语读音和②中文发音')}</b>`
+    + biList([[ja, cn],
+      ['中国語の話者にも日本語の話者にも、自然な読みになりません。', '对说中文的人和说日语的人来说，都不是自然的读法。'],
+      ['どの字がどちらの読みかを本人に説明し、分かったうえでこの読みを選ぶのか、確かめてください。', '请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。']]);
 }
 
 function renderResult() {
@@ -339,17 +343,15 @@ function renderResult() {
           : anySk ? bi('戸籍に使えない字があります（赤い字）', '有不可用于户籍的字（红色的字）')
           : bi('戸籍に使えない字があります（？の字）', '有不可用于户籍的字（标“？”的字）')}</li>${badSur ? `<li class="est">${bi('姓（氏）の字は、帰化後の氏に「正しい日本文字」も使えるので、法務局で確かめてください', '姓（氏）的字，归化后的姓还可以使用“正确的日本文字”，请向法务局确认')}</li>` : ''}`}</ul></dd>
     </dl>
-    ${anySk ? `<p class="hint sanko-note">${bi('赤い字は、日本の常用漢字・人名用漢字にない字です。'
-        + (anyUnchecked ? 'その読みは参考です（Unicode の漢字データ Unihan にある音読み・訓読み。まだ確かめていない読みです）。' : '')
-        + (badGiv ? '名の字は、この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。' : '')
-        + (badSur ? '姓（氏）の字は、帰化後の氏に「正しい日本文字」も使えるので（法務省「帰化許可申請のてびき」）、日本の正字などが使えるかどうか法務局で確かめてください。' : ''),
-      '红色的字不在日本常用汉字、人名用汉字中。'
-        + (anyUnchecked ? '其读音仅供参考（来自 Unicode 汉字数据库 Unihan 的音读、训读，尚未核实）。' : '')
-        + (badGiv ? '名字的字不能直接用于户籍，归化时需要另选一个字。也可以保留读音，换成读音相同的常用汉字或人名用汉字。' : '')
-        + (badSur ? '姓（氏）的字，归化后的姓还可以使用“正确的日本文字”（法务省《归化许可申请指南》），能否使用日本的“正字”等，请向法务局确认。' : ''))}</p>` : ''}
-    <p class="hint" style="color:var(--sub)">${bi('名前の読みは自由に決められます。ここに出るのは漢字の音読み・訓読みです。', '名字的读法可以自由决定。这里显示的是汉字的音读和训读。')}</p>
-    <p class="mix-note" id="romaji-note" role="status"></p>
-    <p class="mix-note" id="mix-jp" role="status"></p>
+    ${anySk ? `<div class="hint sanko-note">${biList([
+        ['赤い字は、日本の常用漢字・人名用漢字にない字です。', '红色的字不在日本常用汉字、人名用汉字中。'],
+        anyUnchecked && ['その読みは参考です（Unicode の漢字データ Unihan にある音読み・訓読み。まだ確かめていない読みです）。', '其读音仅供参考（来自 Unicode 汉字数据库 Unihan 的音读、训读，尚未核实）。'],
+        badGiv && ['名の字は、この字のままでは戸籍に使えないので、帰化するときは別の字を選ぶ必要があります。', '名字的字不能直接用于户籍，归化时需要另选一个字。'],
+        badGiv && ['読みは残して、同じ読みの常用漢字・人名用漢字に代える方法もあります。', '也可以保留读音，换成读音相同的常用汉字或人名用汉字。'],
+        badSur && ['姓（氏）の字は、帰化後の氏に「正しい日本文字」も使えるので（法務省「帰化許可申請のてびき」）、日本の正字などが使えるかどうか法務局で確かめてください。', '姓（氏）的字，归化后的姓还可以使用“正确的日本文字”（法务省《归化许可申请指南》），能否使用日本的“正字”等，请向法务局确认。']])}</div>` : ''}
+    <div class="hint" style="color:var(--sub)">${biList([['名前の読みは自由に決められます。', '名字的读法可以自由决定。'], ['ここに出るのは漢字の音読み・訓読みです。', '这里显示的是汉字的音读和训读。']])}</div>
+    <div class="mix-note" id="romaji-note" role="status"></div>
+    <div class="mix-note" id="mix-jp" role="status"></div>
     <p class="say-msg" role="status"></p>
   </div>
   <div class="lane" id="lane-cn" lang="zh-CN">
@@ -369,7 +371,7 @@ function renderResult() {
     ${multi.length ? `<p class="hint" lang="ja">${(l => bi(`姓の読みを本人に確かめてください：${l}`, `请向本人确认姓的读音：${l}`))(multi.map(e => `${esc(e.simp)}（${esc(e.view.readings.join('／'))}）`).join('、'))}</p>` : ''}
     ${missing.length ? `<p class="hint" lang="ja">${bi('片仮名の表にない音節はピンインのままです：', '片假名对照表中没有的音节保留拼音：')}${esc(missing.join(', '))}</p>` : ''}
     <ul class="hint kana-note" lang="ja" style="color:var(--sub)"><li>片仮名は本人の聞こえ方に合わせて書き直せます。<span class="zh" lang="zh-CN">片假名可以按本人听到的感觉修改。</span></li><li>ピンインの b・d・g・j・zh・z は息を強く出さない音で、日本語の濁音にも清音にも聞こえます（例：gāng はガン／カン）。<span class="zh" lang="zh-CN">拼音的 b、d、g、j、zh、z 是不送气音，日本人听来既像浊音也像清音（例：gāng 可写作“ガン”或“カン”）。</span></li><li>①の日本の読みと②の中国語の音を字ごとに混ぜると、中国語にも日本語にもない読みになります（例：毛泽东をマオ・タク・ドン）。<span class="zh" lang="zh-CN">如果把①的日语读音和②的中文发音一个字一个字地混合，就会变成既不是中文也不是日语的读法（例：把毛泽东读成“マオ・タク・ドン”）。</span></li><li>混ぜる場合は、本人が仕組みを分かって選んでいるか確かめてください。<span class="zh" lang="zh-CN">如果要混合，请确认本人是在了解其中道理之后作出的选择。</span></li><li>決めた読みは、どこでも同じ片仮名にそろえます。<span class="zh" lang="zh-CN">决定以后，在所有场合都使用同一种片假名。</span></li></ul>  <!-- 箇条書きに（2026-12-17 上野先生指示） -->
-    <p class="mix-note" id="mix-cn" lang="ja" role="status"></p>
+    <div class="mix-note" id="mix-cn" lang="ja" role="status"></div>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
@@ -400,12 +402,14 @@ function renderResult() {
     const r = kanaToRomaji(kj.value);
     $('romaji-jp').textContent = r;
     const notKoseki = r && badGiv
-      ? bi('戸籍に使えない字があるので、このままでは日本のパスポートの名前になりません（日本のパスポートは日本国籍の人のものです）。帰化して、同じ読みの別の字にしたときの参考です。',
-           '因为有不可用于户籍的字，这个名字不能直接成为日本护照上的姓名（日本护照是日本国籍的人才有的）。这是归化后改用读音相同的其他字时的参考。')
+      ? biList([['戸籍に使えない字があるので、このままでは日本のパスポートの名前になりません（日本のパスポートは日本国籍の人のものです）。', '因为有不可用于户籍的字，这个名字不能直接成为日本护照上的姓名（日本护照是日本国籍的人才有的）。'],
+                ['帰化して、同じ読みの別の字にしたときの参考です。', '这是归化后改用读音相同的其他字时的参考。']])
       : '';
-    $('romaji-note').innerHTML = (notKoseki ? `<span class="sanko-note">${notKoseki}</span>` : '') + (romajiNAmbiguous(kj.value)
-      ? `<b>ローマ字の読まれ方に気をつけてください</b>：「ん」のあとに母音や「や・ゆ・よ」が続く読みは、パスポートのヘボン式では区切りなしで <span class="roman">${esc(r)}</span> と書くため、別の読み方もできてしまいます（例：シンウ→SHINU は「シヌ（死ぬ）」とも読める）。ローマ字にしたとき、どう読まれるかも確かめてください。`
-        + `<span class="zh" lang="zh-CN"><b>请注意罗马字的读法</b>：“ん”后面接元音或“や、ゆ、よ”时，日本护照的黑本式罗马字不加隔音符号，直接写成 <span class="roman">${esc(r)}</span>，可能被读成别的音（例：シンウ写作 SHINU，也可以读成“死ぬ”〔死〕）。请确认写成罗马字后会被怎样读。</span>`
+    $('romaji-note').innerHTML = (notKoseki ? `<div class="sanko-note">${notKoseki}</div>` : '') + (romajiNAmbiguous(kj.value)
+      ? `<b>${bi('ローマ字の読まれ方に気をつけてください', '请注意罗马字的读法')}</b>` + biList([
+        [`「ん」のあとに母音や「や・ゆ・よ」が続く読みは、パスポートのヘボン式では区切りなしで <span class="roman">${esc(r)}</span> と書きます。`, `“ん”后面接元音或“や、ゆ、よ”时，日本护照的黑本式罗马字不加隔音符号，直接写成 <span class="roman">${esc(r)}</span>。`],
+        ['そのため、別の読み方もできてしまいます（例：シンウ→SHINU は「シヌ（死ぬ）」とも読める）。', '因此可能被读成别的音（例：シンウ写作 SHINU，也可以读成“死ぬ”〔死〕）。'],
+        ['ローマ字にしたとき、どう読まれるかも確かめてください。', '请确认写成罗马字后会被怎样读。']])
       : '');
   };
   kj.addEventListener('input', () => { edited.jp = true; renderResult.lastJp = kj.value; rj(); mix(kj, 'mix-jp'); hira(); });
