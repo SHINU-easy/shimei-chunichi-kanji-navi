@@ -671,3 +671,25 @@ def test_jitenon_link(page, base_url):
     assert "https://kanji.jitenon.jp/cat/search?getdata=5F35&search=match&how=漢字" in hrefs   # 張
     assert "https://kanji.jitenon.jp/cat/search?getdata=7389&search=match&how=漢字" in hrefs   # 玉
     assert "https://kanji.jitenon.jp/cat/search?getdata=84EE&search=match&how=漢字" in hrefs   # 蓮
+
+
+def test_print_modes(page, base_url):
+    """印刷：ふつうは画面のすべて、ボタンで結果だけ・選んだ部分・名前カード（2026-12-21）"""
+    open_app(page, base_url)
+    fill(page, "张", "玉莲")
+    page.evaluate("window.print=()=>{}")
+
+    def as_print(check):
+        page.emulate_media(media="print"); check(); page.emulate_media(media="screen")
+        page.evaluate("document.body.classList.remove('print-result','print-sel','print-card')")
+
+    as_print(lambda: page.is_visible("header") or (_ for _ in ()).throw(AssertionError("全体")))
+    page.click("#print-result")
+    as_print(lambda: None if (page.is_visible("#result") and not page.is_visible("header")) else (_ for _ in ()).throw(AssertionError("結果")))
+    page.evaluate("""()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#chars'));
+      const s=getSelection();s.removeAllRanges();s.addRange(r)}""")
+    page.click("#print-sel")
+    assert "张" in page.inner_text("#psel")
+    as_print(lambda: None if (page.is_visible("#psel") and not page.is_visible("#result")) else (_ for _ in ()).throw(AssertionError("選択")))
+    page.click("#print-card")
+    as_print(lambda: None if (page.is_visible("#card") and not page.is_visible("#result")) else (_ for _ in ()).throw(AssertionError("カード")))

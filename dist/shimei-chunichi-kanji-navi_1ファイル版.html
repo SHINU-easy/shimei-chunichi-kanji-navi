@@ -198,16 +198,21 @@ footer details.foot>summary>h3{font-size:.88rem;font-weight:600;margin:.3em 0;co
 .card-row{margin:12px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #print-card{font:600 .9rem var(--ja);padding:.45em 1em;border:1px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer}
 #card{display:none}
-@media print{
-  @page{size:A4;margin:15mm}
-  body *{visibility:hidden}
-  #card,#card *{visibility:visible}
-  #card{display:block;position:absolute;left:0;top:0;width:91mm;min-height:55mm;padding:4mm 5mm;border:1px dashed #666;font:8pt/1.35 var(--ja);color:#000}
+@media print{   /* 印刷（2026-12-21 上野先生指示）：ふつうの印刷は画面のすべて、ボタンで「結果だけ」「選んだ部分」「名前カード」 */
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  #psel{display:none}
+  body.print-card .wrap>*:not(#card),body.print-result .wrap>*:not(#chars):not(#result),body.print-sel .wrap>*:not(#psel){display:none!important}
+  body.print-sel #psel{display:block}
+  .print-acts{display:none!important}
+  #card{display:none}
+  body.print-card #card{display:block;width:91mm;min-height:55mm;padding:4mm 5mm;border:1px dashed #666;font:8pt/1.35 var(--ja);color:#000}
   #card .c-name{font:16pt/1.2 var(--zh-serif);margin-bottom:2mm}
   #card .c-row{display:grid;grid-template-columns:24mm 1fr;gap:2mm;margin:.6mm 0;align-items:baseline}  /* 「ひらがな（日本の読み）」が1行に入る幅（2026-12-17） */
   #card .c-k{font-size:6pt;color:#444;line-height:1.15}
   #card .c-v{font-size:9pt}
   #card .kana .c-v{font-size:11pt}
+  #chars article,#result>*{break-inside:avoid}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -890,6 +895,7 @@ const ZH_TW = {
 "双姓（如：刘杨）": "雙姓（如：劉楊）",
 "双姓（父母": "雙姓（父母",
 "发送并朗读": "傳送並朗讀",
+"只打印选中的部分": "只列印選中的部分",
 "只要本人和父母在了解其中的不同之后作出选择，无论是": "只要本人和父母在瞭解其中的不同之後作出選擇，無論是",
 "可以保持与家人相同的字和读音": "可以保持與家人相同的字和讀音",
 "可写作": "可寫作",
@@ -1036,6 +1042,7 @@ const ZH_TW = {
 "或片假名，不同文件上的字也可能不一样。": "或片假名，不同文件上的字也可能不一樣。",
 "手数料": "手數料",
 "打印姓名卡": "列印姓名卡",
+"打印结果（逐字、整个名字）": "列印結果（逐字、整個名字）",
 "把当前的写法做成可在窗口、银行出示的卡片（不保存）。": "把當前的寫法做成可在窗口、銀行出示的卡片（不儲存）。",
 "把日语读音写成日本护照的黑本式罗马字时，": "把日語讀音寫成日本護照的黑本式羅馬字時，",
 "把日语读音写成日本护照的黑本式罗马字时，“": "把日語讀音寫成日本護照的黑本式羅馬字時，“",
@@ -1230,6 +1237,7 @@ const ZH_TW = {
 "语音，将使用在线语音朗读。姓名会被发送给浏览器公司（如": "語音，將使用線上語音朗讀。姓名會被髮送給瀏覽器公司（如",
 "说中文的人和家人能读。很多日本人既不认识简体字，也不知道读法": "說中文的人和家人能讀。很多日本人既不認識簡體字，也不知道讀法",
 "说中文的人和说日语的人都无法自然地读出": "說中文的人和說日語的人都無法自然地讀出",
+"请先拖动鼠标选中要打印的部分。": "請先拖動滑鼠選中要列印的部分。",
 "请向本人确认姓的读音": "請向本人確認姓的讀音",
 "请向本人确认姓的读音：": "請向本人確認姓的讀音：",
 "请向本人说明每个字用的是哪种读音，确认本人在了解之后仍然选择这个读法。": "請向本人說明每個字用的是哪種讀音，確認本人在瞭解之後仍然選擇這個讀法。",
@@ -1624,8 +1632,25 @@ function printCard(st, fanName, sS, gS) {
     ${jpOk ? row('日本の字・読み', '日本字形・读音', `${esc(st.sur.map(e => e.jp.c).join(''))}　${esc(st.giv.map(e => e.jp.c).join(''))}（${esc($('kana-jp').value)}）`) : ''}
     ${jpOk ? row('ひらがな（日本の読み）', '平假名（日语读音）', esc(toHira($('kana-jp').value)), 'kana') : ''}
     ${jpOk ? row('ローマ字（日本の読み）', '罗马字（日语读音）', esc(kanaToRomaji($('kana-jp').value)), 'roman') : ''}`;
-  window.addEventListener('afterprint', () => { card.innerHTML = ''; }, { once: true });
+  printAs('print-card', () => { card.innerHTML = ''; });
+}
+
+// 印刷のしかたを選ぶ（2026-12-21）：body に印刷用の印を付けて印刷し、終わったら外す
+function printAs(cls, after) {
+  document.body.classList.add(cls);
+  window.addEventListener('afterprint', () => { document.body.classList.remove(cls); if (after) after(); }, { once: true });
   window.print();
+}
+// 選んだ部分（ドラッグして選んだ範囲）だけを印刷する
+function printSelection() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) { alert('印刷したい部分を、先にドラッグして選んでください。\n请先拖动鼠标选中要打印的部分。'); return; }
+  let box = document.getElementById('psel');
+  if (!box) { box = document.createElement('div'); box.id = 'psel'; document.querySelector('.wrap').appendChild(box); }
+  box.innerHTML = '';
+  for (let i = 0; i < sel.rangeCount; i++) box.appendChild(sel.getRangeAt(i).cloneContents());
+  box.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  printAs('print-sel', () => { box.innerHTML = ''; });
 }
 
 // IME の登録用ファイル（2026-12-16）：端末に保存するだけ。一覧はメモリの中だけで、閉じると消える
@@ -1782,10 +1807,16 @@ function renderResult() {
     <div class="mix-note" id="mix-cn" lang="ja" role="status"></div>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
+  <p class="card-row print-acts"><button type="button" id="print-result">${bi('結果を印刷する（字ごとと名前）', '打印结果（逐字、整个名字）')}</button>
+    <button type="button" id="print-sel" class="selbtn">${bi('選んだ部分だけ印刷する', '只打印选中的部分')}</button></p>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
     <span class="hint" style="color:var(--sub)">${bi('今の書き方を、窓口や銀行で見せるカードにします（保存はしません）。', '把当前的写法做成可在窗口、银行出示的卡片（不保存）。')}</span></p>
   ${imePanel()}`;
   $('print-card').addEventListener('click', () => printCard(st, fanName, sS, gS));
+  $('print-result').addEventListener('click', () => printAs('print-result'));
+  const ps = $('print-sel');
+  ps.addEventListener('mousedown', e => e.preventDefault());   // 押しても選んだ範囲が消えないように
+  ps.addEventListener('click', printSelection);
   $('say-zh').addEventListener('click', () => say('zh-CN', ttsChineseText([...st.sur, ...st.giv].map(e => [e.simp || e.raw, e.py]), data), 'lane-cn'));
   $('say-kana-cn').addEventListener('click', () => say('ja-JP', $('kana-cn').value, 'lane-cn'));
   $('say-jp').addEventListener('click', () => say('ja-JP', $('kana-jp').value, 'lane-jp'));

@@ -198,16 +198,21 @@ footer details.foot>summary>h3{font-size:.88rem;font-weight:600;margin:.3em 0;co
 .card-row{margin:12px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #print-card{font:600 .9rem var(--ja);padding:.45em 1em;border:1px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer}
 #card{display:none}
-@media print{
-  @page{size:A4;margin:15mm}
-  body *{visibility:hidden}
-  #card,#card *{visibility:visible}
-  #card{display:block;position:absolute;left:0;top:0;width:91mm;min-height:55mm;padding:4mm 5mm;border:1px dashed #666;font:8pt/1.35 var(--ja);color:#000}
+@media print{   /* 印刷（2026-12-21 上野先生指示）：ふつうの印刷は画面のすべて、ボタンで「結果だけ」「選んだ部分」「名前カード」 */
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  #psel{display:none}
+  body.print-card .wrap>*:not(#card),body.print-result .wrap>*:not(#chars):not(#result),body.print-sel .wrap>*:not(#psel){display:none!important}
+  body.print-sel #psel{display:block}
+  .print-acts{display:none!important}
+  #card{display:none}
+  body.print-card #card{display:block;width:91mm;min-height:55mm;padding:4mm 5mm;border:1px dashed #666;font:8pt/1.35 var(--ja);color:#000}
   #card .c-name{font:16pt/1.2 var(--zh-serif);margin-bottom:2mm}
   #card .c-row{display:grid;grid-template-columns:24mm 1fr;gap:2mm;margin:.6mm 0;align-items:baseline}  /* 「ひらがな（日本の読み）」が1行に入る幅（2026-12-17） */
   #card .c-k{font-size:6pt;color:#444;line-height:1.15}
   #card .c-v{font-size:9pt}
   #card .kana .c-v{font-size:11pt}
+  #chars article,#result>*{break-inside:avoid}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>

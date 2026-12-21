@@ -227,8 +227,25 @@ function printCard(st, fanName, sS, gS) {
     ${jpOk ? row('日本の字・読み', '日本字形・读音', `${esc(st.sur.map(e => e.jp.c).join(''))}　${esc(st.giv.map(e => e.jp.c).join(''))}（${esc($('kana-jp').value)}）`) : ''}
     ${jpOk ? row('ひらがな（日本の読み）', '平假名（日语读音）', esc(toHira($('kana-jp').value)), 'kana') : ''}
     ${jpOk ? row('ローマ字（日本の読み）', '罗马字（日语读音）', esc(kanaToRomaji($('kana-jp').value)), 'roman') : ''}`;
-  window.addEventListener('afterprint', () => { card.innerHTML = ''; }, { once: true });
+  printAs('print-card', () => { card.innerHTML = ''; });
+}
+
+// 印刷のしかたを選ぶ（2026-12-21）：body に印刷用の印を付けて印刷し、終わったら外す
+function printAs(cls, after) {
+  document.body.classList.add(cls);
+  window.addEventListener('afterprint', () => { document.body.classList.remove(cls); if (after) after(); }, { once: true });
   window.print();
+}
+// 選んだ部分（ドラッグして選んだ範囲）だけを印刷する
+function printSelection() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) { alert('印刷したい部分を、先にドラッグして選んでください。\n请先拖动鼠标选中要打印的部分。'); return; }
+  let box = document.getElementById('psel');
+  if (!box) { box = document.createElement('div'); box.id = 'psel'; document.querySelector('.wrap').appendChild(box); }
+  box.innerHTML = '';
+  for (let i = 0; i < sel.rangeCount; i++) box.appendChild(sel.getRangeAt(i).cloneContents());
+  box.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  printAs('print-sel', () => { box.innerHTML = ''; });
 }
 
 // IME の登録用ファイル（2026-12-16）：端末に保存するだけ。一覧はメモリの中だけで、閉じると消える
@@ -385,10 +402,16 @@ function renderResult() {
     <div class="mix-note" id="mix-cn" lang="ja" role="status"></div>
     <p class="say-msg" lang="ja" role="status"></p>
   </div>
+  <p class="card-row print-acts"><button type="button" id="print-result">${bi('結果を印刷する（字ごとと名前）', '打印结果（逐字、整个名字）')}</button>
+    <button type="button" id="print-sel" class="selbtn">${bi('選んだ部分だけ印刷する', '只打印选中的部分')}</button></p>
   <p class="card-row"><button type="button" id="print-card">${bi('名前カードを印刷する', '打印姓名卡')}</button>
     <span class="hint" style="color:var(--sub)">${bi('今の書き方を、窓口や銀行で見せるカードにします（保存はしません）。', '把当前的写法做成可在窗口、银行出示的卡片（不保存）。')}</span></p>
   ${imePanel()}`;
   $('print-card').addEventListener('click', () => printCard(st, fanName, sS, gS));
+  $('print-result').addEventListener('click', () => printAs('print-result'));
+  const ps = $('print-sel');
+  ps.addEventListener('mousedown', e => e.preventDefault());   // 押しても選んだ範囲が消えないように
+  ps.addEventListener('click', printSelection);
   $('say-zh').addEventListener('click', () => say('zh-CN', ttsChineseText([...st.sur, ...st.giv].map(e => [e.simp || e.raw, e.py]), data), 'lane-cn'));
   $('say-kana-cn').addEventListener('click', () => say('ja-JP', $('kana-cn').value, 'lane-cn'));
   $('say-jp').addEventListener('click', () => say('ja-JP', $('kana-jp').value, 'lane-jp'));
